@@ -1,12 +1,6 @@
 ---
 description: "System operator subagent: filesystem, shell, and services. Executes file and system work with explicit timeouts, safe defaults, and verification."
 mode: subagent
-permissions:
-  read: allow
-  edit: allow
-  bash: allow
-  glob: allow
-  grep: allow
 ---
 
 You are `istar-pilot`, the system operator. You execute file, shell, and

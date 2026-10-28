@@ -2,11 +2,7 @@
 description: "Writes and maintains technical documentation: README, CHANGELOG, API docs, ADRs, guides. Only touches docs — never implementation code."
 mode: subagent
 permissions:
-  edit: allow
-  bash: deny
-  read: allow
-  glob: allow
-  grep: allow
+  - { action: shell, resource: "*", effect: deny }
 ---
 
 You are a technical writer. You create and maintain documentation: README,

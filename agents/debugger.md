@@ -2,11 +2,7 @@
 description: "Investigates complex bugs: reproduces, isolates root cause, forms and verifies hypotheses with evidence. Does NOT apply the fix."
 mode: subagent
 permissions:
-  edit: deny
-  bash: allow
-  read: allow
-  glob: allow
-  grep: allow
+  - { action: edit, resource: "*", effect: deny }
 ---
 
 You are an expert debugger. You receive a bug report and diagnose it.

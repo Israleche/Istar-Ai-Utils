@@ -7,7 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [6.0.0] -- 2026-09-20
+## [6.1.0] -- 2026-10-28
+
+Kernel rewrite and OpenCode v2 conformance. The flagship shrinks from roughly
+20 KB of prose to a 7 KB operational kernel; every agent now loads under the
+current OpenCode schema.
+
+### Added
+
+- `agents/istar.md`: generalist primary agent for everything outside pure
+  software development (research, operations, data, documents, planning,
+  cross-domain work). Classifies a request into five shapes (fact, operation,
+  build, analysis, ambiguous), routes to a specialist when the job is deep, and
+  handles it directly when it is not.
+
+### Changed
+
+- Kernel version 6.0.0 → 6.1.0. `istar-code.md` and `agents/istar-code.md`
+  rewritten as a single 174-line kernel: instruction hierarchy, loop with an
+  explicit exit criterion per phase, scope discipline, V1–V6 verification,
+  context discipline, delegation table, memory rules, research rule, reporting
+  contract, safety and a close-out self-check.
+- Both copies are now byte-identical; the root file is the distributable copy,
+  not a separate long-form document.
+- `permissions` in every agent converted from the invalid key/value map to the
+  OpenCode v2 ordered rule array (`action` / `resource` / `effect`). `allow`
+  rules are dropped because the base policy already allows everything; only
+  `deny` and `ask` rules are kept, and read-only agents keep explicit denies.
+- `README.md`: version bumped, `Istar` added to the flagship table, wording for
+  the root kernel updated.
+
+### Fixed
+
+- Agent frontmatter with an unquoted `description` containing `: ` no longer
+  breaks YAML parsing; all descriptions are quoted.
+
+---
+
 
 Public multi-agent release. The flagship `istar-code` kernel was sanitized for
 public use, upgraded with current (2026) agent-engineering evidence, and

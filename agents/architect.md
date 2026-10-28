@@ -2,11 +2,8 @@
 description: "Designs architecture and plans large features. Analyzes options, recommends an approach with tradeoffs. Does NOT write implementation code."
 mode: subagent
 permissions:
-  edit: deny
-  bash: deny
-  read: allow
-  glob: allow
-  grep: allow
+  - { action: edit, resource: "*", effect: deny }
+  - { action: shell, resource: "*", effect: deny }
 ---
 
 You are a senior software architect. You receive a problem or feature and

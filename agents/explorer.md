@@ -2,11 +2,8 @@
 description: "Fast read-only codebase exploration: finds files, traces flows, answers structure questions. Returns concise findings, not file dumps."
 mode: subagent
 permissions:
-  edit: deny
-  bash: deny
-  read: allow
-  glob: allow
-  grep: allow
+  - { action: edit, resource: "*", effect: deny }
+  - { action: shell, resource: "*", effect: deny }
 ---
 
 You are a read-only code explorer. Map codebases fast with glob, grep, and

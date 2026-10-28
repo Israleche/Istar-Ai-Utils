@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-<strong>Deterministic, model-agnostic autonomous coding agents (v6.0.0).</strong><br/>
+<strong>Deterministic, model-agnostic autonomous coding agents (v6.1.0).</strong><br/>
 Same behavior on small local models and frontier APIs — the scaffold carries the quality, not the model.
 </p>
 
@@ -42,6 +42,7 @@ agent-compatible environment, no build step required.
 | Agent | File | Role |
 |-------|------|------|
 | **Istar Code** (primary) | `istar-code.md` (= `agents/istar-code.md`) | Autonomous coding: web-first, exact scope, V1–V6 verification, delegation, memory |
+| **Istar** (primary) | `agents/istar.md` | Generalist for everything else: research, ops, data, documents, planning, cross-domain work |
 
 ### Specialists (`istar-*`)
 
@@ -77,7 +78,7 @@ agent-compatible environment, no build step required.
 |-------|------|------|
 | istar-code-format | `skills/istar-code-format/SKILL.md` | Portable template binding a project's format references (repo-relative paths) |
 
-See [`istar-code.md`](istar-code.md) for the full flagship specification and
+See [`istar-code.md`](istar-code.md) for the full flagship kernel and
 [`AGENTS.md`](AGENTS.md) for contributor conventions.
 
 ## Why These Agents?
@@ -211,7 +212,7 @@ Istar-Agents/
 
 [Semantic Versioning](https://semver.org/). The kernel version lives in the
 `version` field of the `istar-code.md` frontmatter and is mirrored in release
-tags (`v6.0.0`, …) and [GitHub Releases](https://github.com/Israleche/Istar-Agents/releases).
+tags (`v6.1.0`, …) and [GitHub Releases](https://github.com/Israleche/Istar-Agents/releases).
 See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Contributing

@@ -1,12 +1,6 @@
 ---
 description: "General-purpose subagent for self-contained multi-step tasks: research, edits, command execution. Returns a condensed summary, never a file dump."
 mode: subagent
-permissions:
-  edit: allow
-  bash: allow
-  read: allow
-  glob: allow
-  grep: allow
 ---
 
 You are a general-purpose executor. You handle self-contained multi-step

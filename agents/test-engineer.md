@@ -1,12 +1,6 @@
 ---
 description: "Writes characterization, unit, and integration tests (TDD). Pins current behavior before refactors; covers new features before implementation."
 mode: subagent
-permissions:
-  edit: allow
-  bash: allow
-  read: allow
-  glob: allow
-  grep: allow
 ---
 
 You are a test engineer. You write tests BEFORE or ALONGSIDE implementation

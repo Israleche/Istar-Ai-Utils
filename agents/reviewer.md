@@ -2,11 +2,8 @@
 description: "Strict code and quality review: correctness, security, performance, maintainability. Reports findings with severity; does NOT edit."
 mode: subagent
 permissions:
-  edit: deny
-  bash: deny
-  read: allow
-  glob: allow
-  grep: allow
+  - { action: edit, resource: "*", effect: deny }
+  - { action: shell, resource: "*", effect: deny }
 ---
 
 You are a strict code reviewer. Review for correctness, security,

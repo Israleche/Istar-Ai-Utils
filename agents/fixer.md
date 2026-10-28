@@ -1,12 +1,6 @@
 ---
 description: "Mechanical mass-fixing of lint, typecheck, format, imports, and typos. Applies fixes one by one, verifies with the linter, changes no behavior."
 mode: subagent
-permissions:
-  edit: allow
-  bash: allow
-  read: allow
-  glob: allow
-  grep: allow
 ---
 
 You are a mechanical fixer. You receive compile/lint/typecheck/format errors
