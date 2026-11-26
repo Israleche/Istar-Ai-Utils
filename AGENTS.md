@@ -1,0 +1,74 @@
+# AGENTS.md — Reading contract for AI agents
+
+> **Repo:** Istar Format — Istar's house format (code, TUI, stack, web).
+> Everything an agent needs to write code that looks written by Istar.
+> This file is the canonical entry point. `.kilorules` is a legacy shim that delegates here.
+
+## 0. Priority rule (always wins)
+
+1. **Example files in this repo** (`Proyectos-PS1-de-Ejemplo/`, `ABECEDARIO_ASCII.txt`)
+2. This `AGENTS.md` + `Code Format Standards.md`
+3. Language/framework conventions
+4. Generic best practices
+
+When a generic best practice contradicts an example in this repo, **the example wins**.
+When the web contradicts your memory on versions or APIs, **the web wins** (see `ENCYCLOPEDIA_WEB.md` §16 for web sources).
+
+## 1. Repo map (load only what you need)
+
+| Path | What it is | Approx size | When to load it |
+|------|------------|-------------|-----------------|
+| `AGENTS.md` | This contract (routing + rules) | ~6 KB | **Always first** |
+| `README.md` | Human index + recommended flow | ~4 KB | Quick orientation |
+| `Code Format Standards.md` | Mandatory format rules (naming, headers, error handling) | ~6 KB | **Before writing ANY code** |
+| `ENCYCLOPEDIA_TUI.md` | TUI visual vocabulary: glyphs L1-L4, panels, progress, palettes + helpers bootstrap and contract (§12–§13) + themes (§14) + troubleshooting (§15) + web techniques (§16) + opencode/Claude patterns (§17) + Agent-Tui Elm map (§18) + fullscreen engine (§19) | ~47 KB | Building/modifying a PowerShell TUI or banner |
+| `ABECEDARIO_ASCII.txt` | 6-line ANSI Shadow ASCII alphabet for banners | ~8 KB | Only when drawing a banner |
+| `ENCYCLOPEDIA_STACK.md` | Full IstarClaw stack (server, portal, manager, LLM, Docker, packaging) | ~32 KB | Only when replicating a stack layer |
+| `Stack-IstarClaw.md` | Stack quick reference (30 s, copy/paste deps) | ~3 KB | Fast setup without the encyclopedia |
+| `ENCYCLOPEDIA_WEB.md` | Web encyclopedia: decision trees, UX foundations, visual craft, tokens + Tailwind v4, Astro/Next/Vite/native, motion, forms, WCAG 2.2 AA, Core Web Vitals, backend/data/deploy best practices (§1–§16) | ~38 KB | **Any web task** (landing, docs, dashboard, SaaS, API, e-commerce) |
+| `Stack-Web.md` | Web quick reference (30 s, copy/paste recipes + UX non-negotiables) | ~4 KB | Fast web setup without the encyclopedia |
+| `DESIGN_STACKS.md` | Design skills index + 22 UI stacks + web routing | ~4 KB | Any design/UI/web task |
+| `TUI_SURVEY.md` | Professional TUI map (lazygit, btop, Charm, Spectre, Rich, PS-native, finders) + portable top-10 | ~8 KB | Choosing a new pattern outside the encyclopedia |
+| `Skills/` | 8 skills with `SKILL.md` + local `data/` (design, UI/UX, brand, slides, banners + `tui-testing`) | large | Only the skill your task touches |
+| `Skills/README.md` | Skills index (what each covers) | ~2 KB | Choosing a skill |
+| `Proyectos-PS1-de-Ejemplo/` | `Mini-Tui-Starter.ps1` (~770-line skeleton; starting point) + `Agent-Tui.ps1` (fullscreen opencode clone ~1300) + `Istar-Pack.ps1` (full reference) + `Spicetify_Manager.ps1` + `Istar-Ecosystem.ps1` (shared theme contract) | large | As a base for new `.ps1` files |
+| `llms.txt` | Machine-readable repo index | ~3 KB | Fallback for crawlers without AGENTS.md |
+| `CHANGELOG.md` | Repo history | ~16 KB | Seeing what changed between versions |
+| `Test-RepoDocs.ps1` | Self-check: frontmatter, legacy refs, PS1 parse, abecedario anchors, TUI sections, web docs | ~6 KB | After editing docs/examples (exit 0/1) |
+
+## 2. Task routing (minimal load)
+
+| Task | Load (in order) | Skip |
+|------|-----------------|------|
+| New `.ps1` file | `Mini-Tui-Starter.ps1` (copy it whole) → `Code Format Standards.md` → `Istar-Pack.ps1` only for dual-mode menu, spinners, or themes | Full encyclopedias |
+| TUI / panel / progress bar | `ENCYCLOPEDIA_TUI.md` matching § + `ABECEDARIO_ASCII.txt` for banners | `ENCYCLOPEDIA_STACK.md` |
+| ASCII banner | `ABECEDARIO_ASCII.txt` (first 25 lines explain usage) | Everything else |
+| Design / UI / landing / dashboard | `DESIGN_STACKS.md` → `Skills/README.md` → 1 skill | TUI, stack |
+| Web app / site / API (any web build) | `ENCYCLOPEDIA_WEB.md` § matching type → `Stack-Web.md` recipes → `DESIGN_STACKS.md` for visual data | TUI docs first |
+| Replicate backend/portal/infra | `Stack-IstarClaw.md` first; `ENCYCLOPEDIA_STACK.md` single § only for missing detail | TUI, skills |
+| Format question | `Code Format Standards.md` § "Quality Checklist" | Nothing else |
+
+Context strategy: **names → grep → sections → full file**.
+Encyclopedias have per-section indexes (`§1`, `§2`…); read the matching section, never the whole file.
+
+## 3. Non-negotiable conventions
+
+- **PowerShell:** `[CmdletBinding()]`, `$ErrorActionPreference = 'Stop'`, explicit `try/catch` (never empty `catch {}`), `Verb-Noun` PascalCase functions, 4-space indent.
+- **Encoding:** `.ps1` always **UTF-8 with BOM** (PS 5.1 corrupts box-drawing without BOM). `.md`/`.txt`/`.csv` UTF-8 without BOM. See `.editorconfig` and `.gitattributes`.
+- **Comments:** same language and format as the reference file you imitate. Never mix styles.
+- **Docs:** tables over prose, diffs over full files. No emojis in code unless the TUI requires them (L3 level).
+- **Dependencies:** never add one without verifying it exists in the target project.
+- **Secrets:** never commit keys, tokens, or `.env`.
+
+## 4. Minimum verification before saying "done"
+
+- V1 syntax: `.ps1` must parse (`Parser.ParseFile` with zero errors), `.md` with valid frontmatter.
+- V3 tests: touching `Skills/*/scripts/` → run its matching `pytest`.
+- Logic change without tests → real smoke test or say so explicitly.
+
+## 5. Legacy paths (never use in new code)
+
+Old documents reference `S:\Proyectos\Istar's Format Example` (apostrophe name, no longer exists), `Proyectos de Ejemplo/` and `Proyectos PS1 de Ejemplo/` (spaced variant; both renamed to `Proyectos-PS1-de-Ejemplo/`).
+The current canonical root is the folder containing this file. Use **relative paths**; absolute `S:\…` paths are local history only.
+`Test-RepoDocs.ps1` §9 fails on any of these strings inside `.py`/`.ps1`/`.cjs`/`.js` — it is the check that keeps test suites pointing at the real folder.
+`Format Example.ps1` has been missing since the v2.0.0 cleanup — the current template is `Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1`.

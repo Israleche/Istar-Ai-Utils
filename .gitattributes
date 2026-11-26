@@ -1,0 +1,9 @@
+# Normaliza encoding y fin de línea. Crítico: .ps1 exige UTF-8 con BOM
+# para que PS 5.1 no corrompa los box-drawing chars (ver AGENTS.md §3).
+* text=auto
+*.ps1 text working-tree-encoding=UTF-8 eol=CRLF
+*.psm1 text working-tree-encoding=UTF-8 eol=CRLF
+*.md text eol=CRLF
+*.txt text eol=CRLF
+*.csv text eol=CRLF
+*.json text eol=CRLF

@@ -1,0 +1,25 @@
+﻿# .kilorules — shim legacy (Kilo Code)
+
+> **Este archivo es un shim.** El contrato canónico vive en `AGENTS.md`
+> (auto-cargado por OpenCode, Cursor, Copilot, Claude Code, Codex y Kilo Code
+> con soporte AGENTS.md). No dupliques reglas aquí: edita `AGENTS.md`.
+
+rule_name: "Istar Format Standards"
+priority: 1
+scope: global
+always_active: true
+
+instructions: |
+  Lee y aplica el contrato canónico del repo en este orden:
+  1. `AGENTS.md` (routing por tarea + reglas innegociables) — SIEMPRE PRIMERO
+  2. `Code Format Standards.md` (reglas de formato obligatorias)
+  3. Según tarea (`AGENTS.md` §2):
+     - .ps1 nuevo → `Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1` (template primario)
+     - TUI → `ENCYCLOPEDIA_TUI.md` (+ `ABECEDARIO_ASCII.txt` si hay banner)
+     - Diseño/UI → `DESIGN_STACKS.md` → `Skills/<skill>/SKILL.md`
+     - Stack → `Stack-IstarClaw.md` → `ENCYCLOPEDIA_STACK.md` § puntual
+
+  Prioridad ante conflictos: ejemplos del repo > AGENTS.md > convenciones del
+  lenguaje > best-practices genéricas. Nunca uses rutas `S:\Proyectos\Istar's
+  Format Example` (nombre legacy, ya no existe) ni `Proyectos de Ejemplo/`
+  (renombrado a `Proyectos-PS1-de-Ejemplo/`).
