@@ -16,12 +16,13 @@ description: Repo change history. Read to see what changed between versions.
 | `Skills/tui-testing/tests/*.py` (5) | Rutas al directorio de ejemplos corregidas al nombre canónico con guiones. Los 14 tests fallaban en bloque desde el renombrado de la carpeta |
 | `Skills/ui-ux-pro-max/scripts/tests/` | Eliminados `test_catalog_refresh.py`, `test_relevance_evaluator.py` y `fixtures/`: probaban tres scripts que el repo no distribuye y rompían la colección entera |
 | `test_validate_tokens.py` | `subprocess.run` con `encoding="utf-8"` + `errors="replace"`: en Windows cp1252 la salida UTF-8 del validador reventaba el hilo lector y dejaba `stdout` en `None` |
+| `validate_data.py` | Digest de los 4 snapshots de catálogo calculado sobre contenido con CRLF→LF normalizado: el checkout aplica `eol=CRLF` y los hashes grabados eran de LF, así que el contrato fallaba en cualquier clon |
 | `Test-RepoDocs.ps1` | `$legacyPatterns` suma la ruta legacy con espacios; `.kilorules` entra a `$strict`; nuevas secciones 9 (rutas legacy en `.py`/`.ps1`/`.cjs`/`.js`) y 10 (sin BOM en `.md`/`.txt`/`.csv`/`.json`) |
 | `.kilorules` | Dos rutas legacy corregidas a `Proyectos-PS1-de-Ejemplo/` |
 | Encoding | BOM retirado de `CHANGELOG.md`, `Code Format Standards.md`, `ENCYCLOPEDIA_STACK.md`, `ENCYCLOPEDIA_TUI.md`, `llms.txt`, `Proyectos-PS1-de-Ejemplo/README.md` (regla §3: solo `.ps1` lleva BOM) |
 | Versiones | `README.md` 4.0.0 → 4.12.0; `ENCYCLOPEDIA_TUI.md` frontmatter 4.7 y cabecera 4.1 → 4.12.0; nota de versionado del CHANGELOG alineada |
 | `AGENTS.md` | Mapa: TUI §18–§19 y tamaño real, WEB y CHANGELOG con tamaños reales; §5 documenta también la variante legacy con espacios |
-| Repo | `.gitignore` suma `.omo/` y `desktop.ini`; `git init` + primer commit (el árbol no estaba versionado) |
+| Repo | `.gitignore` suma `.omo/` y `desktop.ini`; `git init` + primer commit (el árbol no estaba versionado); worktree normalizado a CRLF según `.editorconfig`/`.gitattributes` |
 
 ## v4.11.0 — 2026-10-05 — Web encyclopedia (English, UX-first, best-practice verified)
 
