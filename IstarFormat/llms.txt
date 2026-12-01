@@ -1,0 +1,49 @@
+# Istar Format — llms.txt
+
+> Machine-readable index of this repo. Preferred entry point for AI agents is `AGENTS.md`.
+
+## Summary
+
+House format of Istar: code style rules, PowerShell TUI vocabulary, ASCII banners,
+full IstarClaw stack reference, local design/UI skills with searchable data, and
+real-world PowerShell examples. Rules and examples in this repo override generic
+best-practices.
+
+## Docs
+
+- [AGENTS.md](AGENTS.md): Agent contract — file map, task routing, priority rules. Read first.
+- [README.md](README.md): Human index + recommended flow.
+- [CHANGELOG.md](CHANGELOG.md): Repo history (what changed between versions).
+- [Code Format Standards.md](Code%20Format%20Standards.md): Mandatory formatting rules. Read before writing any code.
+- [ENCYCLOPEDIA_TUI.md](ENCYCLOPEDIA_TUI.md): TUI visual vocabulary (glyphs L1-L4, panels, progress, palettes).
+- [ABECEDARIO_ASCII.txt](ABECEDARIO_ASCII.txt): 6-line ANSI Shadow ASCII alphabet for banners.
+- [ENCYCLOPEDIA_STACK.md](ENCYCLOPEDIA_STACK.md): Full IstarClaw stack (server, portal, manager, LLM, Docker, packaging).
+- [Stack-IstarClaw.md](Stack-IstarClaw.md): 30-second stack quick reference (copy/paste deps).
+- [ENCYCLOPEDIA_WEB.md](ENCYCLOPEDIA_WEB.md): Web encyclopedia — decision trees, UX, visual craft, tokens + Tailwind v4, Astro/Next/Vite/native, motion, forms, WCAG 2.2 AA, Core Web Vitals, backend/data/deploy (§1–§16, web-verified 2026).
+- [Stack-Web.md](Stack-Web.md): 30-second web quick reference (copy/paste recipes + UX non-negotiables).
+- [DESIGN_STACKS.md](DESIGN_STACKS.md): Design skills index + 22 supported UI stacks + web routing.
+- [TUI_SURVEY.md](TUI_SURVEY.md): Professional TUI tooling survey with portable verdicts.
+- [Skills/README.md](Skills/README.md): Index of the 8 local skills.
+- [Proyectos-PS1-de-Ejemplo/README.md](Proyectos-PS1-de-Ejemplo/README.md): PowerShell example scripts index.
+
+## Skills
+
+- `Skills/ui-ux-pro-max/SKILL.md`: UI/UX intelligence, 79 styles, 192 palettes, 22 stacks (local CSV data).
+- `Skills/design/SKILL.md`: Brand, logo, CIP, icons, social photos.
+- `Skills/design-system/SKILL.md`: 3-layer tokens, component specs, slides.
+- `Skills/ui-styling/SKILL.md`: shadcn/ui + Tailwind + canvas.
+- `Skills/brand/SKILL.md`: Voice, visual identity, palette management.
+- `Skills/banner-design/SKILL.md`: Social/ads/web/print banner sizes and styles.
+- `Skills/slides/SKILL.md`: Strategic HTML presentations with Chart.js.
+- `Skills/tui-testing/SKILL.md`: Headless testing of interactive TUIs (ConPTY + pyte + pytest, Windows).
+
+## Examples
+
+- `Proyectos-PS1-de-Ejemplo/Mini-Tui-Starter.ps1`: Minimal TUI skeleton to copy (bootstrap, helpers, menu, settings).
+- `Proyectos-PS1-de-Ejemplo/Agent-Tui.ps1`: opencode-style agent chat demo (Elm loop, slash palette, sessions, themes).
+- `Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1`: Canonical PowerShell TUI template (UTF-8 with BOM).
+- `Proyectos-PS1-de-Ejemplo/Spicetify_Manager.ps1`: Second real-world TUI example.
+
+## Repo tooling
+
+- `Test-RepoDocs.ps1`: Self-check — frontmatter, legacy refs, PS1 parse, abecedario anchors, TUI sections. Exit 0/1.

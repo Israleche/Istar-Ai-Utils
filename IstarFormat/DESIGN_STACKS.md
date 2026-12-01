@@ -1,0 +1,70 @@
+---
+title: Istar Design & Stacks — Consolidated
+description: Index of 8 local skills + 22 UI stacks + web encyclopedia routing. Entry point for any design/UI/web task.
+version: 2.0.0
+load-when: any design, UI, landing, dashboard, or web task
+---
+
+# Istar Design & Stacks — Consolidated
+
+> Source: `Skills/` (full-copy skills, each with `SKILL.md` + local `data/`) + `ENCYCLOPEDIA_WEB.md` (web decisions + UX + best practices).
+> Updated: 2026-10-05.
+
+## 1. Design skills (in `Skills/`)
+
+| Skill | Key content | Entry |
+|-------|-------------|-------|
+| `design/` | Brand identity: logos (55 styles, Gemini AI), icons (15 styles), corporate CIP (50 deliverables), design routing. Data in `data/` (CSV), guides in `references/` | `Skills/design/SKILL.md` |
+| `design-system/` | 3-layer tokens (primitive → semantic → component), component specs, states/variants, Tailwind integration, Chart.js slide generation (`data/slide-*.csv`, scripts `generate-tokens.cjs`, `generate-slide.py`) | `Skills/design-system/SKILL.md` |
+| `ui-ux-pro-max/` | UI/UX intelligence with local data: 79 styles, 192 palettes, 74 font pairings, 119 UX guidelines, 105 icons, 17 GSAP presets, 25 chart types + **22 stacks** (see §2). Search `data/*.csv` and `data/stacks/*.csv` before designing | `Skills/ui-ux-pro-max/SKILL.md` |
+| `ui-styling/` | shadcn/ui (components, theming, accessibility), Tailwind (customization, responsive, utilities), canvas design system, scripts `shadcn_add.py` / `tailwind_config_gen.py` | `Skills/ui-styling/SKILL.md` |
+| `brand/` | Voice frameworks, visual identity, logo usage, typography, palette management, consistency/approval checklists, brand-token sync scripts | `Skills/brand/SKILL.md` |
+| `banner-design/` | Banner sizes and styles: social, ads, web hero, print (Facebook, X, LinkedIn, YouTube, Instagram, Google Display) | `Skills/banner-design/SKILL.md` |
+| `slides/` | Strategic HTML presentations: copywriting formulas, layout patterns, slide strategies, HTML template | `Skills/slides/SKILL.md` |
+| `tui-testing/` | Headless testing of interactive TUIs with ConPTY + pyte + pytest (arrow menus, prompts, progress) | `Skills/tui-testing/SKILL.md` |
+
+See also `Skills/README.md` (index with choice criteria).
+
+## 2. Supported stacks in ui-ux-pro-max (`Skills/ui-ux-pro-max/data/stacks/`)
+
+22 stacks with stack-specific UI rules:
+
+Angular · Astro · Avalonia · Flutter · HTML+Tailwind · JavaFX · Jetpack Compose · Laravel · Next.js · Nuxt UI · Nuxt.js · React Native · React · shadcn · Svelte · SwiftUI · Three.js · UnoCSS · UWP · Vue · WinUI · WPF
+
+**Usage**: when designing UI, read the target stack CSV (`data/stacks/<stack>.csv`) + `ui-reasoning.csv` for decision profiles, and `styles.csv` / `colors.csv` / `typography.csv` for the visual layer.
+
+## 3. Available design data (local, offline)
+
+| File (under `Skills/ui-ux-pro-max/data/`) | Content |
+|---|---|
+| `styles.csv` | 79 design styles (50 active) |
+| `colors.csv` | 192 product palettes + reasoning profiles |
+| `typography.csv` | 74 font pairings |
+| `ux-guidelines.csv` | 119 UX guidelines |
+| `icons.csv` + `icons.csv`/`phosphor-icons-upstream.json` | 105+ icons, Phosphor upstream |
+| `motion.csv` | 17 GSAP presets |
+| `charts.csv` | 25 chart types |
+| `landing.csv` / `app-interface.csv` / `products.csv` | Compositions by page/product type |
+| `react-performance.csv` | React performance patterns |
+| `google-fonts.csv` + licenses | Google Fonts catalog with licenses |
+
+## 4. Web decisions (new — stop stacking at random)
+
+| Need | Read | Picks |
+|---|---|---|
+| Any web task (stack choice, UX, a11y, perf, backend) | `ENCYCLOPEDIA_WEB.md` § matching your project | Content → Astro · App → Next · AI API → FastAPI · CRUD+admin → Django · p99 → Go · TS team → NestJS |
+| 30-second setup | `Stack-Web.md` | Copy/paste recipes |
+| Real IstarClaw stack layers | `ENCYCLOPEDIA_STACK.md` § matching layer | server / portal / manager / LLM / Docker |
+| Premium look + UX rules | `ENCYCLOPEDIA_WEB.md` §2–§9 | Hierarchy → states → tokens → motion → forms → AA → budgets |
+
+**Istar rule**: for any design/UI task, search this local data (`Skills/ui-ux-pro-max/data/`) and `Skills/design/references/design-routing.md` BEFORE designing from scratch or hitting the web. For stack/UX/a11y/perf decisions, read `ENCYCLOPEDIA_WEB.md` BEFORE choosing libraries.
+
+## 5. How an agent uses it (minimal load)
+
+```
+1. This file → identify skill + stack (+ web doc when it is a web task)
+2. Skills/README.md → confirm the skill (choice criteria)
+3. Skills/<skill>/SKILL.md → that skill's workflow (that file only)
+4. data/*.csv single value → concrete datum (never whole data/ in context)
+5. Web task? → ENCYCLOPEDIA_WEB.md single section (never whole) → Stack-Web.md for recipes
+```
