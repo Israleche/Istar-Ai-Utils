@@ -1,7 +1,7 @@
 ---
 title: Istar Format — Index
 description: Istar's house format. Human entry point; AI agents must start at AGENTS.md.
-version: 4.12.0
+version: 4.14.0
 ---
 
 # Istar Format — Index
@@ -20,13 +20,16 @@ version: 4.12.0
 | `Code Format Standards.md` | Format rules (indent, naming, headers, error handling). **Always wins** over generic best practices | Before writing ANY code |
 | `ENCYCLOPEDIA_TUI.md` | TUI visual vocabulary — glyphs L1-L4, box-drawing, progress bars, spinners, palettes | Building/modifying a PowerShell TUI |
 | `ABECEDARIO_ASCII.txt` | 6-line ANSI Shadow ASCII alphabet — banners | Drawing a banner |
-| `ENCYCLOPEDIA_STACK.md` | **Full IstarClaw stack** — server (FastAPI), portal (GSAP/Lenis/Rive), manager (PySide6), multi-provider LLM, Docker, packaging | Replicating any IstarClaw stack layer |
-| `Stack-IstarClaw.md` | Stack quick reference (30 s, copy/paste deps) | Fast setup without the encyclopedia |
-| `ENCYCLOPEDIA_WEB.md` | **Web encyclopedia** — decision trees, UX, visual craft, tokens, frontend, motion, forms, WCAG 2.2 AA, Core Web Vitals, backend/data/deploy (§1–§16) | Any web task |
-| `Stack-Web.md` | Web quick reference (30 s, copy/paste recipes) | Fast web setup without the encyclopedia |
+| `ENCYCLOPEDIA_STACK.md` | Historical IstarClaw stack reference; contains retired architecture and must be verified before reuse | Historical context only |
+| `Stack-IstarClaw.md` | Verified local architecture snapshot; operational work still requires the target repo's current contract | Mapping local stack layers |
+| `ENCYCLOPEDIA_WEB.md` | **Web technology guide** — rendering, stacks, frontend/backend, data, security, testing, deployment/operations, UX (§1–§17) | Any web task |
+| `Stack-Web.md` | Web quick reference (rendering, runtime, APIs, tests, deploy) | Fast web setup without the encyclopedia |
 | `DESIGN_STACKS.md` | Design skills index + 22 UI stacks + web routing | Any design/UI/web task |
+| `Web/README.md` | Local web resource hub: docs, examples, MCP/browser workflow, provenance | Any web task |
+| `Proyectos-Web-de-Ejemplo/README.md` | Static HTML examples and licensed upstream Vite/Astro/blog-generator snapshots | A runnable starting point; follow each project's runtime and license notes |
+| `Frontend/README.md` | Vendored IstarClaw design system and frontend references (tokens, components, a11y, routes) | Building any Istar frontend |
 | `TUI_SURVEY.md` | Professional TUI map + portable top-10 | Choosing a new pattern |
-| `Skills/README.md` | Index of the 8 local skills (design, UI/UX, brand, slides, banners + `tui-testing`) | Choosing a skill |
+| `Skills/README.md` | Index of 20 local skills (design, UI, components, motion, React, TUI testing) | Choosing a skill |
 | `Proyectos-PS1-de-Ejemplo/README.md` | PowerShell examples index (`Istar-Pack.ps1`, `Spicetify_Manager.ps1`) | As a template for new scripts |
 | `llms.txt` | Machine-readable repo index | Crawlers without AGENTS.md |
 | `.kilorules` | Kilo Code legacy shim (delegates to `AGENTS.md`) | — |
@@ -39,16 +42,18 @@ version: 4.12.0
 3. Per task:
    - New .ps1      → Proyectos-PS1-de-Ejemplo/ (Istar-Pack.ps1 as template)
    - TUI/banner    → ENCYCLOPEDIA_TUI.md + ABECEDARIO_ASCII.txt
-   - Design/UI     → DESIGN_STACKS.md → Skills/<skill>/SKILL.md
-   - Web app/site  → ENCYCLOPEDIA_WEB.md § matching type → Stack-Web.md
-   - Stack         → Stack-IstarClaw.md → ENCYCLOPEDIA_STACK.md single §
+   - Design/UI     → Web/README.md → DESIGN_STACKS.md → Skills/<skill>/SKILL.md
+   - Web app/site  → Web/README.md → Frontend/docs/WEB-DESIGN-SYSTEM.md → ENCYCLOPEDIA_WEB.md § → Stack-Web.md
+   - Stack         → Stack-IstarClaw.md → target repo's current AGENTS.md/manifests; encyclopedias are historical
 4. Write your code                → following exactly the above
 ```
 
 ## IstarClaw stack (1-line summary)
 
-See `Stack-IstarClaw.md` — 6 layers: `src/` (FastAPI:6767) + `manager/` (PySide6:8900) + `manager/agent/` (82 tools, 9 domains) + `portal/` (GSAP/Lenis/Rive) + `registry/` (Ajv) + `omniroute/` (291 providers). Full detail in `ENCYCLOPEDIA_STACK.md` §1.
+See `Stack-IstarClaw.md` for a dated quick reference. Current local IstarClaw uses `src/` (FastAPI/SQLite), a Tauri + React desktop client (`app-desktop/`), Python manager/agent runtime, static web surfaces (`portal/`, `src/web/`), and a Node/Ajv registry. Verify the target checkout's `AGENTS.md` and manifests before reuse.
 
 ## Web (1-line summary)
 
-See `Stack-Web.md` — content → Astro 7 · app → Next.js 16 · AI API → FastAPI · CRUD+admin → Django · p99 → Go · TS team → NestJS. UX first: hierarchy → states → AA → budgets → polish. Full detail in `ENCYCLOPEDIA_WEB.md` (§1–§16, web-verified 2026).
+See `Stack-Web.md` — content → Astro · app → Next.js · AI API → FastAPI · CRUD+admin → Django · p99 → Go · TS team → NestJS. UX first: hierarchy → states → AA → budgets → polish. Full detail in `ENCYCLOPEDIA_WEB.md` (§1–§17; verify volatile versions upstream).
+
+Local web references, examples, and host-provided MCP/browser workflows are indexed in `Web/README.md`.

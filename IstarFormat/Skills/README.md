@@ -1,11 +1,11 @@
 ---
 title: Skills — Index
-description: Index of the 8 local skills with choice criteria. Read to pick a skill before opening its SKILL.md.
+description: Index of the 20 local skills with choice criteria. Read to pick a skill before opening its SKILL.md.
 ---
 
 # Skills — Index
 
-> 8 skills. **Read only the one your task touches** (see criteria). Web stack/UX decisions live in `../ENCYCLOPEDIA_WEB.md`; visual design data in `../DESIGN_STACKS.md`.
+> 20 skills. **Read only the one your task touches** (see criteria). Web stack/UX decisions live in `../ENCYCLOPEDIA_WEB.md`; local web assets and MCP routing live in `../Web/README.md`.
 
 | Skill | Use it when… | Not for… |
 |-------|--------------|----------|
@@ -17,6 +17,18 @@ description: Index of the 8 local skills with choice criteria. Read to pick a sk
 | `banner-design/` | Social/ads/web-hero/print banner with per-platform sizes | App UI, slides |
 | `slides/` | Strategic HTML presentation (copywriting, layout, Chart.js) | A logo, a banner |
 | `tui-testing/` | Headless testing of interactive TUIs (arrow menus, prompts, progress) with ConPTY + pyte + pytest (Windows) | Design, backend |
+| `21st-ui/` | Find/install React and shadcn components from 21st.dev | Local component source code |
+| `apple-design/` | Gesture-driven web UI, interruptible motion, spatial consistency, and fluid interaction | Generic brand styling |
+| `animation-vocabulary/` | Name and specify a described motion effect | Implementing a library integration |
+| `animejs-integration/` | Anime.js integration patterns for Istar web projects | Stack-neutral motion decisions |
+| `gsap-integration/` | GSAP timelines, plugins, scroll and Lenis integration | Small transitions that need no timeline |
+| `kokonutui-components/` | KokonutUI component discovery and copy-in workflow | A local installed component package |
+| `lenis-smooth-scroll/` | Lenis smooth-scroll patterns and constraints | Native scroll or reduced-motion behavior |
+| `motion-react-animations/` | Motion patterns for React and vanilla JS | Non-React animation library selection |
+| `rive-integration/` | Rive stateful interactive animation integration | Simple CSS-only decoration |
+| `skiper-ui/` | Skiper UI component discovery and copy-in workflow | A local installed component package |
+| `spline-integration/` | Spline 3D embed/runtime choices and performance constraints | Ordinary 2D interface motion |
+| `vercel-react-best-practices/` | React/Next performance rules by priority | Non-React stacks |
 
 ## Load rule (context saving)
 
@@ -28,3 +40,6 @@ description: Index of the 8 local skills with choice criteria. Read to pick a sk
 
 Never load 2 skills at once unless the task mixes domains (e.g. brand + slides).
 Scripts under `*/scripts/` use Python stdlib only, no network (see each `SKILL.md`).
+The 12 web skills above are snapshots from the machine's global OpenCode config.
+They do not auto-update; verify current library APIs upstream. See
+`../Web/LOCAL-RESOURCES.md` for provenance and distribution cautions.

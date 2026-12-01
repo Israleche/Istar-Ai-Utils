@@ -9,6 +9,37 @@ description: Repo change history. Read to see what changed between versions.
 > series (v4.x); each document carries its own `version:` frontmatter.
 > Verified by `Test-RepoDocs.ps1`.
 
+## Sin publicar — Investigación visual y referencia de componente
+
+| Alta | Qué |
+|------|-----|
+| Investigación web | Índices de cuatro estudios visuales, de componentes y galerías con fuentes, límites de observación y condiciones de licencia y reutilización |
+| Animated Number | Índice del componente aislado de Motion Primitives, MIT y commit fijado; no es ejecutable ni se ha probado, y requiere dependencias y helper externos |
+
+## v4.14.0 — 2026-11-26 — Cobertura de stacks y tecnología web
+
+| Alta | Qué |
+|------|-----|
+| `ENCYCLOPEDIA_WEB.md` v2.2 | Selector de rendering (static/SSR/SPA/hybrid/PWA), frameworks frontend y backend alternativos, toolchain/lockfiles, APIs, persistencia, CMS/search, SEO/i18n, seguridad, pruebas por capas, CI/CD y observabilidad |
+| Despliegue | Selector por workload y runtime; CI/release/rollback y operaciones; secretos generalizados; el túnel queda como patrón privado específico |
+| Docker | Receta Python corregida y endurecida con `WORKDIR`, instrucciones separadas, `pip --no-cache-dir` y usuario sin privilegios |
+| `Stack-Web.md` v2.1 | Matriz breve de arquitectura, runtime, API, datos y tests; receta Docker corregida |
+| Referencias | Sustituidas comparaciones volátiles de versiones/descargas por documentación oficial actual de frameworks, contratos, pruebas, seguridad y runtime |
+| Índices | Se sincronizan `AGENTS.md`, `README.md`, `llms.txt` y `Web/LOCAL-RESOURCES.md`; se corrige el conteo de secciones web |
+
+## v4.13.0 — 2026-11-25 — Biblioteca local web/UI y ejemplos curados
+
+| Alta | Qué |
+|------|-----|
+| `Web/` | Hub de recursos web, inventario local con provenance y límites de copia, más guía de herramientas MCP/browser del host |
+| `Skills/` | 12 snapshots web locales: diseño de interacción, vocabulario de animación, GSAP/Lenis/Motion/Anime.js/Rive/Spline, fuentes de componentes y rendimiento React. Total: 20 |
+| `Proyectos-Web-de-Ejemplo/` | Dos ejemplos ejecutables sin dependencias ni backend: showcase de tokens IstarCloud y starter HTML de presentaciones con navegación por teclado |
+| Tokens IstarCloud | Copia local de `web/shared/tokens.css` desde IstarClaw; no incluye portal, endpoints ni configuración de producción. El inventario señala la divergencia con el documento de diseño 2026-10-21 |
+| Stack IstarClaw | `Stack-IstarClaw.md` reescrito contra AGENTS/manifests locales; la enciclopedia de agosto queda marcada como histórica. No copiar comandos de VPS |
+| Documentación | `ENCYCLOPEDIA_WEB.md` §17; `Web/README.md`, `LOCAL-RESOURCES.md`, `MCP-TOOLS.md`; índices README/AGENTS/llms/skills sincronizados |
+| `Test-RepoDocs.ps1` | Requiere nuevos índices/ejemplos, comprueba 20 frontmatters de skills y ausencia de BOM también en HTML/CSS/JS |
+| Límites de curación | Proyectos externos, históricos o con contenido operativo/datos no se copiaron en bloque; se documentaron con provenance y límites |
+
 ## v4.12.0 — 2026-11-25 — Suites de test reparadas + self-check sin puntos ciegos
 
 | Alta | Qué |

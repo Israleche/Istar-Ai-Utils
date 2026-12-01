@@ -1,122 +1,70 @@
 ---
-title: Stack IstarClaw — Quick Reference
-description: Resumen copiable del stack IstarClaw en 30 segundos (deps, modelos, portal, Docker). Detalle en ENCYCLOPEDIA_STACK.md.
-version: 1.0.0
-load-when: setup rápido del stack sin leer la enciclopedia completa
+title: IstarClaw — Local Stack Snapshot
+description: Verified local architecture snapshot; verify the target checkout before copying commands or versions.
+version: 2.0.0
+load-when: inspecting the local IstarClaw architecture; not an operational VPS runbook
 ---
 
-# Stack IstarClaw — Quick Reference
+# IstarClaw — Local Stack Snapshot
 
-> **Companion resumido de `ENCYCLOPEDIA_STACK.md`** — versión para copiar/pegar directo.
-> Ubicación: raíz del repo (`Stack-IstarClaw.md`).
+> Snapshot checked against `S:\Proyectos\IstarClaw` on 2026-11-25. This is a
+> local architecture reference, not deployment authorization. The source repo's
+> `AGENTS.md` documents a security incident: **do not reconnect to the VPS or
+> reuse its credentials**. Read that notice before any operational work.
 
----
+## Layers in the local checkout
 
-## Stack en 30 segundos
+| Layer | Current local implementation | Source of truth |
+|---|---|---|
+| Cloud API | Python 3.12 + FastAPI + SQLite; `src/`; API listens on 6767 in local/Docker configuration | `IstarClaw/AGENTS.md`, `requirements.txt`, `src/main.py` |
+| Desktop app | Tauri 2 + Rust + React 18 + React Router + Vite 5; Tailwind 3.4; `app-desktop/` | `app-desktop/package.json`, `app-desktop/vite.renderer.config.mts` |
+| Manager runtime | Python + FastAPI/Typer/Rich; headless local service manager; API 8900 | `manager/`, `IstarClaw/AGENTS.md` |
+| Local AI agent | Python CLI/API mounted under manager; tools, planner, memory, skills | `manager/agent/`, `IstarClaw/AGENTS.md` |
+| Web portal | Static HTML/CSS/JS under `portal/`; not a React app | `portal/index.html`, `portal/styles.css`, `portal/app.js` |
+| API-served web | Static panel/setup/device pages under `src/web/` and `src/panel/` | `src/main.py`, `src/web/`, `src/panel/` |
+| Registry | Node.js + Ajv; `registry/` | `registry/package.json` |
+| Player | Separate web product with its own Worker and static UI | `player/`, `player/worker/` |
 
-| Capa | Tech | Puerto | Comando para levantar |
-|------|------|--------|-----------------------|
-| **Server** | FastAPI + Uvicorn + SQLite + APScheduler (`src/`) | 6767 | `python run.py` / `docker compose up -d` |
-| **Manager** | FastAPI + PySide6 + Typer + Rich (`manager/`) | 8900 | `python -m manager.main` |
-| **Agent** | 82 tools (9 dominios) + Skills SKILL.md (`manager/agent/`) | 8900 `/agent` | `python -m manager.agent.main chat` |
-| **Portal** | HTML/CSS/JS nativo + GSAP/Lenis/Rive/Motion/Anime.js (`portal/`) | 6790 (nginx) | `scp portal/* → /var/www/portal/` |
-| **Registry** | Node 18 + Ajv + Cheerio (`registry/`) | — | `npm --prefix registry run validate` |
-| **Gateway** | OmniRoute 291 providers (`omniroute/`) | 20128 | `diegosouzapw/omniroute:latest` (arm64) |
+`omniroute/` is not a local top-level layer in this checkout. OmniRoute is a
+separate service/project. Do not copy old provider counts or assume it is
+co-deployed. Likewise, old descriptions of Electron and a separate PySide GUI
+are retired; the product contract says the desktop UI is Tauri.
 
----
+## Web layers: do not conflate them
 
-## Dependencias — copiar/pegar
+| Surface | Purpose | Implementation |
+|---|---|---|
+| `portal/` | Private portal/entry surface | Static HTML/CSS/JS, own status/probe behavior |
+| `src/web/` and `src/panel/` | Cloud control panel and setup/device pages | Static files served by FastAPI |
+| `app-desktop/src/renderer/` | Installed client UI | React + Tailwind inside Tauri |
+| `manager/agent/web/` | Optional local agent dashboard | Python/Jinja web surface |
+| `player/public/` | Independent Player UI | Static browser app + Worker backend |
 
-### Python (`requirements.txt`)
+Current shared web tokens are in `web/shared/tokens.css`. The portal's
+IstarCloud design system and synchronization contract are documented in the
+source project's `docs/WEB-DESIGN-SYSTEM.md`; see `Web/LOCAL-RESOURCES.md` for
+what was extracted and for a documented token/doc mismatch.
 
-```
-fastapi>=0.115.0
-uvicorn>=0.32.0
-pydantic>=2.10.0
-httpx>=0.28.0
-python-dotenv>=1.0.1
-tenacity>=8.5.0
-apscheduler>=3.10.0
-jinja2>=3.1.0
-webauthn>=2.4.0
-authlib>=1.3.0
-cryptography>=42.0.0
-typer>=0.15.0
-rich>=13.9.0
-PyYAML>=6.0.1
-PySide6>=6.6.0
-pystray>=0.19.0
-Pillow>=10.0.0
-pytest>=8.0.0
-pytest-asyncio>=0.24.0
-```
+## Safe local checks
 
-### Node (`package.json` raíz)
+Commands are local-only and assume dependencies are already installed:
 
-```json
-{
-  "dependencies": {
-    "@rive-app/canvas": "^2.41.0",
-    "gsap": "^3.15.0",
-    "lenis": "^1.3.26",
-    "motion": "^13.1.1",
-    "animejs": "^4.5.0",
-    "playwright": "^1.61.1"
-  }
-}
+```powershell
+pytest
+npm --prefix registry run validate
+npm --prefix app-desktop run typecheck
+npm --prefix app-desktop test
 ```
 
----
+Do not treat these commands as evidence of a cloud deployment. Do not copy
+private environment/configuration files, credential files, production
+hostnames, or deployment scripts into examples. For exact package ranges, read
+the manifests in the target checkout.
 
-## Modelos LLM (ver `src/openrouter.py` + `src/config.py`)
+## Related references
 
-```
-PROVIDER_FALLBACK_ORDER=openrouter,groq,cerebras,gemini,nvidia
-
-Favoritos por tarea (.env):
-  MODEL_CHAT=nvidia/nemotron-3-ultra-550b-a55b:free
-  MODEL_CODE=poolside/laguna-xs-2.1:free
-  MODEL_REASON=nvidia/nemotron-3-ultra-550b-a55b:free
-  MODEL_SEARCH=openai/gpt-oss-20b:free
-  MODEL_LIGHT=nvidia/nemotron-nano-9b-v2:free
-  MODEL_VISION=nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
-```
-
-Fallback = favorito → pool por tarea → pool global → si OpenRouter cae → Groq → Cerebras → Gemini → NIM (8 modelos, 3 keys rotadas).
-
----
-
-## Portal — Design System v5
-
-```css
---font: "Segoe UI Variable Text", Inter, system-ui;
---serif: "Fraunces", Georgia;
---mono: "IBM Plex Mono", Cascadia Code;
---bg: #0f0e0c;  --accent: oklch(0.76 0.1 175);  --r: 12px;
-/* Features: oklch(), color-mix(in oklab), @property, color-scheme: dark light */
-```
-
-JS: `fetch` health (cors/no-cors) → `localStorage HIST_KEY=istarcloud-hist-v1` → `<canvas class="spark">` + `div.uptime-bars` + `Ctrl+K` palette + `View Transitions` theme + `Lenis` + `GSAP ScrollTrigger/SplitText` + `Rive`.
-
----
-
-## Docker (server)
-
-```dockerfile
-FROM python:3.12-slim AS build
-RUN pip install --prefix=/install -r requirements.txt
-FROM python:3.12-slim
-COPY --from=build /install /usr/local
-COPY src/*.py ./  # + panel/, web/, enroll/
-ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app
-EXPOSE 6767
-CMD ["sh", "-c", "python -m uvicorn main:app --host 0.0.0.0 --port 6767"]
-```
-
-`docker-compose.yml`: 3 servicios misma imagen (`app`/`worker`/`scheduler`), red `agente-net`, `127.0.0.1:6767:6767`, `restart: unless-stopped`.
-
----
-
-## Ver doc completa
-
-→ `ENCYCLOPEDIA_STACK.md` (16 secciones, 32KB, 146 tests, 291 providers, 85 tools, 16 referencias)
+- `ENCYCLOPEDIA_STACK.md` — older broad stack encyclopedia; verify every
+  architecture claim against current IstarClaw sources before reuse.
+- `Web/LOCAL-RESOURCES.md` — local web source inventory and copy boundaries.
+- `Web/MCP-TOOLS.md` — current host-provided docs/search/browser workflow.
+- `Proyectos-Web-de-Ejemplo/` — safe, static local UI examples.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>HTML Presentation Starter</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="slides.js" defer></script>
+</head>
+<body>
+    <main class="deck" aria-label="Presentation">
+        <section class="slide is-active" aria-labelledby="slide-title-1">
+            <p class="eyebrow">A no-dependency starter</p>
+            <h1 id="slide-title-1">Make the idea<br><span>the interface.</span></h1>
+            <p class="lede">A tiny, accessible HTML presentation that opens locally.</p>
+        </section>
+        <section class="slide" aria-labelledby="slide-title-2" hidden>
+            <p class="eyebrow">01 / Structure</p>
+            <h2 id="slide-title-2">One point per slide.</h2>
+            <ul class="points">
+                <li>Lead with the outcome, not the agenda.</li>
+                <li>Show evidence close to the claim.</li>
+                <li>Use whitespace to signal hierarchy.</li>
+            </ul>
+        </section>
+        <section class="slide" aria-labelledby="slide-title-3" hidden>
+            <p class="eyebrow">02 / Finish</p>
+            <h2 id="slide-title-3">Ship the readable version.</h2>
+            <p class="lede">Use the controls or arrow keys to move through the deck.</p>
+            <a class="back-link" href="#slide-1">Back to the beginning</a>
+        </section>
+    </main>
+    <footer class="controls">
+        <p id="slide-status" class="status" aria-live="polite">Slide 1 of 3</p>
+        <div class="control-buttons">
+            <button id="previous" type="button" aria-label="Previous slide" disabled>←</button>
+            <button id="next" type="button" aria-label="Next slide">→</button>
+        </div>
+        <p class="key-hint">ARROWS · HOME · END</p>
+    </footer>
+</body>
+</html>

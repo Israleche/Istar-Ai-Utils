@@ -1,14 +1,14 @@
 ---
 title: Istar Design & Stacks — Consolidated
-description: Index of 8 local skills + 22 UI stacks + web encyclopedia routing. Entry point for any design/UI/web task.
-version: 2.0.0
+description: Index of 20 local skills + 22 UI stacks + web encyclopedia routing. Entry point for any design/UI/web task.
+version: 2.1.0
 load-when: any design, UI, landing, dashboard, or web task
 ---
 
 # Istar Design & Stacks — Consolidated
 
-> Source: `Skills/` (full-copy skills, each with `SKILL.md` + local `data/`) + `ENCYCLOPEDIA_WEB.md` (web decisions + UX + best practices).
-> Updated: 2026-10-05.
+> Source: `Skills/` (20 local skills, including 12 web skill snapshots) + `ENCYCLOPEDIA_WEB.md` + `Web/` (local examples, provenance, MCP/browser routing).
+> Updated: 2026-11-25.
 
 ## 1. Design skills (in `Skills/`)
 
@@ -22,6 +22,18 @@ load-when: any design, UI, landing, dashboard, or web task
 | `banner-design/` | Banner sizes and styles: social, ads, web hero, print (Facebook, X, LinkedIn, YouTube, Instagram, Google Display) | `Skills/banner-design/SKILL.md` |
 | `slides/` | Strategic HTML presentations: copywriting formulas, layout patterns, slide strategies, HTML template | `Skills/slides/SKILL.md` |
 | `tui-testing/` | Headless testing of interactive TUIs with ConPTY + pyte + pytest (arrow menus, prompts, progress) | `Skills/tui-testing/SKILL.md` |
+| `21st-ui/` | Discover and copy React/shadcn components from 21st.dev | `Skills/21st-ui/SKILL.md` |
+| `apple-design/` | Gesture-driven interaction and fluid motion principles | `Skills/apple-design/SKILL.md` |
+| `animation-vocabulary/` | Terminology for specifying motion effects | `Skills/animation-vocabulary/SKILL.md` |
+| `animejs-integration/` | Anime.js integration patterns | `Skills/animejs-integration/SKILL.md` |
+| `gsap-integration/` | GSAP integration and scroll animation patterns | `Skills/gsap-integration/SKILL.md` |
+| `kokonutui-components/` | KokonutUI component discovery and copy-in | `Skills/kokonutui-components/SKILL.md` |
+| `lenis-smooth-scroll/` | Lenis smooth-scroll patterns | `Skills/lenis-smooth-scroll/SKILL.md` |
+| `motion-react-animations/` | Motion patterns for React and vanilla JS | `Skills/motion-react-animations/SKILL.md` |
+| `rive-integration/` | Rive interactive animation integration | `Skills/rive-integration/SKILL.md` |
+| `skiper-ui/` | Skiper UI component discovery and copy-in | `Skills/skiper-ui/SKILL.md` |
+| `spline-integration/` | Spline 3D embedding/runtime guidance | `Skills/spline-integration/SKILL.md` |
+| `vercel-react-best-practices/` | React/Next.js performance guidance | `Skills/vercel-react-best-practices/SKILL.md` |
 
 See also `Skills/README.md` (index with choice criteria).
 
@@ -54,10 +66,14 @@ Angular · Astro · Avalonia · Flutter · HTML+Tailwind · JavaFX · Jetpack Co
 |---|---|---|
 | Any web task (stack choice, UX, a11y, perf, backend) | `ENCYCLOPEDIA_WEB.md` § matching your project | Content → Astro · App → Next · AI API → FastAPI · CRUD+admin → Django · p99 → Go · TS team → NestJS |
 | 30-second setup | `Stack-Web.md` | Copy/paste recipes |
-| Real IstarClaw stack layers | `ENCYCLOPEDIA_STACK.md` § matching layer | server / portal / manager / LLM / Docker |
+| Local IstarClaw stack layers | `Stack-IstarClaw.md`; verify target `AGENTS.md` and manifests | server / portal / desktop / manager / web surfaces |
 | Premium look + UX rules | `ENCYCLOPEDIA_WEB.md` §2–§9 | Hierarchy → states → tokens → motion → forms → AA → budgets |
 
 **Istar rule**: for any design/UI task, search this local data (`Skills/ui-ux-pro-max/data/`) and `Skills/design/references/design-routing.md` BEFORE designing from scratch or hitting the web. For stack/UX/a11y/perf decisions, read `ENCYCLOPEDIA_WEB.md` BEFORE choosing libraries.
+
+The 12 added web skills are snapshots from the global OpenCode configuration.
+They provide workflows, not bundled component packages or automatically
+updated API references. See `Web/LOCAL-RESOURCES.md` and `Web/MCP-TOOLS.md`.
 
 ## 5. How an agent uses it (minimal load)
 
@@ -66,5 +82,6 @@ Angular · Astro · Avalonia · Flutter · HTML+Tailwind · JavaFX · Jetpack Co
 2. Skills/README.md → confirm the skill (choice criteria)
 3. Skills/<skill>/SKILL.md → that skill's workflow (that file only)
 4. data/*.csv single value → concrete datum (never whole data/ in context)
-5. Web task? → ENCYCLOPEDIA_WEB.md single section (never whole) → Stack-Web.md for recipes
+5. Web task? → Web/README.md → ENCYCLOPEDIA_WEB.md single section → Stack-Web.md for recipes
+6. Local resources / runnable examples / MCP routing? → Web/README.md
 ```

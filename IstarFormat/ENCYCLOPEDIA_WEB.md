@@ -1,13 +1,13 @@
 ---
 title: ENCYCLOPEDIA_WEB — Pick the Right Stack, Ship Beautiful UX
-description: Decision trees + frontend craft + UX + a11y + performance + backend/data/deploy best practices (verified 2026) with copy-paste recipes per project type. Read by section (§1-§16), never whole.
-version: 2.0.0
+description: Web stack selection, application architecture, frontend/backend technologies, security, testing, deployment, and local resource routing. Read by section (§1-§17), never whole.
+version: 2.2.0
 load-when: any web task (landing, docs, dashboard, SaaS, API, e-commerce); for 30-second setup use Stack-Web.md
 ---
 
 # ENCYCLOPEDIA_WEB — Pick the Right Stack, Ship Beautiful UX
 
-> **Version 2.0 — 2026-10-05** · Companion of `ENCYCLOPEDIA_STACK.md` (the real IstarClaw stack) and `DESIGN_STACKS.md` (local design skills + searchable data).
+> **Version 2.2 — 2026-11-26** · Companion of `Stack-IstarClaw.md` (verified local stack snapshot), `DESIGN_STACKS.md` (local design skills + searchable data), and `Web/` (curated local sources).
 > Goal: an AI handed this repo **picks what fits the project instead of stacking libraries at random** — every section states *when / when NOT / minimal recipe / typical trap*.
 > Guiding rule: **beautiful is usable, operable, fast, and accessible — or it is not beautiful.** A stunning button with an unclear label is failed UX wearing makeup.
 > Web evidence in §16. When the web contradicts memory, the web wins.
@@ -22,18 +22,19 @@ load-when: any web task (landing, docs, dashboard, SaaS, API, e-commerce); for 3
 | UX that retains (heuristics, states, flows) | §2 UX foundations |
 | Frontend that looks premium (hierarchy, type, color) | §3 Visual craft |
 | Tokens + Tailwind v4 + shadcn without chaos | §4 Design tokens & theming |
-| Astro vs Next vs Vite vs native HTML | §5 Frontend frameworks |
+| Static vs SSR vs SPA; select a frontend framework and toolchain | §1 and §5 |
 | One motion engine, no jank | §6 Motion & animation |
 | Forms users complete | §7 Forms |
 | WCAG 2.2 AA compliance | §8 Accessibility |
 | LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1 | §9 Performance |
-| FastAPI / NestJS / Django / Go recipes | §10 Backend |
-| Postgres, ORMs, Redis, pgvector | §11 Data |
-| Auth, payments, sanitization | §12 Auth & trust |
-| Pages / Vercel / Docker / Tunnel | §13 Deploy & infra |
-| Gates + 5-pass UX audit + pre-ship list | §14 Quality |
+| Backend framework and API contracts | §10 Backend |
+| Relational, document, cache, queue, file, and vector storage | §11 Data |
+| Sessions, OAuth, authorization, and security controls | §12 Auth & trust |
+| Hosting runtimes, CI/CD, Docker, operations | §13 Deploy & infra |
+| Test layers, quality gates, and pre-ship list | §14 Quality |
 | What NOT to do | §15 Anti-patterns |
 | Sources for every claim | §16 References |
+| Local design assets, examples, and host tools | §17 Local resources |
 
 ---
 
@@ -44,12 +45,15 @@ load-when: any web task (landing, docs, dashboard, SaaS, API, e-commerce); for 3
 ```
 Is the site THE content (read) or DOES things (interact)?
 ├── IS content (blog, docs, landing, marketing, portfolio)
-│   └── → Astro 7 (§5.2). Zero JS by default, opt-in islands.
-│       Exception: 100% React team needing Server Actions → Next.js.
+│   └── → Static HTML or Astro (§5). Ship JS only for required interactions.
+│       Exception: a React team or server-rendered requirement may favor a React framework.
 └── DOES things (dashboard, SaaS, auth, realtime, heavy client state)
-    └── → Next.js 16 App Router (§5.3). SSR-first, RSC, Server Actions.
-        Exception: build-less static site (IstarClaw portal style) → §5.5.
+    └── → Use the team's full-stack framework, with SSR/hybrid where needed (§5).
+        Exception: small internal client-only tool → Vite SPA if it simplifies delivery.
 ```
+
+Then choose rendering per route (§1.4), runtime/data boundary (§5.7–§5.9), and
+deployment target (§13). Treat framework and provider versions as volatile.
 
 ### 1.2 Backend matrix (2026 consensus: no winner, only fit)
 
@@ -60,7 +64,10 @@ Team skills + workload beat synthetic benchmarks. A shipped Django beats an unfi
 | AI/ML API, agents, LLM streaming | **FastAPI** | Async ASGI + Python ecosystem (Torch/HF) + auto OpenAPI | Flask for a micro-prototype |
 | Relational CRUD + backoffice + admin | **Django + DRF** | Admin/auth/ORM/migrations in the box; hardened security defaults | NestJS if the team is TS |
 | TS end-to-end team, microservices | **NestJS** | DI + modules + structure that scales with headcount | Fastify for less ceremony |
-| p99 latency / cost-per-instance rules | **Go (Gin/Fiber/Chi)** | Goroutines + single binary + 20–120 MB RAM | Rust Axum if the team owns it |
+| p99 latency / cost-per-instance rules | **Go (Gin/Fiber/Chi)** | Concurrency and deploy model can fit; profile the workload | Rust Axum if the team owns it |
+| Existing Java / JVM organization | **Spring Boot** | Team libraries, JVM operations, and existing Spring integration | Do not add a JVM only for a simple page |
+| Existing .NET / C# organization | **ASP.NET Core** | Mature web/API options with .NET tooling and deployment | Keep one runtime unless a service boundary earns another |
+| Product CRUD with PHP or Ruby expertise | **Laravel or Rails** | Integrated web, DB, job, and convention-driven workflows | Select the ecosystem your team can maintain |
 | Fast JS prototype, 2 endpoints | Express | Minimal and flexible | Migrate to NestJS past ~10 routes |
 | Startup MVP, 1–3 devs | Whatever the team knows | Speed > theoretical throughput | Rails/Laravel if already there |
 
@@ -68,13 +75,31 @@ Team skills + workload beat synthetic benchmarks. A shipped Django beats an unfi
 
 | Decision | Sensible default | Switch when |
 |---|---|---|
-| Relational DB | **Postgres** (Supabase for BaaS) | SQLite for local/embedded only |
+| Relational DB | **Postgres** (Supabase for BaaS when its managed services fit) | SQLite for embedded and suitable single-node workloads |
 | TS ORM | Drizzle (explicit) or Prisma (DX) — one per project | — |
 | Python ORM | SQLModel / SQLAlchemy + Alembic | Django ORM inside Django |
-| Cache / rate-limit / queues | Redis | — |
+| Cache / rate-limit | Redis or managed cache | Durable queue only when delivery semantics are sufficient |
 | AI vectors | **pgvector in the same Postgres** | Dedicated vector service at scale |
 | Content hosting | Cloudflare Pages / object CDN | Vercel if already on Next |
-| App hosting | Vercel (Next) or Docker + Tunnel (IstarClaw pattern §13.4) | Raw VPS only with zero public ports |
+| App hosting | A managed runtime or container supported by the chosen framework | Pick edge/serverless only when runtime limits and APIs fit |
+
+### 1.4 Choose the rendering and application model
+
+| Requirement | Start with | Cost / constraint |
+|---|---|---|
+| One informational page, no data/build pipeline | Semantic HTML + CSS; add JS only for interaction | You own asset optimization and any build/test tooling you add |
+| Public content, SEO, mostly stable pages | Static generation (Astro or a framework's static mode) | Build-time data; dynamic personalization belongs at an API/client boundary |
+| Fresh per-request or user-specific HTML | Server rendering in a framework/runtime that supports it | Needs server capacity, caching rules, secrets management, and a compatible adapter |
+| Authenticated, highly interactive app with low public SEO needs | SPA when client-side routing/state materially helps; otherwise use framework defaults | Client owns loading/error states, route access UX, data caching, and API coordination |
+| Mixed public and private routes | Hybrid rendering, chosen per route where supported | More cache and invalidation states to test |
+| Installability, offline use, background sync, or push is a requirement | Add a manifest for installability; add a service worker only for features that need it | Offline caching and update lifecycle create security, freshness, and testing obligations |
+
+Do not equate "React" with "SPA" or "SSR": React is a UI library; its router/framework
+and deploy adapter decide the application model. React's current docs recommend
+starting with a framework for most production apps; use a build tool directly
+when its constraints fit and the team accepts responsibility for routing, data,
+rendering, and deployment choices. Select SSR/edge only after checking the
+target runtime's supported APIs, request limits, regions, and data policies.
 
 ---
 
@@ -183,7 +208,7 @@ IstarClaw portal tokens (reuse as base, `ENCYCLOPEDIA_STACK.md` §4.3):
 
 - One icon family (e.g. Phosphor upstream, see local `icons.csv`), consistent 1.5–2px stroke, text labels for ambiguous icons.
 - Decorative media gets `alt=""` / `aria-hidden`; meaningful media gets real alt text (scanners cannot judge sense — humans must).
-- No auto-playing sound; motion honors `prefers-reduced-motion` (§6.3, §8).
+- No auto-playing sound; motion honors `prefers-reduced-motion` (§6.2, §8).
 
 ---
 
@@ -209,7 +234,7 @@ src/styles/
 ### 4.2 Tailwind v4 is CSS-first (the breaking change old AIs miss)
 
 ```css
-/* v4: theme lives in CSS via @theme — NO tailwind.config.js */
+/* v4: CSS-first theme via @theme */
 @import "tailwindcss";
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;
@@ -230,7 +255,11 @@ src/styles/
 }
 ```
 
-Copying v3 `tailwind.config.js` snippets into a v4 project fails silently. Check the version first.
+Tailwind v4 does not automatically detect JavaScript config files. For legacy
+compatibility, explicitly load one with `@config "../tailwind.config.js"` (path
+relative to the stylesheet); `corePlugins`, `safelist`, and `separator` are not
+supported. Prefer CSS-first configuration for new themes. Check the
+[upgrade guide](https://tailwindcss.com/docs/upgrade-guide#using-a-javascript-config-file).
 
 ### 4.3 shadcn/ui the right way
 
@@ -239,7 +268,9 @@ npx shadcn@latest init   # TypeScript, Tailwind v4, @/* alias
 npx shadcn@latest add button card dialog form  # only what you use
 ```
 
-Components consume semantic tokens (`bg-surface text-primary`), so dark mode = one `<html>` class toggle, zero component edits.
+Components should consume semantic tokens (for example, `bg-surface text-primary`)
+only after those tokens are defined in the theme. Map light/dark values centrally
+so component styles do not need per-component color edits.
 
 ### 4.4 Agent workflow (local-first)
 
@@ -256,61 +287,77 @@ Local data before the web: `Skills/ui-ux-pro-max/data/` (79 styles, 192 palettes
 
 ## 5 — Frontend frameworks
 
-### 5.1 Verified comparison (Aug–Sep 2026)
+### 5.1 Framework comparison by architecture
 
-| | Astro 7.x | Next.js 16.x |
+| Stack | Strong fit | Check before choosing |
 |---|---|---|
-| Stable | 7.3.3 (Sep 2026, Vite 8) | 16.3.3 (Aug 2026, Turbopack) |
-| Model | Static-first, islands opt-in (0–9 KB JS) | SSR-first, opt-in static (React runtime) |
-| UI libs | React + Vue + Svelte + Solid + Lit | React only |
-| Heavy Markdown | Sätteri (Rust, in core since Astro 7) | remark/MDX |
-| npm/week · Stars | ~3.1 M · ~59.8 k | ~39 M · ~139.6 k |
-| Wins | Content, SEO, CWV, 50–80% cheaper hosting | Dashboards, SaaS, auth, realtime, heavy state |
+| **Astro** | Content-led websites; static output with opt-in interactive islands | SSR needs a compatible adapter; keep islands limited to real interactions |
+| **Next.js** | React full-stack apps using its routing, server/client boundaries, and server features | Know the deployed runtime and caching model; avoid client components when server rendering suffices |
+| **React Router framework mode** | React apps wanting routing and server rendering without adopting Next-specific conventions | Verify adapter/platform support and its current framework-mode APIs |
+| **SvelteKit** | Full-stack Svelte with SSR/prerendering and adapters | Choose the adapter for the target; account for runtime-specific APIs |
+| **Nuxt** | Vue full-stack apps with hybrid rendering and Nitro deployment targets | Set per-route rendering deliberately; `ssr: false` gives up prerendered HTML benefits |
+| **Vite + UI library** | Client-heavy internal tools, prototypes, or a deliberate SPA | You choose routing, data synchronization, SSR/SEO, and deployment; do not treat the bundler as a full-stack framework |
+| **Native HTML/CSS/JS** | Small static pages, embedded pages, and strict no-build environments | Add a framework only when its routing, component, data, or build features pay for their runtime/tooling |
 
-Hiring/ecosystem gravity favors Next; performance-per-byte favors Astro. Use each where revenue lives (content speed vs app logic).
+Framework capability is not a benchmark ranking. Check the team's existing skill,
+hosting adapter, data model, SEO needs, migration cost, and maintenance horizon.
 
-### 5.2 Astro 7 — content-first
+### 5.2 Astro — content-first
 
 **Use for:** blog, docs, landing, marketing, portfolio. **Not for:** complex-auth dashboards.
 
 ```bash
-npm create astro@latest -- --template minimal --typescript strict
+npm create astro@latest my-site -- --template minimal --typescript strict
+cd my-site
+npx astro add react  # only if using the React island below
 npm run dev   # http://localhost:4321
 ```
 
 ```astro
 ---
 // src/pages/index.astro — HTML-first, JS only in islands
-import Hero from "../components/Hero.astro";
 import Counter from "../components/Counter.jsx"; // React island
 ---
-<Hero title="Istar" />
+<h1>Istar</h1>
 <Counter client:visible />
 ```
+
+Create `src/components/Counter.jsx` as a default-exported React component before
+using this island; omit the integration and island if React is not needed.
 
 Typed content collections:
 
 ```ts
 // src/content.config.ts
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 export const collections = {
-  docs: defineCollection({ schema: z.object({ title: z.string(), date: z.string() }) }),
+  docs: defineCollection({
+    loader: glob({ base: "./src/content/docs", pattern: "**/*.md" }),
+    schema: z.object({ title: z.string(), date: z.string() }),
+  }),
 };
 ```
 
+Place Markdown files with matching frontmatter in `src/content/docs/`. See
+[content collections](https://docs.astro.build/en/guides/content-collections/)
+and the [React integration](https://docs.astro.build/en/guides/integrations-guide/react/).
+
 Ship `output: "static"` to any CDN. SSR only via adapter (`@astrojs/node|cloudflare|vercel`). Add Pagefind-style search for docs.
 
-### 5.3 Next.js 16 — app-first (App Router rules that break old AIs)
+### 5.3 Next.js — app-first (App Router)
 
 **Use for:** SaaS, dashboards, auth portals, Server Actions, realtime. **Not for:** a static blog (paying runtime for nothing).
 
 ```bash
 npx create-next-app@latest app --typescript --tailwind --eslint --app --src-dir
+cd app
 npm run dev   # http://localhost:3000
 ```
 
 ```tsx
-// app/dashboard/page.tsx — Server Component by default (no "use client")
+// src/app/dashboard/page.tsx — Server Component by default (no "use client")
 export default async function Page() {
   const data = await fetch("https://api…", { next: { revalidate: 60 } }).then(r => r.json());
   return <Table rows={data} />;
@@ -324,7 +371,7 @@ export function Counter() { /* useState lives here */ }
 ```
 
 ```ts
-// app/api/health/route.ts — Route Handler = your small API (outgrow it → §10 service)
+// src/app/api/health/route.ts — Route Handler = your small API (outgrow it → §10 service)
 export async function GET() { return Response.json({ ok: true }); }
 ```
 
@@ -346,44 +393,110 @@ npm create vite@latest spa -- --template react-ts
 
 ### 5.5 Native HTML/CSS/JS — IstarClaw portal pattern
 
-**Use for:** build-less multi-file landing, full control, vendored demos (see `ENCYCLOPEDIA_STACK.md` §4–§6: `portal/index.html + styles.css + app.js`, nginx :6790). **Not for:** stateful apps with auth/routing — Next/Astro earn their complexity there.
+**Use for:** build-less multi-file landing and full control. The IstarClaw portal is a separate, historical example; verify its current checkout before reuse. **Not for:** stateful apps with auth/routing where a framework earns its complexity.
 
-Portal runtime recipe: health `fetch` (cors/no-cors) → `localStorage HIST_KEY` → `<canvas class="spark">` + `div.uptime-bars` → `Ctrl+K` palette → View Transitions theme → Lenis + GSAP ScrollTrigger/SplitText + Rive.
+Historical IstarClaw portal pattern: health `fetch` → status visuals → command palette → theme transition; select motion libraries only when the target experience needs them.
+For browser health checks, use a same-origin endpoint/proxy or a cross-origin
+endpoint with appropriate CORS, then check the readable HTTP status and expected
+health response. A cross-origin `no-cors` response is opaque (status `0`, no
+readable body) and cannot prove health; see
+[MDN Response.type](https://developer.mozilla.org/en-US/docs/Web/API/Response/type).
 
 ### 5.6 SvelteKit / Nuxt — routing note
 
-If the team is already Svelte/Vue, SvelteKit and Nuxt fill the same full-stack niche outside React with a lighter runtime. This repo standardizes on **Astro (content) + Next (apps) + native HTML (portal)**; Astro accepts Svelte/Vue components as islands, so migration can be incremental.
+If the team already uses Svelte or Vue, SvelteKit or Nuxt may reduce training and migration cost. Astro and Next are common local examples, not mandatory standards; Astro also supports framework islands where incremental integration is useful.
+
+### 5.7 JavaScript, TypeScript, runtime, and package manager
+
+| Decision | Rule |
+|---|---|
+| JavaScript vs TypeScript | Keep JS for a tiny script; prefer TypeScript when routes, data contracts, or multiple contributors make types useful. Types disappear at runtime: validate network, form, storage, and environment input. |
+| Node.js vs Bun | Follow the runtime already declared by the repo and required by its framework/dependencies. Bun combines runtime/tooling/package management, but compatibility is project-specific; do not migrate only for install-speed claims. |
+| npm / pnpm / Yarn / Bun | Preserve the existing package manager, `packageManager` field, and single lockfile. Do not mix lockfiles or install with a different manager in CI. |
+| Workspaces / monorepo | Use package workspaces when the site shares versioned packages or build steps with other apps. A single page does not need Nx/Turborepo or a monorepo. |
+
+CI should install from the committed lockfile in frozen/CI mode, then run the
+same scripts developers use. Check the framework's current supported runtime
+before creating or upgrading a project; do not copy a version number from this
+guide.
+
+### 5.8 Frontend architecture beyond the framework
+
+| Layer | Start simply | Add a library when |
+|---|---|---|
+| Routing | Framework's router; no router for one page | Multiple route states, nested layouts, loaders, or navigation history need shared conventions |
+| Server data | Framework loader/server fetch or native `fetch` | Client-side cache, invalidation, retries, optimistic updates, and synchronization become cross-screen concerns (e.g. TanStack Query) |
+| Client state | Component state for local UI; URL for shareable filters/search | Shared state spans distant components; choose a small store and avoid duplicating server data into it |
+| Forms | Native form + server validation | Complex client workflows need schema-based validation or controlled field orchestration |
+| Styling | Native CSS/CSS Modules or the existing project convention | A utility/framework system solves a demonstrated consistency or scale problem; choose one approach, not competing global systems |
+| Components | Native elements; existing design system | Need accessible, composed patterns. Distinguish copied source (shadcn-style) from installed/headless libraries and audit each package's license/API. |
+
+Do not add a client data cache, global store, router, or component kit by default.
+Each extra layer creates a second source of truth and an upgrade surface. TypeScript
+interfaces do not validate JSON at runtime; use a schema validator at trust
+boundaries and keep server authorization authoritative.
+
+### 5.9 CMS, search, and third-party content
+
+| Need | Choose | Guardrail |
+|---|---|---|
+| Editorial updates by non-developers | Git-backed content or a headless CMS | Compare draft/review workflow, preview, localization, export, and vendor exit path |
+| Search over a small static corpus | Build-time index (e.g. Pagefind) | Avoid a hosted search service until freshness or scale requires it |
+| Media uploads | Object storage + CDN, optionally signed upload URLs | Enforce type/size limits, malware/content checks where appropriate, and private/public access rules |
+| External API data | Server-side proxy/BFF when credentials or policy require it | Never ship private API keys to browser bundles; handle quotas, timeouts, and data attribution |
+
+Treat CMS and vendor choice as a data-portability decision: define export format,
+backup cadence, rate limits, pricing trigger, and a fallback before production.
+
+### 5.10 SEO, localization, and PWA capability
+
+| Requirement | Technology work | Avoid |
+|---|---|---|
+| Search-engine discovery | Server/static HTML, per-route title/description/canonical metadata, sitemap/robots policy, correct status codes, structured data only when accurate | Client-only blank shell for public content; duplicated or fake structured data |
+| Multiple locales | Locale-aware routes, translated metadata/content, language alternates, Unicode-safe search, `Intl` APIs for dates/numbers/currency | Translating only the visible strings or hard-coding date/currency formats |
+| Install/offline/background/push | Manifest for installability; service worker for offline/background features; explicit cache/update strategy and platform checks | Adding a service worker to a marketing page without requirements, or assuming installability implies reliable offline support |
+
+These are product and distribution requirements, not visual styling decisions.
+Test crawled HTML, localized URLs and fallbacks, stale-cache recovery, and update
+behavior where they apply.
 
 ---
 
-## 6 — Motion & animation (one engine + Lenis)
+## 6 — Motion & animation
 
-| Library | Version | Use for | NOT for | Setup |
-|---|---|---|---|---|
-| **Lenis** | 1.3.26 | Global smooth scroll, anchors, GSAP ScrollTrigger sync | Native scroll is enough | `new Lenis({ autoRaf: true })` |
-| **GSAP** | 3.15 | Scroll storytelling, pinning, SplitText, Flip, scrub | Micro-interactions (CSS/Motion do) | `gsap.registerPlugin(ScrollTrigger, SplitText)` |
-| **Rive** | @rive-app/canvas 2.41 | Stateful interactives (.riv toggles, spinners) | Static illustration | `new Rive({ src, canvas, autoplay: true })` |
-| **Motion** | 13.1 | React: layout, AnimatePresence, springs/gestures | Static HTML | `<motion.div initial animate transition={{type:"spring"}} />` |
-| **Anime.js** | 4.5 | Micro-interactions, timelines, scramble, SVG morph | Scroll-heavy scenes | Short timelines, never a second ScrollTrigger |
+| Library | Use for | Consider |
+|---|---|---|
+| **Lenis** | Optional smooth scroll, anchors, scroll synchronization | Native scroll is the default when it meets the experience |
+| **GSAP** | Scroll storytelling, pinning, SplitText, Flip, scrub | CSS or Motion may suffice for small interactions |
+| **Rive** | Stateful interactive animations (.riv) | A static illustration may not need a runtime |
+| **Motion** | React layout, presence, springs and gestures; vanilla JavaScript animation and scroll | Choose the React or JavaScript API for the target stack |
+| **Anime.js** | Micro-interactions, timelines, SVG animation | Avoid competing animation controllers on the same properties |
 
-Reference demos vendored: `portal/demos/{gsap,lenis-rive,rive,motion,animejs}-demo.html` (`ENCYCLOPEDIA_STACK.md` §4.5/§6.2). Full decision table there.
+Check the target project's dependencies and current official docs before selecting
+versions. IstarClaw demo paths refer to a separate project, not vendored demos in
+this repository. See [Lenis](https://github.com/darkroomengineering/lenis) and
+[Motion](https://motion.dev/docs) for current APIs.
 
 ### 6.1 Motion rules (UX-critical)
 
-- **One primary engine + Lenis.** GSAP and Anime fighting over the same scroll = guaranteed jank.
+- **Expressive motion by default:** use purposeful transitions, gestures, and storytelling suited to the experience; honor individual reduced-motion preferences.
+- Choose a primary engine where useful and avoid multiple controllers fighting over the same property. Lenis is optional, not a prerequisite for animation.
 - Duration/easing tokens (`--motion-fast: 120ms`, `--ease-out`), never magic numbers per component.
-- UI feedback animations < 500 ms; scroll storytelling may run longer but skippable.
+- Keep routine feedback responsive; expressive sequences and scroll storytelling can run longer when appropriate and should be skippable.
 - Skeletons over spinners for content areas (layout-matched); spinners only for buttons/compact slots.
 
 ### 6.2 Reduced motion (non-negotiable)
 
-```css
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
-```
+Respect `prefers-reduced-motion: reduce`: replace large spatial movement and
+parallax with restrained alternatives such as opacity, or disable them. Apply
+the preference to CSS and JavaScript animations, including scroll smoothing;
+respond to preference changes and preserve the final content and interaction
+state. Test both modes. For Motion React, see
+[accessibility](https://motion.dev/docs/react-accessibility).
 
-Plus: pause/stop controls on carousels, sliders, background video; no essential content conveyed by motion alone (WCAG Pause/Stop/Hide, Animation from Interactions).
+Provide pause/stop controls where applicable for carousels, sliders and background
+video; never convey essential content by motion alone (WCAG Pause/Stop/Hide,
+Animation from Interactions).
 
 ---
 
@@ -506,8 +619,11 @@ Same in Node (event loop + `worker_threads`/queues for CPU work). Go has no asyn
 ### 10.2 FastAPI — AI/ML & async REST default (Python)
 
 ```bash
-pip install "fastapi>=0.115" "uvicorn>=0.32" "pydantic>=2.10" "httpx>=0.28" "tenacity>=8.5"
+pip install fastapi uvicorn pydantic httpx tenacity
 ```
+
+Resolve compatible versions for the selected runtime, then record them in the
+project's lockfile rather than treating this guide as a version source.
 
 ```python
 from fastapi import FastAPI
@@ -556,7 +672,7 @@ The admin (define models → permissioned CRUD for free) is the most underrated 
 
 ### 10.5 Go (Gin/Fiber/Chi) — throughput & cost
 
-**Use when:** gateways, telemetry ingestion, p99-driven paths, fleets where 20–120 MB RAM + single binary compound. **Not for:** MVPs without Go experience (hiring + explicitness kill speed).
+**Use when:** gateways, telemetry ingestion, or p99-driven paths where profiling shows Go's concurrency and deployment model fit. **Not for:** MVPs without Go experience (hiring + explicitness can outweigh benefits).
 
 ```go
 r := gin.Default()
@@ -565,18 +681,37 @@ r.GET("/health", func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
 
 `net/http` + Chi is production-grade; Gin/Fiber are thin layers. Type-safe SQL via `sqlc` (generates Go from your SQL) over magic ORMs.
 
+### 10.6 API shape and contract
+
+| Interface | Use when | Contract / operational requirement |
+|---|---|---|
+| REST + OpenAPI | Resource-oriented HTTP, public integrations, or separate frontend/backend teams | Describe request/response/error schemas; generate or validate clients where useful; define pagination, idempotency, and compatibility rules |
+| GraphQL | Multiple clients need different projections from a connected domain graph | Schema governance, authorization at resolvers/data access, depth/cost limits, and query observability |
+| Typed RPC (e.g. tRPC) | Frontend and server are intentionally one TypeScript system | Accept the language/runtime coupling; it is not a public cross-language API contract |
+| SSE | Server-to-client events or token/status streaming | Reconnect behavior, event IDs, timeouts, and proxy buffering |
+| WebSocket | Ongoing two-way low-latency messages | Authentication, origin checks, heartbeat, backpressure, reconnect, and message limits |
+
+Use REST/OpenAPI as the interoperable default when the API must outlive or be
+consumed independently from one frontend. Version behavior, not merely URLs:
+keep stable error envelopes, additive changes where possible, and contract tests
+for the generated and handwritten boundaries. CORS is a browser policy, not
+authentication or server-side authorization.
+
 ---
 
 ## 11 — Data
 
 | Layer | Sensible pick | Notes |
 |---|---|---|
-| Relational | **Postgres** (Supabase for auth/storage/realtime in-box) | SQLite local/embedded only (`src/db.py` pattern) |
+| Relational | **Postgres** (Supabase when its managed bundle is useful) | SQLite for local/embedded and suitable single-node workloads; not automatically "local only" |
+| Document / key-value | Start with relational JSON/constraints or a key-value store only for access patterns that need it | Choose document DBs for schema/query/workload fit, not because the data is JSON |
 | TS ORM | Drizzle (SQL-first) or Prisma (DX + migrations) — one per project | — |
 | Python ORM | SQLModel / SQLAlchemy + Alembic | Django ORM inside Django |
-| Cache / rate-limit / sessions / queues | Redis | Size pools to your DB; Redis without limits is a pager |
+| Cache / ephemeral coordination | Redis or a managed cache | Set TTLs, memory limits, eviction, and failure behavior; do not silently make a cache the source of truth |
+| Queue / background work | A durable queue + worker appropriate to delivery guarantees | Idempotent jobs, bounded retries/backoff, poison-message handling, visibility, and monitoring; a cache is not automatically a durable queue |
+| Files / uploads | Object storage + CDN | Database stores metadata and authorization; storage policy controls public/private access, size, and retention |
 | AI vectors | **pgvector in the same Postgres** | Separate vector service only at scale |
-| Migrations | Alembic / Prisma Migrate / golang-migrate / Atlas | Never hand-SQL without versioning |
+| Migrations / recovery | Alembic / Prisma Migrate / golang-migrate / Atlas + tested backups | Version migrations, back up before risky changes, and rehearse restore/retention—not only backup creation |
 
 The N+1 rule: the framework is rarely your bottleneck — your queries are. Profile before rewriting (an unprofiled Django→FastAPI rewrite costs quarters and reintroduces fixed bugs).
 
@@ -586,13 +721,28 @@ The N+1 rule: the framework is rarely your bottleneck — your queries are. Prof
 
 | Need | Sensible pick | Trap |
 |---|---|---|
-| Next app auth | Auth.js (NextAuth) + OAuth + passkey/WebAuthn where apt | Hand-rolled localStorage sessions |
-| API auth | Short-lived JWT + refresh + middleware RBAC | Eternal tokens, no rotation |
+| Browser login | Maintained framework-compatible auth library or identity provider; secure `HttpOnly`, `Secure`, `SameSite` cookies for sessions | Hand-rolled password/session storage or bearer tokens in `localStorage` |
+| API auth | Server sessions for first-party web apps; OAuth 2.0/OIDC access tokens for delegated/service APIs when warranted | Treating JWT as a default, unrevocable session, or authorization decision |
 | Payments | Stripe (Paddle for merchant-of-record) | Touching card data yourself |
 | TS validation | Zod/Valibot at the boundary (API bodies + forms) | `req.body as X` without a validator |
 | React forms | React Hook Form + Zod resolver | Per-field manual state |
-| HTML sanitizing (chat/markdown) | DOMPurify + marked + highlight.js (vendored in manager/web) | Raw `innerHTML` |
+| HTML sanitizing (chat/markdown) | Render Markdown and apply any HTML-producing transforms, then sanitize with DOMPurify immediately before HTML insertion | Raw `innerHTML` or changing sanitized markup afterward |
 | Login UX | OTP + passkeys, autofill, friendly bot defense | Aggressive CAPTCHA walls |
+
+Authorization is checked on the server for every resource/action; hiding a UI
+control is not access control. For cookie-authenticated mutations, apply the
+framework's CSRF protection and verify origin policy. For bearer tokens, follow
+the current OAuth security guidance, keep access tokens short-lived, and plan
+refresh rotation/revocation and secure storage. Add CSP, input/output limits,
+rate limits, SSRF defenses for server-side URL fetches, and dependency/secret
+scanning according to the threat model. CORS restricts browser reads; it does
+not protect an endpoint from direct HTTP clients.
+
+Marked does not sanitize its output. Run syntax highlighting or other HTML
+transformations before the final sanitization; modifying sanitized markup or
+passing it to a mutating library can undo the protection. Use a maintained
+sanitizer configured for the actual HTML sink. See
+[Marked](https://marked.js.org/) and [DOMPurify](https://github.com/cure53/DOMPurify#is-there-any-foot-gun-potential).
 
 ---
 
@@ -600,34 +750,71 @@ The N+1 rule: the framework is rarely your bottleneck — your queries are. Prof
 
 ### 13.1 Per-type decisions
 
-| Type | Sensible deploy | Alternative |
+| Workload | Deployment shape | Verify before committing |
 |---|---|---|
-| Static content (Astro) | Cloudflare Pages / object CDN | Vercel if already there |
-| Next SSR app | Vercel (edge, image opt, analytics) | Own Docker when control matters |
-| Python/Node/Go API | Slim multi-stage Docker + compose (`app/worker/scheduler`, bridge net, `restart: unless-stopped`) | Serverless only if cold starts allow (Python 200–700 ms; full Nest DI >1.2 s → provisioned concurrency) |
-| IstarClaw-style everything | **Cloudflare Tunnel + zero public ports** (§13.4) | Expose ports only with direct-TCP justification |
+| Static output | CDN/static hosting | Redirects, headers, cache invalidation, preview builds, and form/API requirements |
+| SSR/full-stack app | Framework-supported managed runtime or container | Node vs edge API compatibility, request duration/body limits, memory, regions, streaming, and cache behavior |
+| API / worker / scheduler | Container, managed app runtime, or serverless functions | Long-running work belongs in a worker/queue; measure cold starts and concurrency limits |
+| Existing private service | Use its approved network boundary; zero-trust tunnel may fit IstarClaw's deployment model (§13.4) | This is a product-specific pattern, not a universal hosting recommendation |
 
-### 13.2 Docker (server) — verified IstarClaw pattern
+Avoid choosing a platform from its framework badge alone. Test the actual
+adapter/build output; record data region, portability, logs, quotas, cost trigger,
+backup/export, and rollback path.
+
+### 13.2 Docker (generic Python API example)
 
 ```dockerfile
 FROM python:3.12-slim AS build
+WORKDIR /build
 COPY requirements.txt .
-RUN pip install --prefix=/install -r requirements.txt
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
 FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1
+WORKDIR /app
 COPY --from=build /install /usr/local
-COPY src/*.py ./
-ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app
+RUN useradd --create-home --uid 10001 app
+COPY --chown=app:app src/ ./
+USER app
 EXPOSE 6767
-CMD ["sh", "-c", "python -m uvicorn main:app --host 0.0.0.0 --port 6767"]
+CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "6767"]
 ```
+
+Use a maintained base image compatible with the project, pin it according to
+the organization's image-update policy, and scan the resulting image. Add a
+container healthcheck only when its probe is implemented and meaningful.
 
 ### 13.3 Secrets & config
 
-Single `.env` in `.gitignore`; load order `/opt/agent/.env → ./.env → <repo>/.env` (`src/config.py`). No `PANEL_TOKEN` → dev mode only. API binds `127.0.0.1` — never public directly.
+Keep local secrets out of version control; commit only a redacted `.env.example`.
+In production, use the hosting platform's secret store or an approved secret
+manager, grant least privilege, rotate credentials, and validate required config
+at startup. Never expose private values through client-visible environment
+prefixes or build-time public bundles. Bind and expose services according to the
+approved network architecture; do not assume loopback or a tunnel is the
+universal deployment model.
 
-### 13.4 Zero-port tunnel (live IstarClaw)
+### 13.4 Private-service tunnel pattern
 
-`istarclaw-vps` (remotely-managed): `istarcloud.uk→:6790, api→:6767, omni→:20128, sync→:8384, pterodactyl→:80`. Portal: `scp portal/* → /tmp → sudo mv /var/www/portal/ + nginx reload`. VPS gotchas: UniFi SSH may need VPN; post-build OOM → `docker builder prune -af`.
+An outbound zero-trust tunnel can expose a private service without opening an
+inbound port when the product's threat model and provider fit it. It still needs
+identity/access policy, origin protection, audit logs, secret handling, health
+monitoring, and a tested recovery path. For IstarClaw-specific architecture,
+read `Stack-IstarClaw.md` and the current target checkout; this is not a generic
+deployment recipe.
+
+### 13.5 CI/CD, release, and observability
+
+1. Pin the runtime/package manager and install from the committed lockfile in CI.
+2. Run lint, typecheck, unit/integration/contract tests, and production build.
+3. Create an isolated preview; smoke critical routes and authorization boundaries.
+4. Apply backward-compatible DB migrations with a rollback/forward-fix plan; deploy the app and verify health before shifting traffic.
+5. Keep a known-good artifact and a tested rollback path. Never make deployment depend on an unreviewed local build.
+
+Production operations need structured logs without secrets, request/error metrics,
+traces where service boundaries justify them, health/readiness checks, alert
+ownership, and a user-visible failure strategy. Add privacy-respecting RUM only
+when it answers a defined question; measure Core Web Vitals from field data (§9).
 
 ---
 
@@ -641,7 +828,7 @@ Single `.env` in `.gitignore`; load order `/opt/agent/.env → ./.env → <repo>
 | UX audit (§14.1) | 5 passes, severity × effort ranked | Every user-facing change |
 | A11y | Axe + Lighthouse + keyboard + screen reader (§8.1) | Every UI |
 | Perf | Lighthouse ≥ 90, budgets §9.2, RUM wired | Content + app launches |
-| Security | OWASP Top 10, no repo secrets, strict CORS, DOMPurify HTML | Pre-launch always |
+| Security | OWASP guidance, no repo secrets, server authorization, CSP/CSRF/rate limits, safe HTML | Pre-launch always |
 
 ### 14.1 Five-pass UX audit (per flow)
 
@@ -657,15 +844,32 @@ Rank every finding severity × effort; cheapest fixes ship first; taste debates 
 
 ### 14.2 Pre-ship checklist
 
-- [ ] Type detected (§1) + fitting stack chosen (§15 clean)
-- [ ] Frontend: Astro (content) / Next (app) / Native (portal) — §5
+- [ ] Type detected (§1) + fitting stack chosen; §15 anti-patterns reviewed
+- [ ] Frontend: rendering model and framework fit the project and team — §§1, 5
 - [ ] UX: 4 states designed (§2.2), nav oriented (§2.3), copy plain (§2.4)
 - [ ] Visual: hierarchy → type → OKLCH color → responsive → dark mode — §3
-- [ ] Tokens: 3 layers → Tailwind v4 `@theme` → used-only shadcn → local CSVs consulted — §4
-- [ ] Motion: 1 engine + Lenis + reduced-motion — §6
+- [ ] Tokens: define the needed semantic values in the project's styling system; use Tailwind or shadcn only if selected — §4
+- [ ] Motion: expressive where appropriate, no competing controllers, optional Lenis, reduced-motion supported — §6
 - [ ] Forms: labels, timing, errors, mobile, preserved input — §7
 - [ ] A11y AA pass (§8.1) · Perf budgets green + RUM (§9) · Backend validated at boundary (§10)
 - [ ] Data migrated (§11) · Auth/payments un-hand-rolled (§12) · Deploy secret-free (§13)
+
+### 14.3 Test layers and what each proves
+
+| Layer | Test | Example tools | Proves / does not prove |
+|---|---|---|---|
+| Unit | Pure functions, schema rules, reducers, utilities | Vitest / pytest | Fast local logic; not integration with a real browser or DB |
+| Component | Rendered interaction, accessible names, validation, focus | Testing Library + DOM environment | Component behavior; not layout fidelity across actual browsers |
+| Integration / contract | API, DB repositories, queues, generated clients, auth policies | Framework test client, isolated DB, OpenAPI validation | Boundaries cooperate; not production scale |
+| End-to-end | Critical user flows against a running build | Playwright across Chromium/Firefox/WebKit as needed | User-visible paths; avoid brittle implementation selectors |
+| Accessibility | Automated rules plus keyboard, zoom, and assistive-technology checks | axe-core / Lighthouse + manual review | Finds classes of issues; no scanner certifies WCAG conformance |
+| Performance | Production build budgets and field metrics | Lighthouse / Web Vitals RUM | Lab regressions plus real user experience; do not confuse one score with full quality |
+
+Mock external services at unit level; keep a smaller integration/contract suite
+against realistic schemas and an isolated database. E2E should cover the few
+flows that would block the user or revenue. Test failure, retry, permissions,
+empty states, migration compatibility, and browser console/network errors—not
+only the happy path.
 
 ---
 
@@ -678,11 +882,11 @@ Rank every finding severity × effort; cheapest fixes ship first; taste debates 
 | 3 | Unprofiled Django→FastAPI "performance" rewrite | Profile N+1 first; framework is rarely the bottleneck |
 | 4 | Giant structureless Express | NestJS past ~2 devs / ~10 routes |
 | 5 | Go MVP without Go experience | Team's language; Go at scale |
-| 6 | `tailwind.config.js` in a v4 project | `@theme` in CSS (§4.2) |
-| 7 | GSAP + Anime + Lenis fighting over one scroll | 1 engine + Lenis (§6) |
+| 6 | Assuming Tailwind v4 auto-detects a legacy JS config | CSS-first `@theme` or explicit `@config` with compatibility limits (§4.2) |
+| 7 | Animation controllers fighting over the same properties or scroll | Coordinate one primary engine; use Lenis only when needed (§6) |
 | 8 | `req.body as X` / unvalidated JSON | Zod / Pydantic at the boundary |
-| 9 | `innerHTML` with user markdown | DOMPurify + marked |
-| 10 | CORS `*` + credentials / public API port | Explicit origins + `127.0.0.1` + Tunnel |
+| 9 | Injecting unsanitized user Markdown or mutating sanitized HTML | Render and transform, then sanitize for the HTML sink (§12) |
+| 10 | Treating CORS as authentication / wildcard credentialed access / unbounded public endpoint | Enforce server authz; configure browser origins narrowly; add limits and the correct network boundary |
 | 11 | DB without versioned migrations | Alembic/Prisma/Migrate from day one |
 | 12 | Decorating before hierarchy/states/a11y exist | §2→§8 before polish — polish lands harder on working flows |
 | 13 | Placeholders as labels / mid-keystroke validation | Persistent labels + blur validation (§7) |
@@ -690,17 +894,17 @@ Rank every finding severity × effort; cheapest fixes ship first; taste debates 
 
 ---
 
-## 16 — Verified references (2026)
+## 16 — References (recheck volatile details)
 
 | # | Claim | Source | Date |
 |---|---|---|---|
-| 1 | No single winner; fit by language/team/workload; FastAPI 9.9%→14.8% biggest gainer; job-match matrix | resourcifi.com — backend frameworks compared | 2026-06-28 |
-| 2 | FastAPI async Starlette+Pydantic + auto OpenAPI; `async def` + blocking lib trap; Express loop + workers; Go real parallelism; Django admin underrated + secure defaults | devpages.io — FastAPI vs Express vs Django vs Go | 2026-01-14 |
-| 3 | Node ~49% usage; FastAPI ~15% fastest-growing (SO 2025); Spring regulated; DRF dense CRUD; Go latency-critical | appsentinels.ai — API frameworks 2026 | 2026-08-05 |
-| 4 | Go/Rust infra, FastAPI ML-serving default, Spring Boot 3 enterprise, NestJS TS standardization; hiring + concurrency underweighted | techbriefed.com — backend frameworks 2026 | 2026-07-03 |
-| 5 | Language first, framework second; 7-framework matrix with traps | byteledger.vizleo.com — backend frameworks 2026 | 2026-07-30 |
-| 6 | Astro content-first zero-JS + Sätteri in core (Astro 7) vs Next app-first SSR/RSC/Actions; build data; when-each | cosmicjs.com — Astro vs Next.js | verified 2026-08-14 |
-| 7 | Astro 7.3.3 + Next 16.3.3; 0–9 KB vs hundreds KB; 2–3× loads, 50–80% hosting; 39.1M vs 3.1M weekly downloads | tech-insider.org — Astro vs Next.js 2026 | 2026-06-04 |
+| 1 | React production apps: use a framework for integrated routing/data/rendering, or a build tool when you intentionally compose those layers; Create React App is deprecated for new apps | [React: Creating a React App](https://react.dev/learn/creating-a-react-app) | checked 2026-11-26 |
+| 2 | Static/prerendered, server-rendered, and hybrid rendering are framework/runtime choices; adapters and target compatibility matter | [Astro](https://docs.astro.build/en/guides/on-demand-rendering/), [Next.js](https://nextjs.org/docs/app), [SvelteKit adapters](https://svelte.dev/docs/kit/adapters), [Nuxt rendering](https://nuxt.com/docs/4.x/guide/concepts/rendering) | checked 2026-11-26 |
+| 3 | Vite is a build tool; SvelteKit/Nuxt are frameworks; check the current runtime requirement before creating a project | [Vite](https://vite.dev/guide/), [SvelteKit](https://svelte.dev/docs/kit), [Nuxt](https://nuxt.com/docs) | checked 2026-11-26 |
+| 4 | Use a machine-readable API contract for documentation, validation, generated clients, and mocks; select GraphQL or typed RPC only for their specific coupling/query needs | [OpenAPI learning](https://learn.openapis.org/), [GraphQL](https://graphql.org/learn/) | checked 2026-11-26 |
+| 5 | Use test layers intentionally; Playwright supports isolated cross-browser projects and Vitest integrates with Vite | [Playwright](https://playwright.dev/docs/best-practices), [Vitest](https://vitest.dev/guide/) | checked 2026-11-26 |
+| 6 | Preserve one package manager/lockfile and use frozen CI installs for reproducible dependency resolution | [pnpm](https://pnpm.io/cli/install), [Bun](https://bun.sh/docs/pm/lockfile) | checked 2026-11-26 |
+| 7 | Apply current web application security controls; CORS does not replace authorization and token guidance must fit the client type | [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/), [OAuth 2.0 Security BCP](https://www.rfc-editor.org/rfc/rfc9700.html) | checked 2026-11-26 |
 | 8 | CWV thresholds: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, 75th percentile | Google Search docs + web.dev/vitals | current |
 | 9 | INP most-failed (~43%); budgets JS<300KB CSS<80KB hero<200KB page<1.5MB; alert at 80%; +24% bounce when green | digitalapplied.com — CWV 2026 | 2026 |
 | 10 | WCAG 2.2: 4 principles, 13 guidelines, A/AA/AAA; new criteria (focus obscured, target size, redundant entry, auth) | W3C TR/WCAG22 | 2024-12-12 |
@@ -716,6 +920,40 @@ Rank every finding severity × effort; cheapest fixes ship first; taste debates 
 
 > Offline → mark `⚠️ unverified (offline)`; never invent versions.
 
+## 17 — Local resources (Istar Format)
+
+Istar Format includes a curated local web library. Use it as a starting point,
+not as an authority that overrides the target project's implementation:
+
+| Need | Local source |
+|---|---|
+| Select a design or implementation skill | `Skills/README.md` |
+| Search local styles, palettes, UX guidance, icons, and stack rules | `Skills/ui-ux-pro-max/data/` |
+| Review motion/component integration workflows | `Skills/` skills for GSAP, Lenis, Motion, Anime.js, Rive, Spline, and component sources |
+| Run a local static example | `Proyectos-Web-de-Ejemplo/README.md` |
+| Review local source projects, provenance, and reuse boundaries | `Web/LOCAL-RESOURCES.md` |
+| Use host-provided docs/search/browser tools | `Web/MCP-TOOLS.md` |
+
+Runnable upstream snapshots now include a Vite + TypeScript baseline, the
+official Astro blog example, and an agent-oriented static blog generator. Read
+each project's `ISTAR-README.md` for its pinned commit, license, runtime, and
+asset/network caveats. These are reference snapshots, not audited production
+dependencies. `Web/LOCAL-RESOURCES.md` also links current official standards,
+learning material, tools, and providers; check project-specific terms and
+asset licenses before use.
+
+The imported skill files are snapshots and do not auto-update. Library APIs,
+versions, component availability, and MCP access change: check current
+upstream documentation before implementation. Component-source skills explain
+discovery/copy-in workflows; they do not bundle those third-party libraries.
+
+IstarCloud has multiple web surfaces (static portal, API-served panel/setup,
+Tauri React renderer, and separate Player). Confirm which surface is being
+changed before applying a framework or design-system recipe.
+IstarClaw-specific snippets and paths in §§3–13 are historical examples, not
+current architecture or operational instructions. Verify them against
+`Stack-IstarClaw.md` and the target checkout before reuse.
+
 ---
 
-*Generated 2026-10-05 — web-first research (§16) + audited IstarClaw stack (`ENCYCLOPEDIA_STACK.md`) + local visual data (`DESIGN_STACKS.md`). Code format: `Code Format Standards.md`. TUI: `ENCYCLOPEDIA_TUI.md`.*
+*Web-first research began 2026-10-05; local resources added 2026-11-25; architecture and technology coverage expanded 2026-11-26. Consult the verified local stack snapshot (`Stack-IstarClaw.md`) and local visual data (`DESIGN_STACKS.md`). Code format: `Code Format Standards.md`. TUI: `ENCYCLOPEDIA_TUI.md`.*

@@ -1,0 +1,132 @@
+:root {
+  /* tipografía */
+  --font-sans: "Manrope", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --font-display: var(--font-sans);
+  /* alias heredados (markup existente: var(--serif), var(--font), var(--sans)) */
+  --font: var(--font-sans);
+  --sans: var(--font-sans);
+  --serif: var(--font-display);
+  --mono: var(--font-mono);
+
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+
+  /* espaciado */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-7: 32px; --sp-8: 40px; --sp-9: 56px;
+
+  /* forma */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-full: 999px;
+
+  /* movimiento */
+  --dur-1: 120ms; --dur-2: 180ms; --dur-3: 260ms; --dur-4: 360ms;
+  --ease: cubic-bezier(.22, .8, .26, .99);
+  --ease-out: cubic-bezier(.22, .8, .26, .99);
+  --ease-soft: cubic-bezier(.4, 0, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+
+  /* layout */
+  --topbar-h: 64px;
+  --content-w: 1240px;
+  --z-header: 80; --z-overlay: 100; --z-dialog: 120;
+  --blur-glass: 16px;
+  --control-h: 44px;
+
+  /* ---------- tema OSCURO (base) ---------- */
+  color-scheme: dark;
+  --bg: #171821;
+  --bg-soft: #1c1d27;
+  --surface-1: #20212c;
+  --surface-2: #262735;
+  --surface-3: #2e2f3d;
+  --glass: color-mix(in srgb, #20212c 78%, transparent);
+  --glass-strong: color-mix(in srgb, #20212c 92%, transparent);
+  --line: color-mix(in srgb, #ffffff 10%, transparent);
+  --line-strong: color-mix(in srgb, #ffffff 18%, transparent);
+
+  --text: #f0eff5;
+  --text-2: #b4b4c3;
+  --text-3: #a3a4b7;
+
+  --accent: #bdcea4;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --accent-strong: color-mix(in srgb, var(--accent) 30%, transparent);
+  --on-accent: #1b1a24;
+  --primary-bg: #bdcea4;
+  --primary-fg: #20291d;
+  --primary-bg-hover: #d1dfbd;
+
+  --success: #9acb8f;
+  --warn: #efd98a;
+  --danger: #e9a0b0;
+  --info: #a9b6df;
+  --success-soft: color-mix(in srgb, var(--success) 16%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 16%, transparent);
+  --danger-soft: color-mix(in srgb, var(--danger) 16%, transparent);
+  --info-soft: color-mix(in srgb, var(--info) 16%, transparent);
+
+  --lavender: #dcd7ea;
+  --sage: #d8e4d0;
+  --butter: #f5ebaf;
+  --rose: #ead8df;
+
+  --ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  --scrim: color-mix(in srgb, #0d0e14 62%, transparent);
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .35);
+  --shadow-2: 0 14px 34px -22px rgb(0 0 0 / .75);
+  --shadow-3: 0 34px 80px -32px rgb(0 0 0 / .8);
+}
+
+html.light {
+  /* ---------- tema CLARO ---------- */
+  color-scheme: light;
+  --bg: #f2f0f5;
+  --bg-soft: #eae7f1;
+  --surface-1: #faf9fc;
+  --surface-2: #ffffff;
+  --surface-3: #f4f2f8;
+  --glass: color-mix(in srgb, #faf9fc 72%, transparent);
+  --glass-strong: color-mix(in srgb, #faf9fc 90%, transparent);
+  --line: color-mix(in srgb, #262735 10%, transparent);
+  --line-strong: color-mix(in srgb, #262735 18%, transparent);
+
+  --text: #262735;
+  --text-2: #656879;
+  --text-3: #666879;
+
+  --accent: #486443;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, #ffffff);
+  --accent-strong: color-mix(in srgb, var(--accent) 26%, #ffffff);
+  --on-accent: #faf9fc;
+  --primary-bg: #455c3b;
+  --primary-fg: #faf9fc;
+  --primary-bg-hover: #354c2e;
+
+  --success: #3e6a45;
+  --warn: #775a12;
+  --danger: #96364a;
+  --info: #4e5480;
+  --success-soft: #d8e4d0;
+  --warn-soft: #f5ebaf;
+  --danger-soft: #ead8df;
+  --info-soft: #dcd7ea;
+
+  --ring: color-mix(in srgb, var(--accent) 45%, transparent);
+  --scrim: color-mix(in srgb, #3a3550 42%, transparent);
+
+  --shadow-1: 0 1px 2px rgb(38 39 53 / .05);
+  --shadow-2: 0 14px 34px -22px rgb(38 39 53 / .35);
+  --shadow-3: 0 34px 80px -32px rgb(38 39 53 / .35);
+}
+
+/* The new theme expands from the theme control; reduced motion uses an immediate change. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }

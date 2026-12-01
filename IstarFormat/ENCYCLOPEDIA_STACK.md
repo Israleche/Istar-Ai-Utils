@@ -7,6 +7,11 @@ load-when: al replicar una capa del stack IstarClaw; para setup rápido usar Sta
 
 # ENCYCLOPEDIA_STACK — Stack Tecnológico IstarClaw
 
+> **Referencia histórica, no fuente de arquitectura vigente.** Contiene
+> decisiones y versiones retiradas (incluidos Electron/PySide6). Para el estado
+> local actual consulta `Stack-IstarClaw.md` y el `AGENTS.md`/manifests del
+> checkout objetivo. No ejecutar recetas de VPS de este documento.
+
 > **Versión 1.0 — 2026-08-31** · Companion de `ENCYCLOPEDIA_TUI.md`
 > Documenta **todas** las tecnologías, librerías, servicios y patrones de desarrollo usados en **IstarClaw** (portal + app + server + infra). Diseñado para que cualquier agente (humano o IA) pueda replicar el stack sin leer el código fuente.
 >

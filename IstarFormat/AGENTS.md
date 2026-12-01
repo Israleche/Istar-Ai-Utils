@@ -23,14 +23,17 @@ When the web contradicts your memory on versions or APIs, **the web wins** (see 
 | `Code Format Standards.md` | Mandatory format rules (naming, headers, error handling) | ~6 KB | **Before writing ANY code** |
 | `ENCYCLOPEDIA_TUI.md` | TUI visual vocabulary: glyphs L1-L4, panels, progress, palettes + helpers bootstrap and contract (§12–§13) + themes (§14) + troubleshooting (§15) + web techniques (§16) + opencode/Claude patterns (§17) + Agent-Tui Elm map (§18) + fullscreen engine (§19) | ~47 KB | Building/modifying a PowerShell TUI or banner |
 | `ABECEDARIO_ASCII.txt` | 6-line ANSI Shadow ASCII alphabet for banners | ~8 KB | Only when drawing a banner |
-| `ENCYCLOPEDIA_STACK.md` | Full IstarClaw stack (server, portal, manager, LLM, Docker, packaging) | ~32 KB | Only when replicating a stack layer |
-| `Stack-IstarClaw.md` | Stack quick reference (30 s, copy/paste deps) | ~3 KB | Fast setup without the encyclopedia |
-| `ENCYCLOPEDIA_WEB.md` | Web encyclopedia: decision trees, UX foundations, visual craft, tokens + Tailwind v4, Astro/Next/Vite/native, motion, forms, WCAG 2.2 AA, Core Web Vitals, backend/data/deploy best practices (§1–§16) | ~38 KB | **Any web task** (landing, docs, dashboard, SaaS, API, e-commerce) |
-| `Stack-Web.md` | Web quick reference (30 s, copy/paste recipes + UX non-negotiables) | ~4 KB | Fast web setup without the encyclopedia |
+| `ENCYCLOPEDIA_STACK.md` | Historical IstarClaw stack reference; verify against current target sources | ~32 KB | Historical context only |
+| `Stack-IstarClaw.md` | Local IstarClaw architecture snapshot; verify before operating or copying recipes | ~4 KB | Mapping stack layers |
+| `ENCYCLOPEDIA_WEB.md` | Web architecture and stack selection, frontend/backend technologies, security, tests, deploy/operations, UX and local assets (§1–§17) | ~60 KB | **Any web task** |
+| `Stack-Web.md` | Web stack quick reference (30 s, rendering, toolchain, APIs, tests, deploy) | ~8 KB | Fast web setup without the encyclopedia |
 | `DESIGN_STACKS.md` | Design skills index + 22 UI stacks + web routing | ~4 KB | Any design/UI/web task |
 | `TUI_SURVEY.md` | Professional TUI map (lazygit, btop, Charm, Spectre, Rich, PS-native, finders) + portable top-10 | ~8 KB | Choosing a new pattern outside the encyclopedia |
-| `Skills/` | 8 skills with `SKILL.md` + local `data/` (design, UI/UX, brand, slides, banners + `tui-testing`) | large | Only the skill your task touches |
+| `Skills/` | 20 local skills: design, UI/UX, brand, slides, TUI tests, component sources, motion integrations, React performance | large | Only the skill your task touches |
 | `Skills/README.md` | Skills index (what each covers) | ~2 KB | Choosing a skill |
+| `Web/README.md` | Front door for local web references, examples, provenance, and host-provided MCP/browser tools | — | Any web/design task |
+| `Proyectos-Web-de-Ejemplo/` | Static HTML examples plus licensed Vite, Astro, and agent-oriented blog project snapshots | small–medium | Runnable references; see per-project runtime and asset notes |
+| `Frontend/README.md` | Vendored IstarClaw design system: normative `docs/WEB-DESIGN-SYSTEM.md`, tokens, components, a11y and routes | ~2 KB | Building any Istar frontend |
 | `Proyectos-PS1-de-Ejemplo/` | `Mini-Tui-Starter.ps1` (~770-line skeleton; starting point) + `Agent-Tui.ps1` (fullscreen opencode clone ~1300) + `Istar-Pack.ps1` (full reference) + `Spicetify_Manager.ps1` + `Istar-Ecosystem.ps1` (shared theme contract) | large | As a base for new `.ps1` files |
 | `llms.txt` | Machine-readable repo index | ~3 KB | Fallback for crawlers without AGENTS.md |
 | `CHANGELOG.md` | Repo history | ~16 KB | Seeing what changed between versions |
@@ -43,9 +46,9 @@ When the web contradicts your memory on versions or APIs, **the web wins** (see 
 | New `.ps1` file | `Mini-Tui-Starter.ps1` (copy it whole) → `Code Format Standards.md` → `Istar-Pack.ps1` only for dual-mode menu, spinners, or themes | Full encyclopedias |
 | TUI / panel / progress bar | `ENCYCLOPEDIA_TUI.md` matching § + `ABECEDARIO_ASCII.txt` for banners | `ENCYCLOPEDIA_STACK.md` |
 | ASCII banner | `ABECEDARIO_ASCII.txt` (first 25 lines explain usage) | Everything else |
-| Design / UI / landing / dashboard | `DESIGN_STACKS.md` → `Skills/README.md` → 1 skill | TUI, stack |
-| Web app / site / API (any web build) | `ENCYCLOPEDIA_WEB.md` § matching type → `Stack-Web.md` recipes → `DESIGN_STACKS.md` for visual data | TUI docs first |
-| Replicate backend/portal/infra | `Stack-IstarClaw.md` first; `ENCYCLOPEDIA_STACK.md` single § only for missing detail | TUI, skills |
+| Design / UI / landing / dashboard | `Web/README.md` → `DESIGN_STACKS.md` → `Skills/README.md` → 1 relevant skill | TUI, stack |
+| Web app / site / API (any web build) | `Web/README.md` → `Frontend/docs/WEB-DESIGN-SYSTEM.md` (normative for Istar UIs) → `ENCYCLOPEDIA_WEB.md` § matching type → `Stack-Web.md` → local examples/MCP map as needed | TUI docs first |
+| Replicate backend/portal/infra | `Stack-IstarClaw.md` quick reference; verify against target repo's current `AGENTS.md` and code before copying | TUI, skills |
 | Format question | `Code Format Standards.md` § "Quality Checklist" | Nothing else |
 
 Context strategy: **names → grep → sections → full file**.

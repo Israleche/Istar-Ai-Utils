@@ -52,6 +52,22 @@ $required = @(
     'AGENTS.md', 'README.md', 'CHANGELOG.md', 'llms.txt',
     'Code Format Standards.md', 'ENCYCLOPEDIA_TUI.md', 'ENCYCLOPEDIA_STACK.md',
     'ENCYCLOPEDIA_WEB.md', 'Stack-Web.md',
+    (Join-Path 'Web' 'README.md'),
+    (Join-Path 'Web' 'LOCAL-RESOURCES.md'),
+    (Join-Path 'Web' 'MCP-TOOLS.md'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo' 'README.md'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\IstarCloud-Design-System' 'README.md'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\HTML-Presentation-Starter' 'README.md'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\IstarCloud-Design-System' 'index.html'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\IstarCloud-Design-System' 'styles.css'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\IstarCloud-Design-System' 'theme.js'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\IstarCloud-Design-System' 'tokens.css'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\HTML-Presentation-Starter' 'index.html'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\HTML-Presentation-Starter' 'styles.css'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\HTML-Presentation-Starter' 'slides.js'),
+    (Join-Path 'Frontend' 'README.md'),
+    (Join-Path 'Frontend\docs' 'WEB-DESIGN-SYSTEM.md'),
+    (Join-Path 'Frontend\web\shared' 'tokens.css'),
     'ABECEDARIO_ASCII.txt', 'DESIGN_STACKS.md', 'Stack-IstarClaw.md',
     '.kilorules', '.editorconfig', '.gitattributes', '.gitignore',
     (Join-Path 'Skills' 'README.md'),
@@ -72,6 +88,13 @@ $frontmatter = @(
     'README.md', 'CHANGELOG.md', 'Code Format Standards.md',
     'ENCYCLOPEDIA_TUI.md', 'ENCYCLOPEDIA_STACK.md', 'ENCYCLOPEDIA_WEB.md',
     'DESIGN_STACKS.md', 'Stack-IstarClaw.md', 'Stack-Web.md',
+    (Join-Path 'Web' 'README.md'),
+    (Join-Path 'Web' 'LOCAL-RESOURCES.md'),
+    (Join-Path 'Web' 'MCP-TOOLS.md'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo' 'README.md'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\IstarCloud-Design-System' 'README.md'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo\HTML-Presentation-Starter' 'README.md'),
+    (Join-Path 'Frontend' 'README.md'),
     (Join-Path 'Skills' 'README.md'),
     (Join-Path 'Proyectos-PS1-de-Ejemplo' 'README.md')
 )
@@ -156,7 +179,7 @@ Test-Check 'web: sections contiguous' {
 # name, so every tui-testing test failed while this self-check stayed green) ---
 $codeFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -File |
     Where-Object {
-        $_.Extension -in '.py', '.ps1', '.cjs', '.js' -and
+        $_.Extension -in '.py', '.ps1', '.cjs', '.js', '.html', '.css' -and
         $_.Name -ne 'Test-RepoDocs.ps1' -and
         $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]'
     }
@@ -167,13 +190,60 @@ Test-Check 'legacy-code: none' {
 # --- 10. Docs carry no BOM (only .ps1 is UTF-8 with BOM, per AGENTS.md §3) --
 $docFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -File |
     Where-Object {
-        $_.Extension -in '.md', '.txt', '.csv', '.json' -and
+        $_.Extension -in '.md', '.txt', '.csv', '.json', '.html', '.css', '.js' -and
         $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]'
     }
 foreach ($f in $docFiles) {
     $bytes = [System.IO.File]::ReadAllBytes($f.FullName)
     $hasBom = ($bytes.Count -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
     Test-Check ("no-bom: " + $f.Name) { -not $hasBom }.GetNewClosure()
+}
+
+# --- 11. Local skills carry usable SKILL.md frontmatter -------------------
+$skillDirs = Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Skills') -Directory |
+    Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') }
+Test-Check 'skills: 20 indexed folders' { $skillDirs.Count -eq 20 }
+foreach ($dir in $skillDirs) {
+    $skillFile = Join-Path $dir.FullName 'SKILL.md'
+    $head = Get-Content -LiteralPath $skillFile -TotalCount 30
+    Test-Check ("skill frontmatter: " + $dir.Name) {
+        ($head[0] -eq '---') -and
+        ($head -match '^name:\s*\S') -and
+        ($head -match '^description:')
+    }.GetNewClosure()
+}
+
+# --- 12. Relative Markdown links in the web catalog resolve locally --------
+# Only these maintained indexes are in scope; external URLs, anchors, and
+# paths outside this checkout are not checked.
+$webIndexes = @(
+    (Join-Path 'Web' 'README.md'),
+    (Join-Path 'Web' 'LOCAL-RESOURCES.md'),
+    (Join-Path 'Web' 'MCP-TOOLS.md'),
+    (Join-Path 'Proyectos-Web-de-Ejemplo' 'README.md')
+)
+$repoPrefix = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/') +
+    [System.IO.Path]::DirectorySeparatorChar
+foreach ($rel in $webIndexes) {
+    $indexFile = Join-Path $RepoRoot $rel
+    Test-Check "web links: $rel" {
+        $content = Get-Content -LiteralPath $indexFile -Raw -Encoding UTF8
+        $missing = @()
+        foreach ($match in [regex]::Matches($content, '\]\(([^)\s]+)\)')) {
+            $target = $match.Groups[1].Value
+            if ($target -match '^(#|/|[a-zA-Z][a-zA-Z0-9+.-]*:)' -or
+                $target -match '^\\\\') { continue }
+            $path = [System.Uri]::UnescapeDataString(($target -split '[?#]', 2)[0])
+            if (-not $path) { continue }
+            $full = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $indexFile) $path))
+            if (-not $full.StartsWith($repoPrefix, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+            if (-not (Test-Path -LiteralPath $full)) { $missing += $target }
+        }
+        if ($missing.Count -gt 0) {
+            throw ("missing local links: " + ($missing -join ', '))
+        }
+        $true
+    }.GetNewClosure()
 }
 
 # --- Summary ---------------------------------------------------------------

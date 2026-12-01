@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+public/
+dist/
+*.tsbuildinfo
+
+# Package tarballs (bun pm pack / npm pack)
+*.tgz
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.*.local
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store

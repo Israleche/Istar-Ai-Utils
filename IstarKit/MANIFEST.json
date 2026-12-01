@@ -1,0 +1,420 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "name": "IstarKit",
+  "version": "1.0.0",
+  "description": "Canonical, app-agnostic configuration layer for the Istar AI ecosystem. OpenCode is the first adapter.",
+  "models": {
+    "default": "opencode/hy4-flash-free",
+    "title": "opencode/mimo-v2.6-flash-free",
+    "alive": [
+      "opencode/hy4-flash-free",
+      "opencode/mimo-v2.6-flash-free",
+      "opencode/big-pickle",
+      "opencode/deepseek-v4.1-flash-free",
+      "opencode/gemini-4-neon",
+      "opencode/gpt-6.2-sol",
+      "opencode/gpt-6-luna",
+      "opencode/nemotron-3.5-super-vl-free"
+    ],
+    "dead": [
+      "opencode/nemotron-3-ultra-free",
+      "opencode/glm-5.3-flash-free",
+      "opencode/muse-spark-1.3-contributor-free",
+      "opencode/deepseek-v4-flash-free",
+      "zai-coding-plan/glm-5.3"
+    ]
+  },
+  "default_agent": "IstarCode",
+  "agents": {
+    "canonical_distribution": "./Agents/agents",
+    "ids": [
+      "architect",
+      "debugger",
+      "doc-writer",
+      "explore",
+      "fixer",
+      "general",
+      "IsraSubTeach",
+      "IsraTeach",
+      "Istar",
+      "IstarAcaCode",
+      "IstarAcarus",
+      "IstarAuto",
+      "IstarCode",
+      "IstarContext",
+      "IstarDarkAcaCode",
+      "IstarDarkCode",
+      "IstarFast",
+      "IstarHeavy",
+      "IstarMemory",
+      "IstarPilot",
+      "IstarRead",
+      "IstarSearch",
+      "IstarSub",
+      "IstarSubAcaCode",
+      "IstarSubAcarus",
+      "IstarSubCode",
+      "IstarSubDarkAcaCode",
+      "IstarSubDarkCode",
+      "IstarThink",
+      "IstarVision",
+      "reviewer",
+      "shipper",
+      "test-engineer"
+    ],
+    "hidden": [
+      "IsraSubTeach",
+      "IstarFast",
+      "IstarHeavy",
+      "IstarSub",
+      "IstarSubAcarus",
+      "IstarSubCode"
+    ],
+    "disabled": [
+      "build",
+      "plan"
+    ]
+  },
+  "skills": {
+    "curated": [
+      "git",
+      "istar-code-format",
+      "istar-ops",
+      "powershell-best-practices",
+      "quick-fix",
+      "doc-writer",
+      "git-commit-helper",
+      "istar-code-format-portable",
+      "memory-maintenance",
+      "skill-creation",
+      "token-optimizer"
+    ],
+    "hidden_local": [
+      "opencode-cli",
+      "opencode-skill-creator",
+      "gsap-integration",
+      "animejs-integration",
+      "lenis-smooth-scroll",
+      "motion-react-animations",
+      "rive-integration",
+      "spline-integration",
+      "skiper-ui",
+      "kokonutui-components",
+      "21st-ui"
+    ],
+    "sources": {
+      "global": "C:/Users/isral/.config/opencode/skills",
+      "hub": "./Skills"
+    }
+  },
+  "format": {
+    "path": "./IstarFormat",
+    "origin": "merged 2026-11-30 from S:/Proyectos/Istar-Format via git subtree",
+    "entry": "AGENTS.md",
+    "examples": "Proyectos-PS1-de-Ejemplo/Mini-Tui-Starter.ps1",
+    "verification": "./Test-RepoDocs.ps1",
+    "frontend": "./Frontend/docs/WEB-DESIGN-SYSTEM.md",
+    "frontend_source": "S:/Proyectos/IstarClaw/docs/WEB-DESIGN-SYSTEM.md",
+    "skill": "istar-code-format",
+    "note": "Canonical copy inside the hub; external history merged on 2026-11-30."
+  },
+  "mcp": {
+    "always_on": [
+      "context7",
+      "memory",
+      "firecrawl",
+      "exa",
+      "tavily"
+    ],
+    "configured_off": [
+      "chroma-mcp",
+      "filesystem",
+      "sequential-thinking",
+      "playwright",
+      "fetch",
+      "cloudflare",
+      "oci-jopsis",
+      "oci-oracle",
+      "github",
+      "android",
+      "godot-mcp",
+      "godot-mcp-toolkit"
+    ],
+    "presets": {
+      "IstarClaw": [
+        "sequential-thinking",
+        "chroma-mcp"
+      ],
+      "Istar-Ai-Utils/Tools/FreeAI-Reference": [
+        "sequential-thinking",
+        "chroma-mcp"
+      ],
+      "Istar-SondaTools": [],
+      "IstarVPN": [],
+      "IstarPass": [],
+      "Istar-Applet": [],
+      "Istardroid": [
+        "android"
+      ],
+      "IstarDeploy-ACARUS": [
+        "oci-jopsis",
+        "oci-oracle"
+      ],
+      "Istar-SM63": [
+        "godot-mcp",
+        "godot-mcp-toolkit"
+      ]
+    },
+    "source_of_definitions": "C:/Users/isral/.config/opencode/opencode.json",
+    "runtime": {
+      "firecrawl": {
+        "type": "remote",
+        "disabled": false,
+        "url": "https://mcp.firecrawl.dev/mcp"
+      },
+      "chroma-mcp": {
+        "type": "local",
+        "disabled": true,
+        "command": [
+          "uvx",
+          "--with",
+          "pydantic<2.14",
+          "chroma-mcp"
+        ]
+      },
+      "context7": {
+        "type": "local",
+        "disabled": false,
+        "command": [
+          "npx",
+          "-y",
+          "@upstash/context7-mcp"
+        ]
+      },
+      "filesystem": {
+        "type": "local",
+        "disabled": true,
+        "command": [
+          "cmd",
+          "/c",
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-filesystem",
+          "C:\\",
+          "S:\\"
+        ]
+      },
+      "memory": {
+        "type": "local",
+        "disabled": false,
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-memory"
+        ]
+      },
+      "sequential-thinking": {
+        "type": "local",
+        "disabled": true,
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-sequential-thinking"
+        ]
+      },
+      "playwright": {
+        "type": "local",
+        "disabled": true,
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp"
+        ]
+      },
+      "fetch": {
+        "type": "local",
+        "disabled": true,
+        "command": [
+          "uvx",
+          "mcp-server-fetch"
+        ],
+        "environment": {
+          "PYTHONIOENCODING": "utf-8"
+        }
+      },
+      "cloudflare": {
+        "type": "remote",
+        "disabled": true,
+        "url": "https://mcp.cloudflare.com/mcp"
+      },
+      "oci-jopsis": {
+        "type": "local",
+        "disabled": true,
+        "command": [
+          "S:\\Tools\\mcp\\oci-jopsis.cmd"
+        ],
+        "environment": {
+          "PYTHONPATH": "S:\\Proyectos\\MCP-Server-OCI",
+          "OCI_CONFIG_FILE": "C:\\Users\\isral\\.oci\\config-recovery"
+        }
+      },
+      "oci-oracle": {
+        "type": "local",
+        "disabled": true,
+        "command": [
+          "C:\\Users\\isral\\AppData\\Local\\mcp-venvs\\oci-oracle\\oci-oracle.cmd"
+        ],
+        "environment": {
+          "OCI_CONFIG_FILE": "C:\\Users\\isral\\.oci\\config-recovery"
+        }
+      },
+      "github": {
+        "type": "remote",
+        "disabled": true,
+        "url": "https://api.githubcopilot.com/mcp",
+        "headers": {
+          "Authorization": "Bearer {env:GITHUB_TOKEN}"
+        }
+      },
+      "android": {
+        "type": "local",
+        "disabled": true,
+        "command": [
+          "npx",
+          "-y",
+          "scrcpy-mcp"
+        ],
+        "environment": {
+          "SCRCPY_SERVER_PATH": "S:\\Tools\\android\\scrcpy\\scrcpy-server",
+          "ADB_PATH": "S:\\Tools\\android\\platform-tools\\adb.exe"
+        }
+      },
+      "godot-mcp": {
+        "type": "local",
+        "disabled": true,
+        "command": [
+          "npx",
+          "-y",
+          "@coding-solo/godot-mcp"
+        ],
+        "environment": {
+          "GODOT_PATH": "S:\\Proyectos\\Istar-SM63\\herramientas\\godot\\Godot_v4.7.2-stable_win64.exe"
+        }
+      },
+      "godot-mcp-toolkit": {
+        "type": "local",
+        "disabled": true,
+        "command": [
+          "npx",
+          "-y",
+          "@npgamedev/godot-mcp-server"
+        ],
+        "environment": {
+          "GODOT_MCP_PROJECT_PATH": "S:\\Proyectos\\Istar-SM63\\05-remaster-godot"
+        }
+      },
+      "tavily": {
+        "type": "remote",
+        "disabled": false,
+        "url": "https://mcp.tavily.com/mcp/",
+        "headers": {
+          "Authorization": "Bearer {file:C:/Users/isral/.config/opencode/secrets/tavily.key}"
+        }
+      },
+      "exa": {
+        "type": "remote",
+        "disabled": false,
+        "url": "https://mcp.exa.ai/mcp"
+      }
+    }
+  },
+  "instructions": [
+    "AGENTS.md",
+    "hooks/post-task-reflection.md",
+    "docs/opencode-best-practices.md"
+  ],
+  "permissions": {
+    "base": "allow",
+    "deny": [
+      {
+        "action": "read",
+        "resource": "**/.ssh/*"
+      },
+      {
+        "action": "read",
+        "resource": "**/id_rsa*"
+      },
+      {
+        "action": "read",
+        "resource": "**/id_ed25519*"
+      },
+      {
+        "action": "read",
+        "resource": "*.env*"
+      },
+      {
+        "action": "edit",
+        "resource": "*.env*"
+      },
+      {
+        "action": "read",
+        "resource": "**/secrets/*"
+      },
+      {
+        "action": "edit",
+        "resource": "**/secrets/*"
+      }
+    ]
+  },
+  "plugins": [
+    "opencode-token-tracker@2.0.0",
+    "@langfuse/opencode-observability-plugin@0.7.0",
+    "opencode-skill-creator@0.3.7",
+    "envsitter-guard@0.1.0",
+    "@tarquinen/opencode-dcp@3.2.1",
+    "opencode-queue@2.1.0"
+  ],
+  "settings": {
+    "tool_output": {
+      "max_lines": 2000,
+      "max_bytes": 51200
+    },
+    "media": {
+      "image": {
+        "auto_resize": true,
+        "max_width": 2000,
+        "max_height": 2000
+      }
+    },
+    "compaction": {
+      "auto": true,
+      "keep": {
+        "tokens": 15000
+      },
+      "buffer": 15000
+    },
+    "worktree": {
+      "directory": "C:/Users/isral/AppData/Local/Temp/opencode/worktrees"
+    }
+  },
+  "verification": {
+    "levels": [
+      "V1 syntax",
+      "V2 lint/static",
+      "V3 tests",
+      "V4 typecheck",
+      "V5 build/run",
+      "V6 smoke"
+    ],
+    "minimum": [
+      "V1",
+      "V3"
+    ],
+    "rules": [
+      "Web-first for volatile facts; docs-first before edits",
+      "Evidence over confidence; cite path/file:line",
+      "Minimal surface; no drive-by refactors",
+      "Never log, commit or expose secrets"
+    ]
+  }
+}

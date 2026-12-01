@@ -5,7 +5,7 @@
 ## Summary
 
 House format of Istar: code style rules, PowerShell TUI vocabulary, ASCII banners,
-full IstarClaw stack reference, local design/UI skills with searchable data, and
+local IstarClaw stack snapshot, local design/UI skills with searchable data, and
 real-world PowerShell examples. Rules and examples in this repo override generic
 best-practices.
 
@@ -17,13 +17,19 @@ best-practices.
 - [Code Format Standards.md](Code%20Format%20Standards.md): Mandatory formatting rules. Read before writing any code.
 - [ENCYCLOPEDIA_TUI.md](ENCYCLOPEDIA_TUI.md): TUI visual vocabulary (glyphs L1-L4, panels, progress, palettes).
 - [ABECEDARIO_ASCII.txt](ABECEDARIO_ASCII.txt): 6-line ANSI Shadow ASCII alphabet for banners.
-- [ENCYCLOPEDIA_STACK.md](ENCYCLOPEDIA_STACK.md): Full IstarClaw stack (server, portal, manager, LLM, Docker, packaging).
-- [Stack-IstarClaw.md](Stack-IstarClaw.md): 30-second stack quick reference (copy/paste deps).
-- [ENCYCLOPEDIA_WEB.md](ENCYCLOPEDIA_WEB.md): Web encyclopedia — decision trees, UX, visual craft, tokens + Tailwind v4, Astro/Next/Vite/native, motion, forms, WCAG 2.2 AA, Core Web Vitals, backend/data/deploy (§1–§16, web-verified 2026).
-- [Stack-Web.md](Stack-Web.md): 30-second web quick reference (copy/paste recipes + UX non-negotiables).
+- [ENCYCLOPEDIA_STACK.md](ENCYCLOPEDIA_STACK.md): Historical IstarClaw architecture; verify against the current target sources.
+- [Stack-IstarClaw.md](Stack-IstarClaw.md): Local architecture snapshot; not an operational VPS runbook.
+- [ENCYCLOPEDIA_WEB.md](ENCYCLOPEDIA_WEB.md): Web technology guide — rendering models, stacks, frontend/backend/data, security, tests, deployment/operations, UX, and local assets (§1–§17).
+- [Stack-Web.md](Stack-Web.md): Quick web stack reference — rendering, runtime/toolchain, APIs, tests, and deployment.
 - [DESIGN_STACKS.md](DESIGN_STACKS.md): Design skills index + 22 supported UI stacks + web routing.
+- [Web/README.md](Web/README.md): Local web-resource index for references, examples, MCP/browser tools, and provenance.
+- [Web/LOCAL-RESOURCES.md](Web/LOCAL-RESOURCES.md): Curated inventory of local web projects and reuse boundaries.
+- [Web/MCP-TOOLS.md](Web/MCP-TOOLS.md): Host-provided docs, research, and browser tool workflow.
+- [Proyectos-Web-de-Ejemplo/README.md](Proyectos-Web-de-Ejemplo/README.md): Static HTML examples and licensed upstream Vite, Astro, and agent-oriented blog project snapshots.
+- [Frontend/README.md](Frontend/README.md): Vendored IstarClaw design system (normative `docs/WEB-DESIGN-SYSTEM.md`, tokens, components, a11y, routes).
+- [Frontend/docs/WEB-DESIGN-SYSTEM.md](Frontend/docs/WEB-DESIGN-SYSTEM.md): Normative Istar web design system v2.1.
 - [TUI_SURVEY.md](TUI_SURVEY.md): Professional TUI tooling survey with portable verdicts.
-- [Skills/README.md](Skills/README.md): Index of the 8 local skills.
+- [Skills/README.md](Skills/README.md): Index of 20 local skills.
 - [Proyectos-PS1-de-Ejemplo/README.md](Proyectos-PS1-de-Ejemplo/README.md): PowerShell example scripts index.
 
 ## Skills
@@ -36,6 +42,18 @@ best-practices.
 - `Skills/banner-design/SKILL.md`: Social/ads/web/print banner sizes and styles.
 - `Skills/slides/SKILL.md`: Strategic HTML presentations with Chart.js.
 - `Skills/tui-testing/SKILL.md`: Headless testing of interactive TUIs (ConPTY + pyte + pytest, Windows).
+- `Skills/21st-ui/SKILL.md`: 21st.dev component discovery and copy-in workflow.
+- `Skills/apple-design/SKILL.md`: Gesture-driven UI and fluid motion principles.
+- `Skills/animation-vocabulary/SKILL.md`: Motion-effect terminology and specification.
+- `Skills/animejs-integration/SKILL.md`: Anime.js integration patterns.
+- `Skills/gsap-integration/SKILL.md`: GSAP timelines, plugins, and scroll integration.
+- `Skills/kokonutui-components/SKILL.md`: KokonutUI component discovery.
+- `Skills/lenis-smooth-scroll/SKILL.md`: Lenis smooth-scroll patterns.
+- `Skills/motion-react-animations/SKILL.md`: Motion patterns for React and vanilla JS.
+- `Skills/rive-integration/SKILL.md`: Rive integration patterns.
+- `Skills/skiper-ui/SKILL.md`: Skiper UI component discovery.
+- `Skills/spline-integration/SKILL.md`: Spline 3D embed/runtime guidance.
+- `Skills/vercel-react-best-practices/SKILL.md`: React/Next.js performance guidance.
 
 ## Examples
 
