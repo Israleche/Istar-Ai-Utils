@@ -4,14 +4,22 @@
   "plugins": [
     {
       "package": "./Plugins/istar-control-panel"
+    },
+    {
+      "package": "./Plugins/IstarOC",
+      "options": {
+        "memoryAutoInject": true,
+        "memoryAutoTtl": true,
+        "semanticSuggest": true
+      }
     }
   ],
   "mcp": {
     "servers": {
       "istar-control": {
         "type": "local",
-        "command": ["S:\\Proyectos\\Istar-Ai-Utils\\MCPs\\Istar-Control\\.venv\\Scripts\\python.exe", "-m", "istar_control.server"],
-        "cwd": "S:/Proyectos/Istar-Ai-Utils/MCPs/Istar-Control",
+        "command": ["C:\\Users\\Isra\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\uv.exe", "run", "-m", "istar_control.server"],
+        "cwd": "S:/Proyectos/Istar AI Utils/MCPs/Istar-Control",
         "codemode": true
       }
     }
