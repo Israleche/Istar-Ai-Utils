@@ -251,3 +251,25 @@ claude mcp list                         # 5 connected
 Not verified here: a billed end-to-end turn from the CLI, because the API key is
 sealed inside the Claude app profile. The first interactive `claude` run should
 be checked with `/status` (base URL) and one cheap Sonnet turn.
+
+### What Personalización can and cannot hold (verified 2026-12-02)
+
+The **Personalización** panel and the **Code** tab do not share a skill store.
+
+| Surface | Where it reads from | What it shows here |
+|---|---|---|
+| Personalización → Skills | account-synced plugin at `%LOCALAPPDATA%\Claude-3p\local-agent-mode-sessions\skills-plugin\<org>\<account>\skills` | the 10 bundled skills (docx, pdf, pdf-reading, pptx, xlsx, frontend-design, consolidate-memory, explain-usage, setup-claude, setup-cowork); 6 enabled in the sync log |
+| Personalización → Conectores | `managedMcpServers` in the 3P profile | context7, fetch, memory, sequential-thinking, all `Local admin` |
+| Personalización → Plugins | local plugin reader | `[LocalPluginsReader] Found 0 local plugins` |
+| Code tab | `~/.claude` | 33 skills, 33 agents, 18 commands, 14 plugins, 5 MCP servers |
+
+Adding a skill folder plus a `manifest.json` entry to the synced plugin does not
+work: the sync deletes it (`Delta: 0 to download, 1 to remove`, then
+`1 removed`) and rewrites the manifest. Copying a plugin to
+`C:\Users\Isra\Claude\plugins` or `%LOCALAPPDATA%\Claude-3p\plugins` also stays
+invisible. Personal skills and the plugin catalog are account-level, and a 3P
+gateway deployment has no Anthropic account behind them.
+
+Practical consequence: use the **Code** tab for anything that needs the Istar
+skills, agents or slash commands. Chat keeps the four connectors and the ten
+bundled skills.
