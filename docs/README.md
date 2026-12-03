@@ -4,7 +4,7 @@ Start here when returning to the repository after time away.
 
 | Document | What it answers |
 |---|---|
-| [`claude-desktop-3p.md`](claude-desktop-3p.md) | How the Windows Claude Desktop app runs without a claude.ai account: FableAI gateway, pinned models, managed MCP servers, skills junction and troubleshooting |
+| [`claude-desktop-3p.md`](claude-desktop-3p.md) | How the Windows Claude Desktop app runs without a claude.ai account: FableAI gateway, pinned models, managed MCP servers, skills junction, ported agents and commands, plugins and troubleshooting |
 | [`opencode-setup.md`](opencode-setup.md) | What is actually configured right now: models, MCP servers, plugins, skills, agents, permissions and verification commands |
 | [`istar-opencode-plugin.md`](istar-opencode-plugin.md) | What an OpenCode v2 plugin can do, what was built before (V1 runtime context and the V2 control panel), and the proposed unified manager |
 | [`reorganization.md`](reorganization.md) | Which folders were moved here, which versions are canonical, where the duplicates went and how to reverse a move |

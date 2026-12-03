@@ -172,3 +172,82 @@ policy was fixed (`HKLM\SOFTWARE\Policies\Microsoft\Windows\Appx`,
 `AllowAllTrustedApps`). See
 [`github.com/Israleche/Error-HRESULT-0x80073CFF-Claude-MSIX-Fix`](https://github.com/Israleche/Error-HRESULT-0x80073CFF-Claude-MSIX-Fix).
 Without that fix, none of the above applies.
+
+## Claude Code global config (`~/.claude`)
+
+The CLI and the Desktop **Code** tab share this directory, so everything below
+applies to both. The profile JSON above only configures inference; the rest of
+the agent setup lives here.
+
+| Surface | Path | Content |
+|---|---|---|
+| Instructions | `~/.claude/CLAUDE.md` | Scope, verification levels V1-V6, git rules, tool-name mapping (read→Read, bash→Bash, task→Task), paths, model routing, memory |
+| Agents | `~/.claude/agents/*.md` | 33 subagents ported from `~/.codex/agents/*.toml` |
+| Commands | `~/.claude/commands/*.md` | 18 slash commands ported from `S:\Sync\opencode\config\command` |
+| Skills | `~/.claude/skills` | Junction → `S:\Proyectos\Istar AI Utils\Skills` (33 skills) |
+| Settings | `~/.claude/settings.json` | Status line, `includeCoAuthoredBy: false`, permission allow/deny, plugins, marketplaces |
+| Status line | `~/.claude/statusline.js` | `dir │ branch │ model │ cost` from the JSON Claude Code pipes on stdin |
+| MCP | `~/.claude.json` (`mcpServers`) | context7, sequential-thinking, memory, fetch + `plugin:playwright:playwright` |
+
+Regenerate the ports (idempotent, sources stay in `~/.codex` and the opencode
+config):
+
+```powershell
+python "S:\Proyectos\Istar AI Utils\scripts\port-codex-to-claude.py"
+```
+
+### Agents
+
+Same names as the OpenCode/Codex roster. OpenCode `permissions` decide the tool
+set here: deny `edit` + `shell` → `Read, Grep, Glob, WebSearch, WebFetch`; deny
+`edit` only → adds `Bash`; otherwise the agent gets every tool. Models:
+`IstarFast` → haiku, `Istar`, `IstarSub`, `IstarHeavy`, `IstarThink` → opus, the
+rest `inherit`.
+
+### Plugins
+
+Three marketplaces are registered: `claude-plugins-official`,
+`claude-community`, `superpowers-marketplace`. Fourteen plugins are enabled at
+user scope, chosen for coding work rather than breadth:
+
+| Plugin | Adds | Always-on tokens |
+|---|---|---|
+| superpowers | 15 skills (TDD, plans, systematic debugging) + SessionStart hook | ~706 |
+| feature-dev | 1 skill, 3 agents | ~194 |
+| hookify | 5 skills, 1 agent, 4 hooks | ~218 |
+| claude-md-management | 2 skills to keep CLAUDE.md current | ~116 |
+| claude-code-setup | 1 skill that recommends automations | ~101 |
+| skill-creator | 1 skill for authoring/evaluating skills | ~87 |
+| commit-commands | 3 commands (`/commit`, `/push`, `/pr`) | ~71 |
+| frontend-design | 1 design skill | ~59 |
+| code-review | 1 skill + `/code-review` | ~13 |
+| pr-review-toolkit | 1 skill, 6 review agents | ~1 |
+| security-guidance | 4 hooks on risky edits | 0 |
+| typescript-lsp, pyright-lsp | Real LSP (typescript-language-server, pyright-langserver) | 0 |
+| playwright | Browser MCP tools | MCP tool schemas |
+
+Total always-on cost of the plugin skills is roughly 1.6k tokens plus the
+Playwright tool schemas. Disable any of them with
+`claude plugin disable <name>`; remove with `claude plugin uninstall <name>`.
+
+### Deliberately not installed
+
+`context7` as a plugin (the MCP server already exists), `ralph-loop` (runaway
+token loops on a metered gateway), `caveman`/`ponytail` (change the voice
+globally, conflicts with CLAUDE.md), LSPs for languages not used here, and the
+2,280-plugin community list beyond discovery.
+
+### Verification
+
+```powershell
+claude plugin list                      # 14 enabled, scope user
+claude mcp list                         # 5 connected
+(Get-ChildItem ~/.claude/agents).Count  # 33
+(Get-ChildItem ~/.claude/commands).Count # 18
+'{"cwd":"S:\\Proyectos\\Istar AI Utils","model":{"display_name":"Claude Fable 5.2"}}' |
+  node ~/.claude/statusline.js
+```
+
+Not verified here: a billed end-to-end turn from the CLI, because the API key is
+sealed inside the Claude app profile. The first interactive `claude` run should
+be checked with `/status` (base URL) and one cheap Sonnet turn.
