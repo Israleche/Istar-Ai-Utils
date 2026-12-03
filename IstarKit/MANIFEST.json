@@ -56,8 +56,10 @@
       "IstarSubCode",
       "IstarSubDarkAcaCode",
       "IstarSubDarkCode",
+      "IstarSubWebCode",
       "IstarThink",
       "IstarVision",
+      "IstarWebCode",
       "reviewer",
       "shipper",
       "test-engineer"
@@ -68,7 +70,8 @@
       "IstarHeavy",
       "IstarSub",
       "IstarSubAcarus",
-      "IstarSubCode"
+      "IstarSubCode",
+      "IstarSubWebCode"
     ],
     "disabled": [
       "build",
@@ -77,33 +80,44 @@
   },
   "skills": {
     "curated": [
+      "security",
+      "frontend-design",
+      "design-system",
+      "web-motion",
+      "ui-components",
+      "visual-artifacts",
+      "documentation",
+      "office",
+      "skill-authoring",
+      "context-management",
       "git",
-      "istar-code-format",
+      "autonomous-workflow",
+      "debug-loop",
+      "performance",
+      "project-lifecycle",
+      "web-research",
+      "decision-support",
+      "mcp",
+      "cli-delegation",
+      "shell",
+      "system-admin",
+      "computer-use",
       "istar-ops",
-      "powershell-best-practices",
-      "quick-fix",
-      "doc-writer",
-      "git-commit-helper",
-      "istar-code-format-portable",
-      "memory-maintenance",
-      "skill-creation",
-      "token-optimizer"
+      "istar-code-format",
+      "tui-testing",
+      "gda",
+      "slurm-hpc",
+      "android-modding",
+      "webapp-testing",
+      "latex-academic",
+      "prompt-engineering",
+      "code-review",
+      "claude-api"
     ],
-    "hidden_local": [
-      "opencode-cli",
-      "opencode-skill-creator",
-      "gsap-integration",
-      "animejs-integration",
-      "lenis-smooth-scroll",
-      "motion-react-animations",
-      "rive-integration",
-      "spline-integration",
-      "skiper-ui",
-      "kokonutui-components",
-      "21st-ui"
-    ],
+    "hidden_local": [],
     "sources": {
-      "global": "C:/Users/isral/.config/opencode/skills",
+      "global": "C:/Users/Isra/.config/opencode/skills",
+      "agents": "C:/Users/Isra/.agents/skills",
       "hub": "./Skills"
     }
   },
@@ -149,23 +163,23 @@
         "sequential-thinking",
         "chroma-mcp"
       ],
-      "Istar-SondaTools": [],
+      "Archivo/Istar-SondaTools": [],
       "IstarVPN": [],
       "IstarPass": [],
-      "Istar-Applet": [],
+      "Varios/Istar-Applet": [],
       "Istardroid": [
         "android"
       ],
-      "IstarDeploy-ACARUS": [
+      "Istar Deploy ACARUS": [
         "oci-jopsis",
         "oci-oracle"
       ],
-      "Istar-SM63": [
+      "Istar Games/Istar-SM63": [
         "godot-mcp",
         "godot-mcp-toolkit"
       ]
     },
-    "source_of_definitions": "C:/Users/isral/.config/opencode/opencode.json",
+    "source_of_definitions": "C:/Users/Isra/.config/opencode/opencode.json",
     "runtime": {
       "firecrawl": {
         "type": "remote",
