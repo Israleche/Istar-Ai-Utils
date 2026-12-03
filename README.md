@@ -17,7 +17,7 @@ Istar-Ai-Utils/
 │   └── IstarOC/                # V2 read-only utilities plugin
 ├── Research/                   # Model research
 │   └── Neuron/
-├── Skills/                     # Portable skills assembled from the setup projects
+├── Skills/                     # Curated skill set (33 skills, 90 consolidated)
 ├── Tools/                      # Reference tools
 │   └── FreeAI-Reference/
 └── opencode.json               # Project-scoped OpenCode configuration
@@ -37,7 +37,7 @@ Istar-Ai-Utils/
 | `Editors/Istar-Aider-Installer/` | PowerShell TUI installer for Aider | `S:\Proyectos\Istar-Aider-Installer` |
 | `Tools/FreeAI-Reference/` | Free coding-agent reference, validation scripts and data | `S:\Proyectos\Istar-FreeAI` |
 | `Research/Neuron/` | Istar Neuron open-weight LLM foundation | `S:\Proyectos\Istar-AI\Neuron` |
-| `Skills/` | Portable skills consolidated from the setup projects | assembled |
+| `Skills/` | Curated skill set: 33 skills consolidated from 90 installed | curated |
 | `docs/istarclaw/` | Reusable IstarClaw documentation and tool cards (copies) | `S:\Proyectos\IstarClaw` |
 | `Archive/` | `istar-code-agent` Git history, Kilocode and BYOK clones, duplicate docs, caches | consolidated |
 | `docs/` | Setup inventory, plugin design notes and move log | maintained here |
@@ -46,6 +46,7 @@ Istar-Ai-Utils/
 
 - [`docs/README.md`](docs/README.md) — documentation index and reading order.
 - [`docs/opencode-setup.md`](docs/opencode-setup.md) — live global/project configuration, models, MCP servers, plugins, skills, agents, memory and verification.
+- [`docs/claude-desktop-3p.md`](docs/claude-desktop-3p.md) — Claude Desktop on 3P: FableAI gateway, pinned models, managed MCP servers, skills junction and troubleshooting.
 - [`docs/istar-opencode-plugin.md`](docs/istar-opencode-plugin.md) — plugin capabilities, prior V1/V2 work and the proposed `Istar-Opencode` manager.
 - [`docs/reorganization.md`](docs/reorganization.md) — what was moved, what was split, duplicate decisions and how to reverse a move.
 - [`docs/mcp-suite.md`](docs/mcp-suite.md), [`docs/skills-suite.md`](docs/skills-suite.md), [`docs/opencode-best-practices.md`](docs/opencode-best-practices.md) and [`docs/research-log.md`](docs/research-log.md) — the full MCP/skill suite, the distilled best practices and all research evidence.
