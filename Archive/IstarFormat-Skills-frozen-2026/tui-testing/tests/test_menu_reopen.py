@@ -8,9 +8,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
 from tui_driver import ENTER, TuiDriver  # noqa: E402
 
-REPO = os.path.dirname(
-    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-)
+# Frozen snapshot relocated (2026-12-09): walk up to the hub root (the
+# ancestor containing IstarFormat/Proyectos-PS1-de-Ejemplo), then descend.
+REPO = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isdir(os.path.join(REPO, "IstarFormat", "Proyectos-PS1-de-Ejemplo")):
+    _parent = os.path.dirname(REPO)
+    if _parent == REPO:
+        break
+    REPO = _parent
+REPO = os.path.join(REPO, "IstarFormat")
 SCRIPT = os.path.join(REPO, "Proyectos-PS1-de-Ejemplo", "Mini-Tui-Starter.ps1")
 
 PWSH = shutil.which("pwsh") or os.path.expandvars(

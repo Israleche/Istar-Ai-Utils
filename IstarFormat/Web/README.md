@@ -14,7 +14,7 @@ canonical; this index organizes them without moving paths or breaking links.
 |---|---|
 | Choose a stack, plan UX, handle accessibility, performance, forms, or deploy | [`../ENCYCLOPEDIA_WEB.md`](../ENCYCLOPEDIA_WEB.md), only the relevant section |
 | Get a quick recipe | [`../Stack-Web.md`](../Stack-Web.md) |
-| Find a local design skill or data catalog | [`../DESIGN_STACKS.md`](../DESIGN_STACKS.md) → [`../Skills/README.md`](../Skills/README.md) |
+| Find a local design skill or data catalog | [`../DESIGN_STACKS.md`](../DESIGN_STACKS.md) → [`../../Archive/IstarFormat-Skills-frozen-2026/README.md`](../../Archive/IstarFormat-Skills-frozen-2026/README.md) |
 | See the IstarCloud design system source and its limits | [`LOCAL-RESOURCES.md`](LOCAL-RESOURCES.md) |
 | Choose a licensed starter or a current official provider reference | [`LOCAL-RESOURCES.md`](LOCAL-RESOURCES.md) → “Downloaded upstream projects” / “Current external references and providers” |
 | Explore product inspiration, galleries, components, and template sources | [`LOCAL-RESOURCES.md`](LOCAL-RESOURCES.md) → “Visual inspiration and reusable sources”; review individual reuse terms |

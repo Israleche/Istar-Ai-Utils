@@ -28,9 +28,9 @@
                             session). When both deps are installed locally
                             it runs the real tests and passes/fails on them.
                             Locally it prefers the skill-local venv at
-                            IstarFormat/Skills/tui-testing/.venv (gitignored,
+                            Archive/IstarFormat-Skills-frozen-2026/tui-testing/.venv (gitignored,
                             recreatable with `py -3.12 -m venv
-                            IstarFormat/Skills/tui-testing/.venv` then
+                            Archive/IstarFormat-Skills-frozen-2026/tui-testing/.venv` then
                             `.venv\Scripts\python -m pip install pywinpty pyte
                             pytest`); in CI that venv does not exist, so it
                             SKIPs there exactly as before.
@@ -91,7 +91,7 @@
 
     Lint (V2) equivalence: covered ONLY at error level in IstarFormat
     Python (`uvx ruff check --select E9,F821,F822,F823
-    IstarFormat/Skills`: syntax errors / undefined names). Style in the
+    Archive/IstarFormat-Skills-frozen-2026`: syntax errors / undefined names). Style in the
     frozen IstarFormat snapshots is deliberately not gated.
 
     Deliberate divergence, kept on purpose: on the legacy default/-Full
@@ -278,7 +278,7 @@ $checkIstarFormatLint = {
         throw 'uvx not found on PATH (ruff runs via uvx, as in CI) - install uv (https://docs.astral.sh/uv/getting-started/installation/) and retry; local runs assume the uv that CI provides via astral-sh/setup-uv'
     }
     Push-Location $root
-    try { uvx ruff check --select E9,F821,F822,F823 IstarFormat/Skills } finally { Pop-Location }
+    try { uvx ruff check --select E9,F821,F822,F823 Archive/IstarFormat-Skills-frozen-2026 } finally { Pop-Location }
 }
 $checkIstarFormatPytest = {
     # Same four routes as the CI `istarformat` job, locally without writing
@@ -294,7 +294,7 @@ $checkIstarFormatPytest = {
         if ($LASTEXITCODE -ne 0) {
             throw 'pytest is not available for the python on PATH - CI installs it with `python -m pip install pytest` before this step; install it the same way and retry'
         }
-        python -m pytest -q -p no:cacheprovider IstarFormat/Skills/ui-ux-pro-max/scripts/tests IstarFormat/Skills/ui-styling/scripts/tests IstarFormat/Skills/design-system/scripts/tests/test_validate_tokens.py IstarFormat/Skills/brand/scripts/tests/test_sync_brand_to_tokens.py
+        python -m pytest -q -p no:cacheprovider Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/scripts/tests Archive/IstarFormat-Skills-frozen-2026/ui-styling/scripts/tests Archive/IstarFormat-Skills-frozen-2026/design-system/scripts/tests/test_validate_tokens.py Archive/IstarFormat-Skills-frozen-2026/brand/scripts/tests/test_sync_brand_to_tokens.py
     } finally {
         $env:PYTHONDONTWRITEBYTECODE = $previousNoBytecode
     }
@@ -306,12 +306,12 @@ $checkIstarFormatTuiPytest = {
     # Absent deps are an explicit SKIP that counts as PASS, never silence:
     # CI istarformat SKIPs the same way. Present deps run the real tests.
     # Preferred interpreter: the skill-local venv
-    # (IstarFormat/Skills/tui-testing/.venv, gitignored, recreatable with
-    # `py -3.12 -m venv IstarFormat/Skills/tui-testing/.venv` then
+    # (Archive/IstarFormat-Skills-frozen-2026/tui-testing/.venv, gitignored, recreatable with
+    # `py -3.12 -m venv Archive/IstarFormat-Skills-frozen-2026/tui-testing/.venv` then
     # `.venv\Scripts\python -m pip install pywinpty pyte pytest`) when it
     # exists; otherwise the system python on PATH. In CI the venv does not
     # exist, so the check SKIPs there exactly as before.
-    $skillVenvPython = Join-Path $root 'IstarFormat/Skills/tui-testing/.venv/Scripts/python.exe'
+    $skillVenvPython = Join-Path $root 'Archive/IstarFormat-Skills-frozen-2026/tui-testing/.venv/Scripts/python.exe'
     if (Test-Path -LiteralPath $skillVenvPython -PathType Leaf) {
         $tuiPython = $skillVenvPython
     }
@@ -331,7 +331,7 @@ $checkIstarFormatTuiPytest = {
             $global:LASTEXITCODE = 0
             return
         }
-        & $tuiPython -m pytest -q -p no:cacheprovider IstarFormat/Skills/tui-testing/tests
+        & $tuiPython -m pytest -q -p no:cacheprovider Archive/IstarFormat-Skills-frozen-2026/tui-testing/tests
     } finally {
         $env:PYTHONDONTWRITEBYTECODE = $previousNoBytecode
     }

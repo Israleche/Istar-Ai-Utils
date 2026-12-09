@@ -19,6 +19,14 @@
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$HubRoot = Split-Path -Parent $RepoRoot
+# Frozen skills snapshot archived (Option A, 2026-12-09): former
+# IstarFormat/Skills now lives in the hub root at
+# Archive/IstarFormat-Skills-frozen-2026. $SkillsFrozenRel is relative
+# to this repo root (IstarFormat/); $SkillsFrozenRoot is absolute.
+$SkillsFrozenRel = Join-Path '..' (Join-Path 'Archive' 'IstarFormat-Skills-frozen-2026')
+$SkillsFrozenRoot = [System.IO.Path]::GetFullPath(
+    (Join-Path $HubRoot (Join-Path 'Archive' 'IstarFormat-Skills-frozen-2026')))
 
 $Script:Passed = 0
 $Script:Failed = 0
@@ -70,7 +78,7 @@ $required = @(
     (Join-Path 'Frontend\web\shared' 'tokens.css'),
     'ABECEDARIO_ASCII.txt', 'DESIGN_STACKS.md', 'Stack-IstarClaw.md',
     '.kilorules', '.editorconfig', '.gitattributes', '.gitignore',
-    (Join-Path 'Skills' 'README.md'),
+    (Join-Path $SkillsFrozenRel 'README.md'),
     (Join-Path 'Proyectos-PS1-de-Ejemplo' 'README.md'),
     (Join-Path 'Proyectos-PS1-de-Ejemplo' 'Istar-Pack.ps1'),
     (Join-Path 'Proyectos-PS1-de-Ejemplo' 'Spicetify_Manager.ps1'),
@@ -95,7 +103,7 @@ $frontmatter = @(
     (Join-Path 'Proyectos-Web-de-Ejemplo\IstarCloud-Design-System' 'README.md'),
     (Join-Path 'Proyectos-Web-de-Ejemplo\HTML-Presentation-Starter' 'README.md'),
     (Join-Path 'Frontend' 'README.md'),
-    (Join-Path 'Skills' 'README.md'),
+    (Join-Path $SkillsFrozenRel 'README.md'),
     (Join-Path 'Proyectos-PS1-de-Ejemplo' 'README.md')
 )
 foreach ($rel in $frontmatter) {
@@ -111,7 +119,7 @@ $strict = @(
     'ENCYCLOPEDIA_WEB.md', 'Stack-Web.md',
     'DESIGN_STACKS.md', 'Stack-IstarClaw.md', 'CHANGELOG.md', 'llms.txt',
     '.kilorules',
-    (Join-Path 'Skills' 'README.md'),
+    (Join-Path $SkillsFrozenRel 'README.md'),
     (Join-Path 'Proyectos-PS1-de-Ejemplo' 'README.md')
 )
 $legacyPatterns = @(
@@ -187,12 +195,28 @@ $codeFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -File |
         $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]' -and
         $_.FullName -notmatch '[\\/](node_modules|__pycache__|\.pytest_cache|\.venv)[\\/]'
     }
+# Frozen skills snapshot lives outside this repo root since the archive;
+# sweep it too so coverage is not lost.
+$codeFiles += Get-ChildItem -LiteralPath $SkillsFrozenRoot -Recurse -File |
+    Where-Object {
+        $_.Extension -in '.py', '.ps1', '.cjs', '.js', '.html', '.css' -and
+        $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]' -and
+        $_.FullName -notmatch '[\\/](node_modules|__pycache__|\.pytest_cache|\.venv)[\\/]'
+    }
 Test-Check 'legacy-code: none' {
     $null -eq ($codeFiles | Select-String -Pattern $legacyPatterns -SimpleMatch)
 }.GetNewClosure()
 
 # --- 10. Docs carry no BOM (only .ps1 is UTF-8 with BOM, per AGENTS.md §3) --
 $docFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -File |
+    Where-Object {
+        $_.Extension -in '.md', '.txt', '.csv', '.json', '.html', '.css', '.js' -and
+        $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]' -and
+        $_.FullName -notmatch '[\\/](node_modules|__pycache__|\.pytest_cache|\.venv)[\\/]'
+    }
+# Frozen skills snapshot lives outside this repo root since the archive;
+# sweep it too so the per-file no-BOM count (and coverage) is unchanged.
+$docFiles += Get-ChildItem -LiteralPath $SkillsFrozenRoot -Recurse -File |
     Where-Object {
         $_.Extension -in '.md', '.txt', '.csv', '.json', '.html', '.css', '.js' -and
         $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]' -and
@@ -205,7 +229,7 @@ foreach ($f in $docFiles) {
 }
 
 # --- 11. Local skills carry usable SKILL.md frontmatter -------------------
-$skillDirs = Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Skills') -Directory |
+$skillDirs = Get-ChildItem -LiteralPath $SkillsFrozenRoot -Directory |
     Where-Object { $_.FullName -notmatch '[\\/]\.venv([\\/]|$)' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md')) }
 Test-Check 'skills: 20 indexed folders' { $skillDirs.Count -eq 20 }
 foreach ($dir in $skillDirs) {
@@ -240,13 +264,21 @@ $webIndexes = @(
 $linkFiles = @()
 foreach ($rel in $webIndexes) { $linkFiles += (Join-Path $RepoRoot $rel) }
 $linkFiles += (Get-ChildItem -LiteralPath $RepoRoot -Filter '*.md' -File).FullName
-$linkFiles += (Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Skills') -Recurse -Filter 'SKILL.md' -File | Where-Object { $_.FullName -notmatch '[\\/]\.venv[\\/]' }).FullName
+$linkFiles += (Get-ChildItem -LiteralPath $SkillsFrozenRoot -Recurse -Filter 'SKILL.md' -File | Where-Object { $_.FullName -notmatch '[\\/]\.venv[\\/]' }).FullName
 $linkFiles += (Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Frontend\docs') -Filter '*.md' -File).FullName
 $linkFiles = $linkFiles | Sort-Object -Unique
 $repoPrefix = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/') +
     [System.IO.Path]::DirectorySeparatorChar
+# Archived frozen skills live outside $repoPrefix (hub Archive/ tree);
+# without this second prefix their links would be silently skipped.
+$skillsPrefix = [System.IO.Path]::GetFullPath($SkillsFrozenRoot).TrimEnd('\', '/') +
+    [System.IO.Path]::DirectorySeparatorChar
 foreach ($indexFile in $linkFiles) {
-    $rel = $indexFile.Substring($RepoRoot.Length + 1)
+    if ($indexFile.StartsWith($skillsPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+        $rel = Join-Path $SkillsFrozenRel $indexFile.Substring($skillsPrefix.Length)
+    } else {
+        $rel = $indexFile.Substring($RepoRoot.Length + 1)
+    }
     Test-Check "links: $rel" {
         $content = Get-Content -LiteralPath $indexFile -Raw -Encoding UTF8
         $missing = @()
@@ -257,7 +289,8 @@ foreach ($indexFile in $linkFiles) {
             $path = [System.Uri]::UnescapeDataString(($target -split '[?#]', 2)[0])
             if (-not $path) { continue }
             $full = [System.IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $indexFile) $path))
-            if (-not $full.StartsWith($repoPrefix, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
+            if (-not $full.StartsWith($repoPrefix, [System.StringComparison]::OrdinalIgnoreCase) -and
+                -not $full.StartsWith($skillsPrefix, [System.StringComparison]::OrdinalIgnoreCase)) { continue }
             if (-not (Test-Path -LiteralPath $full)) { $missing += $target }
         }
         if ($missing.Count -gt 0) {
@@ -276,7 +309,7 @@ foreach ($indexFile in $linkFiles) {
 # files would self-trigger. Keep it that way if .ps1 scope is ever added.
 $portableDocs = @()
 $portableDocs += Get-ChildItem -LiteralPath $RepoRoot -Filter '*.md' -File
-$portableDocs += Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Skills') -Recurse -Filter 'SKILL.md' -File | Where-Object { $_.FullName -notmatch '[\\/]\.venv[\\/]' }
+$portableDocs += Get-ChildItem -LiteralPath $SkillsFrozenRoot -Recurse -Filter 'SKILL.md' -File | Where-Object { $_.FullName -notmatch '[\\/]\.venv[\\/]' }
 $portableDocs += Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Frontend\docs') -Filter '*.md' -File
 $portableDocs += Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Web') -Filter '*.md' -File |
     Where-Object { $_.Name -notmatch '^RESEARCH-VISUAL' -and $_.Name -ne 'Test-RepoDocs.ps1' }

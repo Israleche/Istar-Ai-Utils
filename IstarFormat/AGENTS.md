@@ -33,8 +33,8 @@ When the web contradicts your memory on versions or APIs, **the web wins** (see 
 | `AUDITORIA-2026-12-03.md` | Audit 2026-12-03: findings and corrections record | — | Checking audit findings / correction status |
 | `Web/AUDITORIA-SITIOS-2026-12-03.md` | Web sites audit 2026-12-03 | — | Web-audit context only |
 | `TUI_SURVEY.md` | Professional TUI map (lazygit, btop, Charm, Spectre, Rich, PS-native, finders) + portable top-10 | ~8 KB | Choosing a new pattern outside the encyclopedia |
-| `Skills/` | 20 local skills: design, UI/UX, brand, slides, TUI tests, component sources, motion integrations, React performance | large | Only the skill your task touches |
-| `Skills/README.md` | Skills index (what each covers) | ~2 KB | Choosing a skill |
+| `../Archive/IstarFormat-Skills-frozen-2026/` | 20 frozen local skills (archived snapshot, Option A 2026-12-09): design, UI/UX, brand, slides, TUI tests, component sources, motion integrations, React performance | large | Only the skill your task touches |
+| `../Archive/IstarFormat-Skills-frozen-2026/README.md` | Frozen skills index (what each covers) | ~2 KB | Choosing a skill |
 | `Web/README.md` | Front door for local web references, examples, provenance, and host-provided MCP/browser tools | — | Any web/design task |
 | `Proyectos-Web-de-Ejemplo/` | Static HTML examples plus licensed Vite, Astro, and agent-oriented blog project snapshots | small–medium | Runnable references; see per-project runtime and asset notes |
 | `Proyectos-Web-de-Ejemplo/Istar-Design-Lab/` | Runnable provisional identity lab: seven hash-routed surfaces (presentation, Claw, Cloud, components, motion, materials, creative) with a local whitelist server | medium | Copying/adapting an experimental pattern: read first the "Mapa para agentes" in its `README.md`, then one surface card — do not read the whole lab |
@@ -51,7 +51,7 @@ When the web contradicts your memory on versions or APIs, **the web wins** (see 
 | New `.ps1` file | `Mini-Tui-Starter.ps1` (copy it whole) → `Code Format Standards.md` → `Istar-Pack.ps1` only for dual-mode menu, spinners, or themes | Full encyclopedias |
 | TUI / panel / progress bar | `ENCYCLOPEDIA_TUI.md` matching § + `ABECEDARIO_ASCII.txt` for banners | `ENCYCLOPEDIA_STACK.md` |
 | ASCII banner | `ABECEDARIO_ASCII.txt` (first 25 lines explain usage) | Everything else |
-| Design / UI / landing / dashboard | `Web/README.md` → `DESIGN_STACKS.md` → `Skills/README.md` → 1 relevant skill | TUI, stack |
+| Design / UI / landing / dashboard | `Web/README.md` → `DESIGN_STACKS.md` → `../Archive/IstarFormat-Skills-frozen-2026/README.md` → 1 relevant archived skill | TUI, stack |
 | Web app / site / API (any web build) | `Web/README.md` → target product design system and relevant Design Lab examples → `ENCYCLOPEDIA_WEB.md` § matching type → `Stack-Web.md`; consult `Frontend/docs/WEB-DESIGN-SYSTEM.md` for its Cloud-specific contract | TUI docs first |
 | Copy/adapt a Design Lab pattern | Design Lab `README.md` "Mapa para agentes" → one surface card → the cited source file/function | `DESIGN.md`, unless the destination is IstarCloud |
 | Replicate backend/portal/infra | `Stack-IstarClaw.md` quick reference; verify against target repo's current `AGENTS.md` and code before copying | TUI, skills |
@@ -72,7 +72,7 @@ Encyclopedias have per-section indexes (`§1`, `§2`…); read the matching sect
 ## 4. Minimum verification before saying "done"
 
 - V1 syntax: `.ps1` must parse (`Parser.ParseFile` with zero errors), `.md` with valid frontmatter.
-- V3 tests: touching `Skills/*/scripts/` → run its matching `pytest`.
+- V3 tests: touching `../Archive/IstarFormat-Skills-frozen-2026/*/scripts/` → run its matching `pytest`.
 - Logic change without tests → real smoke test or say so explicitly.
 - Web/Lab: touching Design Lab examples → `npm run check` in `Proyectos-Web-de-Ejemplo/Istar-Design-Lab/` plus a smoke pass on the affected route; docs-only changes → `Test-RepoDocs.ps1`.
 

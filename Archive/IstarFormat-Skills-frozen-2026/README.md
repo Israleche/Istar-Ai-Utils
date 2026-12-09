@@ -7,6 +7,8 @@ description: Index of the 20 local skills with choice criteria. Read to pick a s
 
 > **Frozen distribution (snapshot; does not auto-update).** The canonical runtime skills for this hub are in [`../../Skills/`](../../Skills/). This copy is kept as the standalone IstarFormat distribution and as fixtures for its tests (`*/scripts/tests/`); do not edit it as the source of truth for the hub runtime.
 
+> **Relocation note (2026-12-09, Option A):** this snapshot was archived from `IstarFormat/Skills/` to `Archive/IstarFormat-Skills-frozen-2026/` in the hub. The only edits to the snapshot are this note and the `REPO` root-derivation arithmetic in the 5 `tui-testing/tests/test_*.py` files, adjusted so the tests still locate `IstarFormat/Proyectos-PS1-de-Ejemplo/` from the new location; no skill content, assertions, or test logic changed. Sibling references below (`../ENCYCLOPEDIA_WEB.md`, `../Web/...`) refer to the former `IstarFormat/` home, now at `../../IstarFormat/` from here.
+
 > 20 skills. **Read only the one your task touches** (see criteria). Web stack/UX decisions live in `../ENCYCLOPEDIA_WEB.md`; local web assets and MCP routing live in `../Web/README.md`.
 
 | Skill | Use it when… | Not for… |
