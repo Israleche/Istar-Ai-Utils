@@ -173,16 +173,16 @@ clear third-party code, fonts, media, plugins, or other bundled assets.
 | Local source | Reusable part | Curation decision |
 |---|---|---|
 | `IstarClaw/web/shared/tokens.css`, `IstarClaw/web/shared/theme.js` | Shared CSS tokens and theme behavior | Optional source references; inspect current code and licenses. A prior snapshot of the tokens exists at `Proyectos-Web-de-Ejemplo/IstarCloud-Design-System/tokens.css`; no additional copying is implied. |
-| `S:\Proyectos\IstarClaw\docs\WEB-DESIGN-SYSTEM.md` | Design rationale, components, accessibility, token synchronization | Source is dated 2026-10-21; its accent-color table does not match the current `tokens.css`. Treat the CSS file as authoritative for current values. |
+| `<IstarClaw repo>\docs\WEB-DESIGN-SYSTEM.md` | Design rationale, components, accessibility, token synchronization | Source is dated 2026-10-21; its accent-color table does not match the current `tokens.css`. Treat the CSS file as authoritative for current values. |
 | `IstarClaw/portal/`, including `portal/demos/` | Static portal and motion demos | Reference only; verify licenses for demos, bundles, plugins, and media individually. Production-specific links, live probes, service status, and incident messaging are not a starter configuration. |
-| `S:\Proyectos\IstarClaw\app-desktop\src\renderer\` | React/Tailwind desktop UI and primitives | Indexed, not copied: Tauri integration and current working-tree changes make a blind snapshot misleading. Check that repo's current source before reuse. |
-| `S:\Proyectos\IstarClaw\src\web\` | Static API-served panel and setup/device pages | Product-specific control plane, not a standalone template. |
-| `S:\Proyectos\IstarClaw\player\public\` | Separate Player web UI and public assets | Independent product surface with dedicated tests; not a generic portal starter. |
+| `<IstarClaw repo>\app-desktop\src\renderer\` | React/Tailwind desktop UI and primitives | Indexed, not copied: Tauri integration and current working-tree changes make a blind snapshot misleading. Check that repo's current source before reuse. |
+| `<IstarClaw repo>\src\web\` | Static API-served panel and setup/device pages | Product-specific control plane, not a standalone template. |
+| `<IstarClaw repo>\player\public\` | Separate Player web UI and public assets | Independent product surface with dedicated tests; not a generic portal starter. |
 
 The IstarClaw source checkout was substantially modified when inspected. Its
 documentation also contains older Electron/PySide descriptions in sections
 after the current Tauri architecture. The current product contract is in
-`S:\Proyectos\IstarClaw\AGENTS.md`; verify the source files before copying more.
+`<IstarClaw repo>\AGENTS.md`; verify the source files before copying more.
 Do not probe or reconnect the compromised VPS; do not copy its `.env` or
 credentials.
 
@@ -190,10 +190,10 @@ credentials.
 
 | Project | Stack / character | Reuse status |
 |---|---|---|
-| `S:\Proyectos\Istar-A2DP\apps\istar-a2dp-ui\` | Small React 19 + Tauri UI | Reference only; three source files, device-specific behavior, no repository license found at the inspected app/root level. |
+| `<projects dir>/Istar-A2DP/apps/istar-a2dp-ui/` | Small React 19 + Tauri UI | Reference only; three source files, device-specific behavior, no repository license found at the inspected app/root level. |
 | `Istar-CrossFiles/syncthing-dashboard/src/components/ui/` | Local Sync dashboard UI components | Reference only; license not verified. Inspect component dependencies before reuse. |
 | `Istar-Applet/assets/css/` | Styles from an existing HTML app and archived applets | Historical/product-specific; license not verified, not a generic starter. |
-| `S:\Proyectos\Istar-SondaTools\Archivo\projects\gestor-tickets\` | Many versions of a large standalone HTML ticket manager | Not copied: branded SONDA/business application with embedded operational content and no license evidence. |
+| `<projects dir>/Istar-SondaTools/Archivo/projects/gestor-tickets/` | Many versions of a large standalone HTML ticket manager | Not copied: branded SONDA/business application with embedded operational content and no license evidence. |
 | `OmniRoute/src/shared/components/` | React components in a full web application | Root MIT license found; inspect component dependencies and third-party assets separately. Reference only, not a standalone component pack. |
 | `OpenCode-Source/packages/ui/`, `OpenCode-Source/packages/web/` | Solid UI package and Astro site components | Root MIT license found; check package-specific notices and third-party assets. Reference only. |
 | `Istar-ColorScreen/src/components/` | React/Tauri components | Root MIT license found; inspect component dependencies and third-party assets separately. |
@@ -201,14 +201,14 @@ credentials.
 | `Varios/templates/static/` | Static templates | Reference only; licenses and included assets not verified. Check each template individually. |
 | `Istar-Icons/` | Local icon packs | Check the license, attribution, and redistribution terms for each pack and its individual assets. |
 
-The broader `S:\Proyectos` scan also found archived, decompiled, generated, and
+The broader `<projects dir>` scan also found archived, decompiled, generated, and
 capture HTML. File count alone is not a quality or reuse signal; those assets
 are intentionally not bulk-imported.
 
 ## Snapshot provenance
 
 The 12 additional skills under `Skills/` were copied from
-`S:\Sync\opencode\config\skills\` on 2026-11-25. Their skill directories did
+`<config dir>/skills/` on 2026-11-25. Their skill directories did
 not contain separate `LICENSE`, `NOTICE`, or `COPYING` files when checked.
 They are local guidance snapshots; check their upstream provenance and license
 before publishing this repository outside its intended audience.

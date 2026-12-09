@@ -10,7 +10,7 @@
 .NOTES
     File Name      : Test-RepoDocs.ps1
     Prerequisite   : PowerShell 5.1+
-    Encoding       : pure ASCII (BOM optional)
+    Encoding       : ASCII-safe, but house checker requires UTF-8 BOM
 .EXAMPLE
     .\Test-RepoDocs.ps1
 #>
@@ -51,7 +51,7 @@ function Test-Check {
 $required = @(
     'AGENTS.md', 'README.md', 'CHANGELOG.md', 'llms.txt',
     'Code Format Standards.md', 'ENCYCLOPEDIA_TUI.md', 'ENCYCLOPEDIA_STACK.md',
-    'ENCYCLOPEDIA_WEB.md', 'Stack-Web.md',
+    'ENCYCLOPEDIA_WEB.md', 'Stack-Web.md', 'AUDITORIA-2026-12-03.md',
     (Join-Path 'Web' 'README.md'),
     (Join-Path 'Web' 'LOCAL-RESOURCES.md'),
     (Join-Path 'Web' 'MCP-TOOLS.md'),
@@ -128,7 +128,10 @@ foreach ($rel in $strict) {
 
 # --- 4. Every .ps1 parses with zero errors --------------------------------
 $ps1Files = Get-ChildItem -LiteralPath $RepoRoot -Filter '*.ps1' -Recurse |
-    Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' }
+    Where-Object {
+        $_.FullName -notmatch '[\\/]\.git[\\/]' -and
+        $_.FullName -notmatch '[\\/](node_modules|__pycache__|\.pytest_cache|\.venv)[\\/]'
+    }
 foreach ($f in $ps1Files) {
     $tokens = $null; $errs = $null
     [void][System.Management.Automation.Language.Parser]::ParseFile(
@@ -181,7 +184,8 @@ $codeFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -File |
     Where-Object {
         $_.Extension -in '.py', '.ps1', '.cjs', '.js', '.html', '.css' -and
         $_.Name -ne 'Test-RepoDocs.ps1' -and
-        $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]'
+        $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]' -and
+        $_.FullName -notmatch '[\\/](node_modules|__pycache__|\.pytest_cache|\.venv)[\\/]'
     }
 Test-Check 'legacy-code: none' {
     $null -eq ($codeFiles | Select-String -Pattern $legacyPatterns -SimpleMatch)
@@ -191,7 +195,8 @@ Test-Check 'legacy-code: none' {
 $docFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -File |
     Where-Object {
         $_.Extension -in '.md', '.txt', '.csv', '.json', '.html', '.css', '.js' -and
-        $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]'
+        $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]' -and
+        $_.FullName -notmatch '[\\/](node_modules|__pycache__|\.pytest_cache|\.venv)[\\/]'
     }
 foreach ($f in $docFiles) {
     $bytes = [System.IO.File]::ReadAllBytes($f.FullName)
@@ -201,7 +206,7 @@ foreach ($f in $docFiles) {
 
 # --- 11. Local skills carry usable SKILL.md frontmatter -------------------
 $skillDirs = Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Skills') -Directory |
-    Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') }
+    Where-Object { $_.FullName -notmatch '[\\/]\.venv([\\/]|$)' -and (Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md')) }
 Test-Check 'skills: 20 indexed folders' { $skillDirs.Count -eq 20 }
 foreach ($dir in $skillDirs) {
     $skillFile = Join-Path $dir.FullName 'SKILL.md'
@@ -211,22 +216,38 @@ foreach ($dir in $skillDirs) {
         ($head -match '^name:\s*\S') -and
         ($head -match '^description:')
     }.GetNewClosure()
+    Test-Check ("skill name matches folder: " + $dir.Name) {
+        $nameLine = $head | Select-String -Pattern '^name:\s*(.+)$' | Select-Object -First 1
+        ($null -ne $nameLine) -and
+        ($nameLine.Matches[0].Groups[1].Value.Trim().Trim('"', "'") -eq $dir.Name)
+    }.GetNewClosure()
+    Test-Check ("skill body <= 500 lines: " + $dir.Name) {
+        @(Get-Content -LiteralPath $skillFile).Count -le 500
+    }.GetNewClosure()
 }
 
-# --- 12. Relative Markdown links in the web catalog resolve locally --------
-# Only these maintained indexes are in scope; external URLs, anchors, and
-# paths outside this checkout are not checked.
+# --- 12. Relative Markdown links resolve locally ---------------------------
+# Scope: every maintained document here (root docs, skills, Frontend and web
+# indexes). External URLs, anchors and paths outside this checkout are not
+# checked; upstream snapshots under Proyectos-Web-de-Ejemplo/ keep their own
+# links and are excluded on purpose.
 $webIndexes = @(
     (Join-Path 'Web' 'README.md'),
     (Join-Path 'Web' 'LOCAL-RESOURCES.md'),
     (Join-Path 'Web' 'MCP-TOOLS.md'),
     (Join-Path 'Proyectos-Web-de-Ejemplo' 'README.md')
 )
+$linkFiles = @()
+foreach ($rel in $webIndexes) { $linkFiles += (Join-Path $RepoRoot $rel) }
+$linkFiles += (Get-ChildItem -LiteralPath $RepoRoot -Filter '*.md' -File).FullName
+$linkFiles += (Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Skills') -Recurse -Filter 'SKILL.md' -File | Where-Object { $_.FullName -notmatch '[\\/]\.venv[\\/]' }).FullName
+$linkFiles += (Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Frontend\docs') -Filter '*.md' -File).FullName
+$linkFiles = $linkFiles | Sort-Object -Unique
 $repoPrefix = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/') +
     [System.IO.Path]::DirectorySeparatorChar
-foreach ($rel in $webIndexes) {
-    $indexFile = Join-Path $RepoRoot $rel
-    Test-Check "web links: $rel" {
+foreach ($indexFile in $linkFiles) {
+    $rel = $indexFile.Substring($RepoRoot.Length + 1)
+    Test-Check "links: $rel" {
         $content = Get-Content -LiteralPath $indexFile -Raw -Encoding UTF8
         $missing = @()
         foreach ($match in [regex]::Matches($content, '\]\(([^)\s]+)\)')) {
@@ -245,6 +266,153 @@ foreach ($rel in $webIndexes) {
         $true
     }.GetNewClosure()
 }
+
+# --- 13. Maintained docs carry no machine-specific paths -------------------
+# Scope matches section 12's spirit: reusable docs must work on any machine.
+# Evidence records (Web/RESEARCH-VISUAL-*) are excluded on purpose: they
+# document where an observation happened.
+# Test-RepoDocs.ps1 is deliberately NOT scanned here (portableDocs are .md
+# only): this script contains the pattern literals below, so scanning .ps1
+# files would self-trigger. Keep it that way if .ps1 scope is ever added.
+$portableDocs = @()
+$portableDocs += Get-ChildItem -LiteralPath $RepoRoot -Filter '*.md' -File
+$portableDocs += Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Skills') -Recurse -Filter 'SKILL.md' -File | Where-Object { $_.FullName -notmatch '[\\/]\.venv[\\/]' }
+$portableDocs += Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Frontend\docs') -Filter '*.md' -File
+$portableDocs += Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'Web') -Filter '*.md' -File |
+    Where-Object { $_.Name -notmatch '^RESEARCH-VISUAL' -and $_.Name -ne 'Test-RepoDocs.ps1' }
+# Regex (not -SimpleMatch) so both slash styles are caught: S:/..., S:\...
+$machinePatterns = @('C:\\Users', 'C:/Users', '~/.claude', '~/.opencode', '/Users/', 'S:[\\/]Proyectos', 'S:[\\/]GitHub', '/mnt/s')
+foreach ($f in $portableDocs) {
+    Test-Check ("portable path: " + $f.Name) {
+        $null -eq (Select-String -LiteralPath $f.FullName -Pattern $machinePatterns)
+    }.GetNewClosure()
+}
+
+# --- 14. ABECEDARIO glyph grid is complete --------------------------------
+$abcLines = Get-Content -LiteralPath $abc
+$abcLabels = @()
+for ($i = 0; $i -lt $abcLines.Count; $i++) {
+    if ($abcLines[$i] -match '^\S:$') { $abcLabels += $i }
+}
+Test-Check 'abc: A-Z and 0-9 glyphs present' {
+    $names = $abcLabels | ForEach-Object { $abcLines[$_].Substring(0, 1) }
+    $missing = @('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.ToCharArray() |
+        Where-Object { [string]$_ -notin $names })
+    $missing.Count -eq 0
+}.GetNewClosure()
+Test-Check 'abc: every glyph has 6 rows and visible art' {
+    foreach ($start in $abcLabels) {
+        if ($start + 6 -ge $abcLines.Count) { return $false }
+        $rows = $abcLines[($start + 1)..($start + 6)]
+        if (-not ($rows | Where-Object { $_.Trim() })) { return $false }
+    }
+    $true
+}.GetNewClosure()
+
+# --- 15. No empty catch blocks in .ps1 -------------------------------------
+# .ps1 only: prose (.md) may mention the forbidden pattern without failing.
+# This script is excluded: it contains the forbidden pattern literal below.
+# Scanned on the full file content (not per line) so a multi-line
+# "catch {" followed by an empty "}" is also caught. A catch carrying a
+# comment (e.g. "catch { # probe ... }") still passes: the pattern requires
+# only whitespace between the braces.
+$securityPs1 = $ps1Files | Where-Object { $_.Name -ne 'Test-RepoDocs.ps1' }
+foreach ($f in $securityPs1) {
+    Test-Check ("no-empty-catch: " + $f.Name) {
+        $content = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8
+        $catchMatch = [regex]::Match($content, '(?s)catch\s*\{\s*\}')
+        -not $catchMatch.Success
+    }.GetNewClosure()
+}
+
+# --- 16. No remote code execution in .ps1 ----------------------------------
+# Lines running Invoke-Expression / iex / [scriptblock]::Create(...) fail,
+# except three narrow marked categories. A marker exempts ONLY the first
+# hit after it, and only when that hit is within the next 4 lines: the
+# exemption is consumed by that hit, so a second hit needs its own marker.
+#   (a) official remote installers already present (Spicetify_Manager.ps1,
+#       Istar-Pack.ps1) — see AGENTS.md §6;
+#   (b) local init emitted into the generated profile (Istar-Pack.ps1
+#       templates only: oh-my-posh/zoxide init text written to the profile,
+#       not executed by this script);
+#   (c) local command runner confirmed by the user (Agent-Tui.ps1 only:
+#       the TUI runs the command the user typed after Request-Permission).
+# Any other Invoke-Expression / iex / [scriptblock]::Create still fails.
+# Scope note: this check does NOT inspect downloads (Invoke-WebRequest /
+# Invoke-RestMethod / irm) or self-update replacement logic; download and
+# validation handling in the examples above is by documented convention
+# (see AGENTS.md §6), not verified here.
+# This script is excluded: it contains the detection literals below.
+$officialInstallerMarker = 'Official-installer exception (see IstarFormat/AGENTS.md):'
+$localInitMarker = 'Local-init exception (see IstarFormat/AGENTS.md):'
+$localCommandRunnerMarker = 'Local-command-runner exception (see IstarFormat/AGENTS.md):'
+# Exemptions are keyed by path relative to this repo root (forward slashes),
+# never by basename: a same-named .ps1 elsewhere must not self-exempt.
+$exceptionByFile = @{
+    'Proyectos-PS1-de-Ejemplo/Spicetify_Manager.ps1' = @($officialInstallerMarker)
+    'Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1'        = @($officialInstallerMarker, $localInitMarker)
+    'Proyectos-PS1-de-Ejemplo/Agent-Tui.ps1'         = @($localCommandRunnerMarker)
+}
+$repoRelPrefix = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/') +
+    [System.IO.Path]::DirectorySeparatorChar
+$remoteExecPattern = '(Invoke-Expression|\biex\b|\[scriptblock\]::Create\s*\()'
+foreach ($f in $securityPs1) {
+    $relPath = $f.FullName.Substring($repoRelPrefix.Length).Replace('\', '/')
+    Test-Check ("no-remote-exec: " + $f.Name) {
+        $lines = @(Get-Content -LiteralPath $f.FullName)
+        $allowedMarkers = $exceptionByFile[$relPath]
+        # $pending maps marker -> last line index (0-based) it may exempt.
+        $pending = @{}
+        for ($i = 0; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -match $remoteExecPattern) {
+                $exempted = $false
+                if ($allowedMarkers) {
+                    foreach ($marker in $allowedMarkers) {
+                        if ($pending.ContainsKey($marker) -and $i -le $pending[$marker]) {
+                            # Consume: this marker exempts only this first hit.
+                            [void]$pending.Remove($marker)
+                            $exempted = $true
+                            break
+                        }
+                    }
+                }
+                if (-not $exempted) {
+                    throw ("remote execution at line " + ($i + 1) + ": " + $lines[$i].Trim())
+                }
+            }
+            if ($allowedMarkers) {
+                foreach ($marker in $allowedMarkers) {
+                    if ($lines[$i] -match [regex]::Escape($marker)) {
+                        $pending[$marker] = $i + 4
+                    }
+                }
+            }
+            # Drop expired markers so a stale one cannot exempt a later hit.
+            foreach ($marker in @($pending.Keys)) {
+                if ($i -ge $pending[$marker]) { [void]$pending.Remove($marker) }
+            }
+        }
+        $true
+    }.GetNewClosure()
+}
+
+# --- 17. DESIGN.md hex colours all present in shared tokens.css ------------
+$designFile = Join-Path $RepoRoot 'DESIGN.md'
+$sharedTokensFile = Join-Path $RepoRoot 'Frontend\web\shared\tokens.css'
+Test-Check 'tokens: DESIGN.md hexes present in shared tokens.css' {
+    $designContent = Get-Content -LiteralPath $designFile -Raw -Encoding UTF8
+    $sharedContent = (Get-Content -LiteralPath $sharedTokensFile -Raw -Encoding UTF8).ToLowerInvariant()
+    $hexes = @([regex]::Matches($designContent, '#[0-9a-fA-F]{6}(?![0-9a-fA-F])') |
+        ForEach-Object { $_.Value.ToLowerInvariant() } | Sort-Object -Unique)
+    $missing = @($hexes | Where-Object {
+        $hexPattern = '(?i)(?<![0-9a-fA-F])' + [regex]::Escape($_) + '(?![0-9a-fA-F])'
+        $sharedContent -notmatch $hexPattern
+    })
+    if ($missing.Count -gt 0) {
+        throw ("missing in shared tokens.css: " + ($missing -join ', '))
+    }
+    $true
+}.GetNewClosure()
 
 # --- Summary ---------------------------------------------------------------
 Write-Host ''

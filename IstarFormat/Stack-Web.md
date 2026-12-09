@@ -68,7 +68,7 @@ npx shadcn@latest init && npx shadcn@latest add button card dialog form
 "use client"; // ← interactive component only
 ```
 
-Motion: **1 engine + Lenis only if smooth scrolling is needed**. Content → native CSS or one animation engine. React → Motion or existing stack. Stateful `.riv` → Rive. Always `prefers-reduced-motion` + pause controls.
+Motion: **1 engine + Lenis only if smooth scrolling is needed**. Content → native CSS or one animation engine. React → Motion or existing stack.
 
 ---
 

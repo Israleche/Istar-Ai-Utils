@@ -57,9 +57,9 @@ try {
     [Console]::InputEncoding  = $utf8
     $OutputEncoding = $utf8
     $null = & chcp.com 65001 2>$null
-} catch {}
+} catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
-try { $Host.UI.RawUI.WindowTitle = 'Istar Pack - Terminal Setup' } catch {}
+try { $Host.UI.RawUI.WindowTitle = 'Istar Pack - Terminal Setup' } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 
 # Detect PowerShell version (used for graceful feature toggling later)
 $Script:PSVersion = $PSVersionTable.PSVersion
@@ -91,7 +91,7 @@ function Initialize-ConsoleSize {
             if ($phys.Height -gt 0 -and $phys.Height -lt $maxH) {
                 $maxH = $phys.Height
             }
-        } catch {}
+        } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 
         # Never shrink below what the user already has.
         $curWin = $raw.WindowSize
@@ -106,7 +106,7 @@ function Initialize-ConsoleSize {
             try {
                 $raw.BufferSize = (New-Object System.Management.Automation.Host.Size `
                     $curBuf.Width, $newBufH)
-            } catch {}
+            } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
         }
 
         # Step 2: grow the window itself. This is what actually makes the
@@ -280,7 +280,7 @@ function Update-BoxWidth {
     try {
         $cw = $Host.UI.RawUI.WindowSize.Width
         if ($cw -gt 40 -and $cw -lt 200) { $width = [Math]::Min(80, $cw - 4) }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     if ($width -lt 50) { $width = 50 }
     $Script:BoxWidth = $width
 }
@@ -465,7 +465,7 @@ function Update-Spinner {
     [CmdletBinding()] param([Parameter(Mandatory)]$Spinner)
     $frame = $Spinner.Frames[$Spinner.Index]
     $Spinner.Index = ($Spinner.Index + 1) % $Spinner.Frames.Count
-    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch {}
+    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
     $line = "  $frame $($Spinner.Label)...   "
     Write-Host -NoNewline $line -ForegroundColor $Script:Palette.Accent
 }
@@ -476,9 +476,9 @@ function Complete-Spinner {
         [string]$FinalMessage,
         [switch]$Success
     )
-    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch {}
+    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
     Write-Host -NoNewline (' ' * 80)
-    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch {}
+    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
     if ($FinalMessage) {
         if ($Success) {
             Write-Host ("  [+] $FinalMessage") -ForegroundColor $Script:Palette.Success
@@ -601,7 +601,7 @@ function Read-MenuSelection {
 
     $drawFooter = {
         if ($Footer) {
-            try { [Console]::SetCursorPosition(0, $footerRow - 1) } catch {}
+            try { [Console]::SetCursorPosition(0, $footerRow - 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
             $t = $Footer
             if ($t.Length -gt ($inner - 6)) { $t = $t.Substring(0, $inner - 6) }
             $decoLen  = $inner - $t.Length - 2
@@ -621,7 +621,7 @@ function Read-MenuSelection {
     & $drawFooter
 
     # Position cursor somewhere harmless so it doesn't blink on an option
-    try { [Console]::SetCursorPosition(0, $hintRow) } catch {}
+    try { [Console]::SetCursorPosition(0, $hintRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
 
     while ($true) {
         $key = [Console]::ReadKey($true)
@@ -634,12 +634,12 @@ function Read-MenuSelection {
             'Enter'     {
                 # Move cursor below the menu before returning so subsequent
                 # output starts on a fresh line.
-                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch {}
+                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                 Write-Host ''
                 return $selected
             }
             'Escape'    {
-                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch {}
+                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                 Write-Host ''
                 return -1
             }
@@ -648,7 +648,7 @@ function Read-MenuSelection {
                 if ($dk -match '^\d$') {
                     $n = [int]$dk.ToString()
                     if ($n -ge 1 -and $n -le $Options.Count) {
-                        try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch {}
+                        try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                         Write-Host ''
                         return ($n - 1)
                     }
@@ -659,7 +659,7 @@ function Read-MenuSelection {
         if ($selected -ne $oldSelected) {
             & $drawOption $oldSelected $false
             & $drawOption $selected   $true
-            try { [Console]::SetCursorPosition(0, $hintRow) } catch {}
+            try { [Console]::SetCursorPosition(0, $hintRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
         }
     }
 }
@@ -775,7 +775,7 @@ function Get-ProfilePathAuto {
     try {
         $p = $PROFILE.CurrentUserCurrentHost
         if ($p) { return $p }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     # Fallback computation
     if ($Script:IsPS7) {
         return Join-Path $HOME 'Documents\PowerShell\Microsoft.PowerShell_profile.ps1'
@@ -1294,11 +1294,12 @@ function Install-ScoopIfNeeded {
     } catch {
         Write-Warn "Could not set execution policy: $($_.Exception.Message)"
     }
-    Write-Step 'Downloading and installing Scoop...'
+    Write-Step 'Downloading and installing Scoop (executes remote code from the official Scoop installer at get.scoop.sh)...'
     $spin = New-Spinner -Label 'Installing Scoop' -Style Braille
     $job = Start-Job -ScriptBlock {
         try {
             $null = & chcp.com 65001 2>$null
+            # Official-installer exception (see IstarFormat/AGENTS.md): executes the official Scoop installer from get.scoop.sh.
             irm get.scoop.sh | iex
         } catch {
             Write-Output "ERR: $($_.Exception.Message)"
@@ -1313,7 +1314,7 @@ function Install-ScoopIfNeeded {
     # Refresh PATH for current session
     try {
         $env:PATH = [Environment]::GetEnvironmentVariable('PATH','User') + ';' + [Environment]::GetEnvironmentVariable('PATH','Machine')
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     if (Test-ScoopAvailable) {
         Complete-Spinner $spin -FinalMessage 'Scoop installed' -Success
         return $true
@@ -1335,7 +1336,7 @@ function Ensure-ScoopBuckets {
         if ($buckets -notcontains 'extras') {
             & scoop bucket add extras 2>&1 | Out-Null
         }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     Start-Sleep -Milliseconds 200
     Complete-Spinner $spin -FinalMessage 'Buckets ready' -Success
 }
@@ -1348,7 +1349,7 @@ function Install-ScoopPackage {
     try {
         $installed = & scoop list 2>$null | Select-String -Pattern "^$Package\s" -SimpleMatch
         if ($installed) { return $true }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     Write-Step "Installing $Package..."
     try {
         & scoop install $Package 2>&1 | Out-Null
@@ -1391,7 +1392,7 @@ function Install-AllCliTools {
     # Refresh PATH
     try {
         $env:PATH = [Environment]::GetEnvironmentVariable('PATH','User') + ';' + [Environment]::GetEnvironmentVariable('PATH','Machine')
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     Write-Info "Installed $ok/$total CLI tools."
     return ($ok -eq $total)
 }
@@ -1474,7 +1475,7 @@ function Install-AllPsModules {
     Write-Step 'Trusting PSGallery repository...'
     try {
         Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction SilentlyContinue
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 
     $ok = $true
     $ok = (Install-PsModule -Name 'Terminal-Icons') -and $ok
@@ -1504,7 +1505,7 @@ function Backup-ExistingProfile {
         return $true
     }
     if (-not (Test-Path -LiteralPath $Script:BackupDir)) {
-        try { New-Item -ItemType Directory -Path $Script:BackupDir -Force | Out-Null } catch {}
+        try { New-Item -ItemType Directory -Path $Script:BackupDir -Force | Out-Null } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     }
     $stamp = (Get-Date -Format 'yyyyMMdd_HHmmss')
     $edition = if ($Script:IsPS7) { 'PS7' } else { 'PS5' }
@@ -1543,6 +1544,7 @@ function Get-ProfileContent {
 `$themePath = '$themePath'
 if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
     if (Test-Path `$themePath) {
+        # Local-init exception (see IstarFormat/AGENTS.md): oh-my-posh theme init emitted to the generated profile.
         oh-my-posh init pwsh --config `$themePath | Invoke-Expression
     } else {
         Write-Host "Istar Pack: theme file not found at `$themePath" -ForegroundColor Yellow
@@ -1559,7 +1561,7 @@ if (Get-Module PSReadLine) {
         Set-PSReadLineOption -PredictionSource HistoryAndPlugin
         Set-PSReadLineOption -PredictionViewStyle ListView
     } catch {
-        try { Set-PSReadLineOption -PredictionSource History } catch {}
+        try { Set-PSReadLineOption -PredictionSource History } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     }
     Set-PSReadLineOption -EditMode Emacs
     Set-PSReadLineOption -MaximumHistoryCount 4096
@@ -1591,6 +1593,7 @@ if (Get-Module PSReadLine) {
 }
 
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {
+    # Local-init exception (see IstarFormat/AGENTS.md): zoxide init emitted to the generated profile.
     Invoke-Expression (& { (zoxide init powershell | Out-String) })
 }
 
@@ -1599,6 +1602,7 @@ if (Get-Module -ListAvailable PSFzf) {
     Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r'
 }
 
+# Deliberate profile aliases (documented exception)
 Set-Alias -Name ll    -Value Get-ChildItem
 Set-Alias -Name which -Value Get-Command
 Set-Alias -Name touch -Value New-Item
@@ -1646,6 +1650,7 @@ function Get-PublicIP { (Invoke-RestMethod -Uri 'https://api.ipify.org?format=js
 `$themePath = '$themePath'
 if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
     if (Test-Path `$themePath) {
+        # Local-init exception (see IstarFormat/AGENTS.md): oh-my-posh theme init emitted to the generated profile.
         oh-my-posh init pwsh --config `$themePath | Invoke-Expression
     } else {
         Write-Host "Istar Pack: theme file not found at `$themePath" -ForegroundColor Yellow
@@ -1663,7 +1668,7 @@ if (Get-Module PSReadLine) {
         try {
             Set-PSReadLineOption -PredictionSource History
             Set-PSReadLineOption -PredictionViewStyle ListView
-        } catch {}
+        } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     }
     Set-PSReadLineOption -EditMode Emacs
     Set-PSReadLineOption -MaximumHistoryCount 4096
@@ -1698,9 +1703,11 @@ if (Get-Module PSReadLine) {
 }
 
 if (Get-Command zoxide -ErrorAction SilentlyContinue) {
+    # Local-init exception (see IstarFormat/AGENTS.md): zoxide init emitted to the generated profile.
     Invoke-Expression (& { (zoxide init powershell | Out-String) })
 }
 
+# Deliberate profile aliases (documented exception)
 Set-Alias -Name ll    -Value Get-ChildItem
 Set-Alias -Name which -Value Get-Command
 Set-Alias -Name touch -Value New-Item
@@ -1752,7 +1759,7 @@ function Write-ProfileToDisk {
     $profilePath = Get-ProfilePathAuto
     $profileDir  = Split-Path -Parent $profilePath
     if (-not (Test-Path -LiteralPath $profileDir)) {
-        try { New-Item -ItemType Directory -Path $profileDir -Force | Out-Null } catch {}
+        try { New-Item -ItemType Directory -Path $profileDir -Force | Out-Null } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     }
     Write-Step "Writing profile to: $profilePath"
     $content = Get-ProfileContent -ThemeKey $ThemeKey
@@ -1776,7 +1783,7 @@ function Install-ThemeToDisk {
     [CmdletBinding()] param([Parameter(Mandatory)][string]$ThemeKey)
     $themeDir = Get-ThemeDirAuto
     if (-not (Test-Path -LiteralPath $themeDir)) {
-        try { New-Item -ItemType Directory -Path $themeDir -Force | Out-Null } catch {}
+        try { New-Item -ItemType Directory -Path $themeDir -Force | Out-Null } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     }
     $themePath = Join-Path $themeDir "$ThemeKey.omp.json"
     Write-Step "Writing theme to: $themePath"
@@ -2209,7 +2216,7 @@ try { Start-App }
 catch {
     Write-Host ''
     Write-Err ("FATAL UNHANDLED ERROR: " + $_.Exception.Message)
-    try { Write-Host $_.ScriptStackTrace -ForegroundColor DarkGray } catch {}
+    try { Write-Host $_.ScriptStackTrace -ForegroundColor DarkGray } catch { Write-Verbose 'El trap no debe fallar mientras reporta el error.' }
     Read-AnyKey 'Press any key to exit...'
     exit 1
 }

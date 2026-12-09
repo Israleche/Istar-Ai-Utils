@@ -21,6 +21,34 @@ canonical; this index organizes them without moving paths or breaking links.
 | Investigate visual observations, components, or galleries | [`RESEARCH-VISUAL-A.md`](RESEARCH-VISUAL-A.md), [`RESEARCH-VISUAL-B.md`](RESEARCH-VISUAL-B.md), [`RESEARCH-COMPONENTS.md`](RESEARCH-COMPONENTS.md), [`RESEARCH-GALLERIES.md`](RESEARCH-GALLERIES.md); see their methods, sources, and reuse limits |
 | Find a current documentation/search/browser tool | [`MCP-TOOLS.md`](MCP-TOOLS.md) |
 | Open a runnable local example | [`../Proyectos-Web-de-Ejemplo/README.md`](../Proyectos-Web-de-Ejemplo/README.md) |
+| Evaluate the provisional Istar identity, motion and materials | [Istar Design Lab](../Proyectos-Web-de-Ejemplo/Istar-Design-Lab/README.md) — start with its Agent map ("Mapa para agentes") |
+| Review bounded technical samples of reference sites | [Website technical research](AUDITORIA-SITIOS-2026-12-03.md); follow its evidence and reuse limits |
+
+## Identity and token sources
+
+The [Design Lab](../Proyectos-Web-de-Ejemplo/Istar-Design-Lab/README.md) is a
+runnable, provisional exploration of a shared Istar identity across presentation,
+agent and infrastructure surfaces. Its [`tokens.css`](../Proyectos-Web-de-Ejemplo/Istar-Design-Lab/tokens.css)
+is the source for the lab's themes, not an ecosystem-wide production contract.
+The [earlier identity draft](../Proyectos-Web-de-Ejemplo/Istar-Identity-Draft/index.html)
+remains available for comparison. Use the lab's examples as a starting point,
+adapting visual hierarchy, density, accent and movement to each actual product.
+
+The vendored [Cloud design system](../Frontend/docs/WEB-DESIGN-SYSTEM.md) and
+its [`web/shared/tokens.css`](../Frontend/web/shared/tokens.css) define a
+separate Cloud-specific snapshot, including its own synchronization rules.
+Generated Cloud token blocks are not edited by hand. Before changing a live
+product, read its current source and instructions: neither the snapshot nor the
+experimental lab automatically overrides that product's contract. The
+[snapshot index](../Frontend/README.md) records its historical scope and the
+unresolved discrepancy between its documented and executable accent colors.
+`Lab tokens.css ≠ Frontend/web/shared/tokens.css ≠ DESIGN.md Cloud`.
+
+Istar's visual direction favors a coherent but adaptable identity: meaningful
+motion, SVG icons, generated visuals, restrained glass, and clear interaction
+states. Preserve usable reduced-motion and reduced-transparency alternatives.
+Judge motion in operation and document responsive and interactive states; an
+isolated screenshot or a library name does not establish experience quality.
 
 ## Routing
 

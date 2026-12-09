@@ -3,11 +3,12 @@
 ================================================================================
 [AGENT NOTE — LEVEL: L2 UTF8-STANDARD. Companion: ENCYCLOPEDIA_TUI.md
 (Sec 2 for bars/spinners, Sec 10.1 + 12/13 for banner/box contract).
-COVERAGE: UPPERCASE A-Z (line 36) + NUMBERS 0-9 (line 248) + SYMBOLS
-(line 332). UPPERCASE ONLY: no lowercase glyphs exist — uppercase the
+COVERAGE: UPPERCASE A-Z (line 50) + NUMBERS 0-9 (line 262) + SYMBOLS
+(line 346). UPPERCASE ONLY: no lowercase glyphs exist — uppercase the
 title before mapping. BUILD: concatenate row i across glyphs = banner
-line i (6 lines total, 1 space between glyphs). WIDTHS: most 6 cols;
-narrow (2-3 cols): I J 1 ! . : ; — wide (8 cols): M W. NEVER trim
+line i (6 lines total, 1 space between glyphs). WIDTHS: variable per glyph —
+see "Width notes" below for the measured table (a glyph's width is the
+longest of its 6 rows; rows are not padded to a common width). NEVER trim
 trailing spaces in banner arrays: formatters with trim_trailing_whitespace
 will rag the block rectangular shape.]
 
@@ -27,10 +28,23 @@ How to use
 
 Width notes
 -----------
-- Most letters are 6 columns wide.
-- Some letters (I, J, 1, !, ., :, ;) are narrower (2-3 columns).
-- M and W are 8 columns wide.
-- Tweak per-glyph spacing when mixing narrow and wide letters.
+Measured on this sheet (57 glyphs; width = longest of the glyph's 6 rows,
+ANSI codes stripped — none are stored in this file — and rows are ragged,
+not padded to a common width):
+
+| Width (cols) | Glyphs |
+|---|---|
+| 11 | M W |
+| 10 | N # |
+| 9 | C G J O Q T V Y, digits 6 8 9, + * _ |
+| 8 | remaining letters (A B D E F H K L P R S U X Z), digits 0 2 3 4 5 7, - = ? % |
+| 7 | / \ |
+| 6 | [ ] ( ) |
+| 5 | < > |
+| 3-4 | I ! . : (3 cols) and 1 , ; (4 cols) |
+
+So most A-Z letters are 8-9 cols (I is the only narrow letter, at 3);
+J is 9 cols, not narrow. Tweak per-glyph spacing when mixing widths.
 
 ================================================================================
 UPPERCASE  A - Z
@@ -370,10 +384,8 @@ _:
 
 
 
-
-
 ███████╗
-╚══════╝
+╚═══════╝
 
 !:
 ██╗
@@ -396,8 +408,6 @@ _:
 
 
 
-
-
 ██╗
 ╚═╝
 
@@ -405,26 +415,25 @@ _:
 
 
 
-
  ██╗
 ██╔╝
 ╚═╝
 
-:
-██╗
-╚═╝
+::
 
 ██╗
 ╚═╝
 
-;
 ██╗
 ╚═╝
 
+;:
 
 ██╗
-╚██╗
- ╚═╝
+╚═╝
+ ██╗
+██╔╝
+
 
 /:
     ██╗

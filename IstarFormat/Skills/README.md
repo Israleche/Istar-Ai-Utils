@@ -5,6 +5,8 @@ description: Index of the 20 local skills with choice criteria. Read to pick a s
 
 # Skills — Index
 
+> **Frozen distribution (snapshot; does not auto-update).** The canonical runtime skills for this hub are in [`../../Skills/`](../../Skills/). This copy is kept as the standalone IstarFormat distribution and as fixtures for its tests (`*/scripts/tests/`); do not edit it as the source of truth for the hub runtime.
+
 > 20 skills. **Read only the one your task touches** (see criteria). Web stack/UX decisions live in `../ENCYCLOPEDIA_WEB.md`; local web assets and MCP routing live in `../Web/README.md`.
 
 | Skill | Use it when… | Not for… |

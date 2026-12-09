@@ -15,7 +15,7 @@ load-when: al replicar una capa del stack IstarClaw; para setup rápido usar Sta
 > **Versión 1.0 — 2026-08-31** · Companion de `ENCYCLOPEDIA_TUI.md`
 > Documenta **todas** las tecnologías, librerías, servicios y patrones de desarrollo usados en **IstarClaw** (portal + app + server + infra). Diseñado para que cualquier agente (humano o IA) pueda replicar el stack sin leer el código fuente.
 >
-> Fuente auditada: `S:\Proyectos\IstarClaw` — `src/`, `manager/`, `portal/`, `registry/`, `omniroute/`, `scripts/`, `pyproject.toml`, `requirements.txt`, `package.json`, `Dockerfile`, `docker-compose.yml`, `ARCHITECTURE.md`, `AGENTS.md`.
+> Fuente auditada: `<IstarClaw repo>` — `src/`, `manager/`, `portal/`, `registry/`, `omniroute/`, `scripts/`, `pyproject.toml`, `requirements.txt`, `package.json`, `Dockerfile`, `docker-compose.yml`, `ARCHITECTURE.md`, `AGENTS.md`.
 
 ---
 
@@ -83,7 +83,7 @@ load-when: al replicar una capa del stack IstarClaw; para setup rápido usar Sta
 
 ## 2 — Server 24/7 (`src/`)
 
-> **Ubicación:** `S:\Proyectos\IstarClaw\src\` · **Deploy:** 3 contenedores Docker (`app`/`worker`/`scheduler`) · **Docs:** `ARCHITECTURE.md`
+> **Ubicación:** `<IstarClaw repo>\src\` · **Deploy:** 3 contenedores Docker (`app`/`worker`/`scheduler`) · **Docs:** `ARCHITECTURE.md`
 
 ### 2.1 Dependencias Python (server core) — `requirements.txt`
 
@@ -623,12 +623,12 @@ Snapshot de 6 repos hermanos (239 archivos):
 
 | Carpeta | Origen |
 |---------|--------|
-| `Istar-FreeAI/` | `S:/Proyectos/Istar-FreeAI` |
-| `istar-code-agent/` | `S:/Proyectos/Istar-Code-Agent` |
-| `istar-kilocode-setup/` | `S:/Proyectos/Istar-Kilocode-Setup` |
-| `Istar-vscode-setup/` | `S:/Proyectos/Istar-VSCode-Setup` |
-| `Istar-Aider-Installer/` | `S:/Proyectos/Istar-Aider-Installer` |
-| `vscode-copilot-byok/` | `S:/Proyectos/VSCode-Copilot-BYOK` |
+| `Istar-FreeAI/` | `<projects dir>/Istar-FreeAI` |
+| `istar-code-agent/` | `<projects dir>/Istar-Code-Agent` |
+| `istar-kilocode-setup/` | `<projects dir>/Istar-Kilocode-Setup` |
+| `Istar-vscode-setup/` | `<projects dir>/Istar-VSCode-Setup` |
+| `Istar-Aider-Installer/` | `<projects dir>/Istar-Aider-Installer` |
+| `vscode-copilot-byok/` | `<projects dir>/VSCode-Copilot-BYOK` |
 
 ---
 
@@ -684,17 +684,17 @@ tests/             146 tests
 
 | Doc | Path |
 |-----|------|
-| Arquitectura real | `S:\Proyectos\IstarClaw\ARCHITECTURE.md` |
-| Reglas globales | `S:\Proyectos\IstarClaw\AGENTS.md` |
-| Config server | `S:\Proyectos\IstarClaw\src\config.py` |
-| Escalera modelos | `S:\Proyectos\IstarClaw\src\openrouter.py` |
-| Cliente LLM | `S:\Proyectos\IstarClaw\src\llm.py` |
-| API server | `S:\Proyectos\IstarClaw\src\main.py` |
-| Manager CLI | `S:\Proyectos\IstarClaw\manager\main.py` |
-| Servicios | `S:\Proyectos\IstarClaw\manager\services\*.py` |
-| Portal | `S:\Proyectos\IstarClaw\portal\{index.html, styles.css, app.js}` |
-| Dockerfile / Compose | `S:\Proyectos\IstarClaw\{Dockerfile, docker-compose.yml}` |
-| Tooling | `S:\Proyectos\IstarClaw\pyproject.toml`, `pytest.ini` |
+| Arquitectura real | `<IstarClaw repo>\ARCHITECTURE.md` |
+| Reglas globales | `<IstarClaw repo>\AGENTS.md` |
+| Config server | `<IstarClaw repo>\src\config.py` |
+| Escalera modelos | `<IstarClaw repo>\src\openrouter.py` |
+| Cliente LLM | `<IstarClaw repo>\src\llm.py` |
+| API server | `<IstarClaw repo>\src\main.py` |
+| Manager CLI | `<IstarClaw repo>\manager\main.py` |
+| Servicios | `<IstarClaw repo>\manager\services\*.py` |
+| Portal | `<IstarClaw repo>\portal\{index.html, styles.css, app.js}` |
+| Dockerfile / Compose | `<IstarClaw repo>\{Dockerfile, docker-compose.yml}` |
+| Tooling | `<IstarClaw repo>\pyproject.toml`, `pytest.ini` |
 
 ---
 

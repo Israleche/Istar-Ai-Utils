@@ -7,3 +7,4 @@
 *.txt text eol=CRLF
 *.csv text eol=CRLF
 *.json text eol=CRLF
+*.riv binary

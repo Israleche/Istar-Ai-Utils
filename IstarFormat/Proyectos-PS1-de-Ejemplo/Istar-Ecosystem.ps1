@@ -10,12 +10,12 @@
     one tool recolors all the others on their next start.
     Single-file pattern: copy the ECO block below verbatim into your .ps1
     (do not dot-source it). Contract: ENCYCLOPEDIA_TUI.md Sec 14.1.
-    Pure ASCII on purpose: every string is plain ASCII so this file
-    parses with or without BOM.
+    Pure ASCII on purpose: every string is plain ASCII (ASCII-safe,
+    but house checker requires UTF-8 BOM).
 .NOTES
     File Name      : Istar-Ecosystem.ps1
     Prerequisite   : PowerShell 5.1+ (PS 7+ features used when available)
-    Encoding       : pure ASCII (BOM optional)
+    Encoding       : pure ASCII (ASCII-safe, but house checker requires UTF-8 BOM)
 .EXAMPLE
     .\Istar-Ecosystem.ps1
     Prints the current ecosystem theme (or the default when no file exists).
@@ -111,7 +111,7 @@ function Set-IstarEcosystemTheme {
     <#.SYNOPSIS Publishes a theme key to the shared file (alias-safe).#>
     [CmdletBinding()] param([Parameter(Mandatory)][string]$ThemeKey, [string]$UpdatedBy = '')
     $noPersist = $false
-    try { $noPersist = [bool](Get-Variable -Name NoPersist -ValueOnly -ErrorAction SilentlyContinue) } catch {}
+    try { $noPersist = [bool](Get-Variable -Name NoPersist -ValueOnly -ErrorAction SilentlyContinue) } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     if ($noPersist) { return }
     $resolved = Resolve-IstarEcosystemKey -Name $ThemeKey
     if (-not $resolved) { return }

@@ -3,7 +3,7 @@ title: Istar Code Format Standards
 description: Reglas de formato obligatorias. Leer antes de escribir cualquier código en este ecosistema.
 version: 3.0.0
 load-when: antes de escribir o modificar CUALQUIER código (.ps1, .md, .txt)
-supersedes: versiones con wrapper PowerShell y rutas S:\Proyectos\Istar's Format Example
+supersedes: versiones con wrapper PowerShell y rutas <projects dir>/Istar's Format Example
 ---
 
 # Istar Code Format Standards
@@ -15,7 +15,7 @@ supersedes: versiones con wrapper PowerShell y rutas S:\Proyectos\Istar's Format
 
 | # | Archivo | Propósito | Acción |
 |---|---------|-----------|--------|
-| 1 | `Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1` | **Template primario** de estilo PowerShell (implementación real, ~2.150 líneas) | ESTUDIAR como referencia principal. Catálogo de helpers en `Proyectos-PS1-de-Ejemplo/README.md`; contrato copiable en `ENCYCLOPEDIA_TUI.md` §12–§13 |
+| 1 | `Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1` | **Referencia principal de estilo** PowerShell (implementación real, ~2.150 líneas) | ESTUDIAR como referencia de patrones. Catálogo de helpers en `Proyectos-PS1-de-Ejemplo/README.md`; contrato copiable en `ENCYCLOPEDIA_TUI.md` §12–§13. Para un script nuevo, partir de `Mini-Tui-Starter.ps1` |
 | 2 | `ENCYCLOPEDIA_TUI.md` | Estándares de documentación y patrones TUI | LEER para reglas de presentación |
 | 3 | `ABECEDARIO_ASCII.txt` | Estándares de texto y caracteres para banners | LEER primero si hay banner |
 | 4 | `Proyectos-PS1-de-Ejemplo/Spicetify_Manager.ps1` | Segundo ejemplo real de TUI | ANALIZAR para patrones prácticos |
@@ -79,7 +79,7 @@ De los archivos de referencia, extrae y aplica:
 - Imita el estilo de definición de funciones (`Verb-Noun` PascalCase).
 - Replica el formato de declaración de parámetros (`[CmdletBinding()]`, `param()`).
 - Usa el mismo formato de help/comment block (`<# .SYNOPSIS … #>`).
-- Aplica patrones idénticos de error handling (`$ErrorActionPreference = 'Stop'`, `try/catch` explícito, nunca `catch {}` vacío).
+- Aplica patrones idénticos de error handling (`$ErrorActionPreference = 'Stop'`, `try/catch` explícito, nunca `catch {}` silencioso: en sondeos de capacidad de consola se comenta el motivo).
 - Guarda siempre en **UTF-8 con BOM** (ver `AGENTS.md` §3).
 
 ### Documentación (`.md`)

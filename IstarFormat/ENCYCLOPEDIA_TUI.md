@@ -393,7 +393,7 @@ ASCII banner.
 ╠══════════════════════════════════════════════════════════════════════════╣
 ║                                                                          ║
 ║  ⚙️ Entorno del Sistema:                                                 ║
-║  ├── Directorio de Spicetify ....... [ C:\Users\Appdata\spicetify ]      ║
+║  ├── Directorio de Spicetify ....... [ %APPDATA%\spicetify     ]      ║
 ║  ├── Estado de Spotify Desktop ...... [ ✔ ONLINE ]                       ║
 ║  └── Aplicación Automática (Hook) .. [ ⚡ ENABLED ]                      ║
 ║                                                                          ║
@@ -523,15 +523,15 @@ it should:
 Section order in `Istar-Pack.ps1` (mirror it; `Spicetify_Manager.ps1` follows
 the same skeleton with domain sections swapped in):
 
-| § | Block | Istar-Pack lines |
-|---|-------|------------------|
-| 0 | `#Requires -Version 5.1`, `<# .SYNOPSIS … #>`, `[CmdletBinding()] param()` | 1–45 |
-| 1 | Bootstrap: error prefs, UTF-8 console, version detection | 46–75 |
-| 2–3 | Settings defaults + `Import-Settings` / `Export-Settings` (JSON in `$HOME`) | 76–202 |
-| 4 | `$Script:Palette` (colors) + `$Script:Box` (glyphs as `[char]0x…`) | 204–231 |
-| 5–9 | Status helpers, box renderers, progress, spinner, input readers | 236–660 |
-| 10 | `Write-FadeIn` + `Write-Banner` (`$bannerLines` + status strip) | 666–730 |
-| 11+ | `Test-*` environment checks, domain logic, `Show-*` menus, `Start-App` entry | 735–end |
+| § | Block | Anchor in `Istar-Pack.ps1` (by block/function name) |
+|---|-------|-----------------------------------------------------|
+| 0 | `#Requires -Version 5.1`, `<# .SYNOPSIS … #>`, `[CmdletBinding()] param()` | File header comment block (`.SYNOPSIS` …), `[CmdletBinding()] param()` |
+| 1 | Bootstrap: error prefs, UTF-8 console, version detection | `1. BOOTSTRAP` block, `Initialize-ConsoleSize` function |
+| 2–3 | Settings defaults + `Import-Settings` / `Export-Settings` (JSON in `$HOME`) | `2. METADATA & PATHS` block + `3. SETTINGS MANAGEMENT` block (`Import-Settings` / `Export-Settings`) |
+| 4 | `$Script:Palette` (colors) + `$Script:Box` (glyphs as `[char]0x…`) | `4. COLOR PALETTE & BOX-DRAWING GLYPHS` block: `$Script:Palette`, `$Script:Box` |
+| 5–9 | Status helpers, box renderers, progress, spinner, input readers | `5. UI HELPERS` (`Write-Step` … `Write-Log`), `6. BOX RENDERING` (`Update-BoxWidth`, `Write-Box*`), `7. PROGRESS BAR` (`Write-ProgressBar`), `8. SPINNER` (`New-Spinner` / `Update-Spinner` / `Complete-Spinner`), `9. INPUT HELPERS` (`Read-YesNo`, `Read-AnyKey`, `Test-InteractiveConsole`, `Read-MenuSelection`) |
+| 10 | `Write-FadeIn` + `Write-Banner` (`$bannerLines` + status strip) | `10. BANNER` block: `Write-FadeIn`, `Write-Banner` (`$bannerLines` + status strip) |
+| 11+ | `Test-*` environment checks, domain logic, `Show-*` menus, `Start-App` entry | `11. ENVIRONMENT CHECKS` block (`Test-*` …), `12. THEME CATALOG` block, domain `Install-*` / `Show-*` functions, `25. ENTRY POINT` block (`Start-App`) |
 
 Minimal bootstrap (works on PS 5.1 and 7+):
 
@@ -546,7 +546,7 @@ try {
     [Console]::InputEncoding  = $utf8
     $OutputEncoding = $utf8
     $null = & chcp.com 65001 2>$null
-} catch {}
+} catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 ```
 
 Glyph-as-codepoint rule: store box/progress/spinner glyphs as

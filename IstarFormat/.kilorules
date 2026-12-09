@@ -14,7 +14,7 @@ instructions: |
   1. `AGENTS.md` (routing por tarea + reglas innegociables) — SIEMPRE PRIMERO
   2. `Code Format Standards.md` (reglas de formato obligatorias)
   3. Según tarea (`AGENTS.md` §2):
-     - .ps1 nuevo → `Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1` (template primario)
+     - .ps1 nuevo → `Proyectos-PS1-de-Ejemplo/Mini-Tui-Starter.ps1` (template primario; ver `AGENTS.md` §2)
      - TUI → `ENCYCLOPEDIA_TUI.md` (+ `ABECEDARIO_ASCII.txt` si hay banner)
      - Diseño/UI → `DESIGN_STACKS.md` → `Skills/<skill>/SKILL.md`
      - Stack → `Stack-IstarClaw.md` → `ENCYCLOPEDIA_STACK.md` § puntual

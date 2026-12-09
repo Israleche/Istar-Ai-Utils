@@ -8,12 +8,12 @@
     and JSON settings. Copy this file and build your tool on top of it.
     Contract: ENCYCLOPEDIA_TUI.md Sec 12-13. Full dual-mode menu, spinners
     and themes live in Istar-Pack.ps1 - copy them over only if you need them.
-    Pure ASCII on purpose: every glyph is a [char]0x code, so this file
-    parses with or without BOM.
+    Pure ASCII on purpose: every glyph is a [char]0x code (ASCII-safe,
+    but house checker requires UTF-8 BOM).
 .NOTES
     File Name      : Mini-Tui-Starter.ps1
     Prerequisite   : PowerShell 5.1+ (PS 7+ features used when available)
-    Encoding       : pure ASCII (BOM optional)
+    Encoding       : pure ASCII (ASCII-safe, but house checker requires UTF-8 BOM)
 .EXAMPLE
     .\Mini-Tui-Starter.ps1
     Launches the interactive demo menu.
@@ -39,18 +39,18 @@ try {
     [Console]::InputEncoding  = $utf8
     $OutputEncoding = $utf8
     $null = & chcp.com 65001 2>$null
-} catch {}
+} catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 
 # Global crash trap: never close the window without showing the error.
 # Prints message + failing line, waits for a key, exits 1. Uses only
 # built-ins so it works even if a helper is what broke.
 trap {
-    try { Write-Host '' } catch {}
+    try { Write-Host '' } catch { Write-Verbose 'El trap no debe fallar mientras reporta el error.' }
     try {
         Write-Host ("  [x] " + $_.Exception.Message) -ForegroundColor Red
         $pos = $_.InvocationInfo.PositionMessage
         if ($pos) { Write-Host ("  " + (($pos -split "`n")[0])) -ForegroundColor DarkGray }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     Write-Host -NoNewline '  Press any key to exit... ' -ForegroundColor DarkGray
     try { $null = [Console]::ReadKey($true) } catch { $null = Read-Host }
     Write-Host ''
@@ -280,7 +280,7 @@ function Update-BoxWidth {
     try {
         $cw = $Host.UI.RawUI.WindowSize.Width
         if ($cw -gt 40 -and $cw -lt 200) { $width = [Math]::Min(80, $cw - 4) }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     if ($width -lt 50) { $width = 50 }
     $Script:BoxWidth = $width
 }
@@ -349,7 +349,7 @@ function Write-ProgressBar {
         # previous frame in place (L1-safe, no ANSI, no scroll). Caller
         # releases the line with Write-Host '' when done.
         $consoleW = 80
-        try { $consoleW = $Host.UI.RawUI.WindowSize.Width } catch {}
+        try { $consoleW = $Host.UI.RawUI.WindowSize.Width } catch { Write-Verbose 'Host sin RawUI: usar el valor por defecto.' }
         $frame = $text
         if ($frame.Length -lt ($consoleW - 1)) { $frame = $frame.PadRight($consoleW - 1) }
         Write-Host -NoNewline ("`r" + $frame) -ForegroundColor $Script:Palette.Accent
@@ -376,7 +376,7 @@ function New-Spinner {
         'Geometric' { @(([char]0x25E4), ([char]0x25E5), ([char]0x25E2), ([char]0x25E3)) }
     }
     $top = 0
-    try { $top = [Console]::CursorTop } catch {}
+    try { $top = [Console]::CursorTop } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
     return [PSCustomObject]@{ Frames = $frames; Index = 0; Label = $Label; Top = $top }
 }
 
@@ -384,7 +384,7 @@ function Update-Spinner {
     [CmdletBinding()] param([Parameter(Mandatory)]$Spinner)
     $frame = $Spinner.Frames[$Spinner.Index]
     $Spinner.Index = ($Spinner.Index + 1) % $Spinner.Frames.Count
-    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch {}
+    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
     $line = "  $frame $($Spinner.Label)...   "
     Write-Host -NoNewline $line -ForegroundColor $Script:Palette.Accent
 }
@@ -396,11 +396,11 @@ function Complete-Spinner {
         [switch]$Success
     )
     $clearW = 80
-    try { $clearW = $Host.UI.RawUI.WindowSize.Width } catch {}
+    try { $clearW = $Host.UI.RawUI.WindowSize.Width } catch { Write-Verbose 'Host sin RawUI: usar el valor por defecto.' }
     if ($clearW -lt 40) { $clearW = 80 }
-    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch {}
+    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
     Write-Host -NoNewline (' ' * $clearW)
-    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch {}
+    try { [Console]::SetCursorPosition(0, $Spinner.Top) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
     if ($FinalMessage) {
         if ($Success) { Write-Host ("  [+] $FinalMessage") -ForegroundColor $Script:Palette.Success }
         else          { Write-Host ("  [-] $FinalMessage") -ForegroundColor $Script:Palette.Danger }
@@ -481,7 +481,7 @@ function Read-MenuSelection {
         $bufH = [Console]::BufferHeight
         $scrolls = ($menuTop + $Options.Count + 4) - ($bufH - 1)
         if ($scrolls -gt 0) { $menuTop = [Math]::Max(0, $menuTop - $scrolls) }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     for ($i = 0; $i -lt $Options.Count; $i++) { Write-BoxLine '' }   # placeholders
     if ($Footer) {
         Write-BoxSeparator
@@ -521,7 +521,7 @@ function Read-MenuSelection {
 
     $drawFooter = {
         if ($Footer) {
-            try { [Console]::SetCursorPosition(0, $footerRow - 1) } catch {}
+            try { [Console]::SetCursorPosition(0, $footerRow - 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
             $t = $Footer
             if ($t.Length -gt ($inner - 2)) { $t = $t.Substring(0, $inner - 2) }
             $decoLen  = $inner - $t.Length - 2
@@ -547,7 +547,7 @@ function Read-MenuSelection {
     & $drawFooter
 
     # Position cursor somewhere harmless so it doesn't blink on an option
-    try { [Console]::SetCursorPosition(0, $hintRow) } catch {}
+    try { [Console]::SetCursorPosition(0, $hintRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
 
     while ($true) {
         $key = [Console]::ReadKey($true)
@@ -560,12 +560,12 @@ function Read-MenuSelection {
             'Enter'     {
                 # Move cursor below the menu before returning so subsequent
                 # output starts on a fresh line.
-                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch {}
+                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                 Write-Host ''
                 return $selected
             }
             'Escape'    {
-                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch {}
+                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                 Write-Host ''
                 return -1
             }
@@ -574,7 +574,7 @@ function Read-MenuSelection {
                 if ($dk -match '^\d$') {
                     $n = [int]$dk.ToString()
                     if ($n -ge 1 -and $n -le $Options.Count) {
-                        try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch {}
+                        try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                         Write-Host ''
                         return ($n - 1)
                     }
@@ -585,7 +585,7 @@ function Read-MenuSelection {
         if ($selected -ne $oldSelected) {
             & $drawOption $oldSelected $false
             & $drawOption $selected   $true
-            try { [Console]::SetCursorPosition(0, $hintRow) } catch {}
+            try { [Console]::SetCursorPosition(0, $hintRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
         }
     }
 }
@@ -664,13 +664,13 @@ function Write-Banner {
     # clean screen instead of scrolling. Skipped when piped/CI (no console),
     # so non-interactive runs keep working.
     if (Test-InteractiveConsole) {
-        try { Clear-Host } catch {}
+        try { Clear-Host } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     }
     Write-Host ''
     # 6-line ANSI Shadow art (ABECEDARIO_ASCII.txt); text fallback on narrow
     # consoles. Trailing spaces are structural - see ENCYCLOPEDIA_TUI Sec 10.1.
     $wide = $true
-    try { if ($Host.UI.RawUI.WindowSize.Width -lt 78) { $wide = $false } } catch {}
+    try { if ($Host.UI.RawUI.WindowSize.Width -lt 78) { $wide = $false } } catch { Write-Verbose 'Host sin RawUI: usar el valor por defecto.' }
     if ($wide) {
         $bannerLines = @(
             '  ███╗   ███╗ ██╗ ███╗   ██╗ ██╗     ████████╗  ██████╗   ██████╗  ██╗     '

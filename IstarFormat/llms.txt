@@ -22,12 +22,14 @@ best-practices.
 - [ENCYCLOPEDIA_WEB.md](ENCYCLOPEDIA_WEB.md): Web technology guide — rendering models, stacks, frontend/backend/data, security, tests, deployment/operations, UX, and local assets (§1–§17).
 - [Stack-Web.md](Stack-Web.md): Quick web stack reference — rendering, runtime/toolchain, APIs, tests, and deployment.
 - [DESIGN_STACKS.md](DESIGN_STACKS.md): Design skills index + 22 supported UI stacks + web routing.
+- [DESIGN.md](DESIGN.md): Agent-readable design system - tokens plus rationale for IstarCloud web surfaces (lint with `npx @google/design.md`).
 - [Web/README.md](Web/README.md): Local web-resource index for references, examples, MCP/browser tools, and provenance.
 - [Web/LOCAL-RESOURCES.md](Web/LOCAL-RESOURCES.md): Curated inventory of local web projects and reuse boundaries.
 - [Web/MCP-TOOLS.md](Web/MCP-TOOLS.md): Host-provided docs, research, and browser tool workflow.
 - [Proyectos-Web-de-Ejemplo/README.md](Proyectos-Web-de-Ejemplo/README.md): Static HTML examples and licensed upstream Vite, Astro, and agent-oriented blog project snapshots.
-- [Frontend/README.md](Frontend/README.md): Vendored IstarClaw design system (normative `docs/WEB-DESIGN-SYSTEM.md`, tokens, components, a11y, routes).
-- [Frontend/docs/WEB-DESIGN-SYSTEM.md](Frontend/docs/WEB-DESIGN-SYSTEM.md): Normative Istar web design system v2.1.
+- [Frontend/README.md](Frontend/README.md): Vendored IstarClaw design system snapshot (historical `docs/WEB-DESIGN-SYSTEM.md`, tokens, components, a11y, routes). Normative live palette: `DESIGN.md` + `Frontend/web/shared/tokens.css` (green tokens).
+- [Frontend/docs/WEB-DESIGN-SYSTEM.md](Frontend/docs/WEB-DESIGN-SYSTEM.md): Historical Istar web design system v2.1 record. Lavender v2.1 palette: superseded — the live normative palette is `DESIGN.md` + `Frontend/web/shared/tokens.css` (green).
+- [AUDITORIA-2026-12-03.md](AUDITORIA-2026-12-03.md): Audit 2026-12-03 (findings and corrections record).
 - [TUI_SURVEY.md](TUI_SURVEY.md): Professional TUI tooling survey with portable verdicts.
 - [Skills/README.md](Skills/README.md): Index of 20 local skills.
 - [Proyectos-PS1-de-Ejemplo/README.md](Proyectos-PS1-de-Ejemplo/README.md): PowerShell example scripts index.
@@ -61,6 +63,7 @@ best-practices.
 - `Proyectos-PS1-de-Ejemplo/Agent-Tui.ps1`: opencode-style agent chat demo (Elm loop, slash palette, sessions, themes).
 - `Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1`: Canonical PowerShell TUI template (UTF-8 with BOM).
 - `Proyectos-PS1-de-Ejemplo/Spicetify_Manager.ps1`: Second real-world TUI example.
+- `Proyectos-PS1-de-Ejemplo/Istar-Ecosystem.ps1`: Shared theme contract for all Istar PS1 tools (single source of truth in `$HOME/.istar/ecosystem.json`).
 
 ## Repo tooling
 

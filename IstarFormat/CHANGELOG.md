@@ -86,7 +86,7 @@ description: Repo change history. Read to see what changed between versions.
 | `Spicetify_Manager` set canónico | Tabla TUI migrada a los 6 canónicos (`Theme` default `'GardensDream'`); nombres viejos (`Default`, `GardenDream`, `Dracula`, `Nord`, `TokyoNight`) resuelven vía alias |
 | `Agent-Tui` +6 sets | `ThemeSets` suma los 6 canónicos (los 3 previos quedan como legacy y publican su equivalente); `/themes` y `config.json` fluyen al ecosistema |
 | `ENCYCLOPEDIA_TUI.md` §14.1 | Reglas del ecosistema (archivo, precedencia, publish, aliases, roles, snippet fuente) |
-| Repos originales | Portar a `S:\Proyectos\Istar-PowerShell-Pack\Istar-Pack.ps1` (gh `Israleche/powershell-istar-pack`) y `S:\Proyectos\Istar-SpicetifyManager\Spicetify_Manager.ps1` (gh `Israleche/SpicetifyManager`): mismo bloque `ECO` + hooks de `Import/Export-Settings` de este cambio |
+| Repos originales | Portar a `<projects dir>/Istar-PowerShell-Pack/Istar-Pack.ps1` (gh `Israleche/powershell-istar-pack`) y `<projects dir>/Istar-SpicetifyManager/Spicetify_Manager.ps1` (gh `Israleche/SpicetifyManager`): mismo bloque `ECO` + hooks de `Import/Export-Settings` de este cambio |
 
 ## v4.9.0 — 2026-09-17 — Motor fullscreen (alt-screen + diff)
 

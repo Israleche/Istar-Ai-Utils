@@ -25,12 +25,14 @@ version: 4.14.0
 | `ENCYCLOPEDIA_WEB.md` | **Web technology guide** — rendering, stacks, frontend/backend, data, security, testing, deployment/operations, UX (§1–§17) | Any web task |
 | `Stack-Web.md` | Web quick reference (rendering, runtime, APIs, tests, deploy) | Fast web setup without the encyclopedia |
 | `DESIGN_STACKS.md` | Design skills index + 22 UI stacks + web routing | Any design/UI/web task |
+| `DESIGN.md` | Agent-readable design system (tokens + rationale) for IstarCloud web surfaces; lint with `npx @google/design.md` | Designing or reviewing a frontend |
+| `AUDITORIA-2026-12-03.md` | Audit 2026-12-03: findings and corrections record | Checking audit findings / correction status |
 | `Web/README.md` | Local web resource hub: docs, examples, MCP/browser workflow, provenance | Any web task |
 | `Proyectos-Web-de-Ejemplo/README.md` | Static HTML examples and licensed upstream Vite/Astro/blog-generator snapshots | A runnable starting point; follow each project's runtime and license notes |
 | `Frontend/README.md` | Vendored IstarClaw design system and frontend references (tokens, components, a11y, routes) | Building any Istar frontend |
 | `TUI_SURVEY.md` | Professional TUI map + portable top-10 | Choosing a new pattern |
 | `Skills/README.md` | Index of 20 local skills (design, UI, components, motion, React, TUI testing) | Choosing a skill |
-| `Proyectos-PS1-de-Ejemplo/README.md` | PowerShell examples index (`Istar-Pack.ps1`, `Spicetify_Manager.ps1`) | As a template for new scripts |
+| `Proyectos-PS1-de-Ejemplo/README.md` | PowerShell examples index (`Mini-Tui-Starter.ps1`, `Agent-Tui.ps1`, `Istar-Pack.ps1`, `Spicetify_Manager.ps1`, `Istar-Ecosystem.ps1`) | As a template for new scripts |
 | `llms.txt` | Machine-readable repo index | Crawlers without AGENTS.md |
 | `.kilorules` | Kilo Code legacy shim (delegates to `AGENTS.md`) | — |
 

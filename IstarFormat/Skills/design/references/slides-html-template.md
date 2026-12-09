@@ -1,4 +1,5 @@
 # HTML Slide Template
+<!-- Paired templates: canonical home Skills/slides/references/html-template.md; mirrored at Skills/design/references/slides-html-template.md — keep both in sync. -->
 
 Complete HTML structure with navigation, tokens, and Chart.js integration.
 

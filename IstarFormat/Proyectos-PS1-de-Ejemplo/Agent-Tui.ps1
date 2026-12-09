@@ -10,8 +10,8 @@
     Invoke-RestMethod to wire a real model. Interactive console required
     (like any real agent TUI); refuses cleanly when piped.
     Contract: ENCYCLOPEDIA_TUI.md Sec 12-13, 17 (patterns), 18 (map).
-    Pure ASCII source; glyphs are [char]0x codes (BOM-safe either way,
-    saved UTF-8 with BOM per house rule).
+    Pure ASCII source; glyphs are [char]0x codes (ASCII-safe, but
+    house checker requires UTF-8 BOM).
 .NOTES
     File Name      : Agent-Tui.ps1
     Prerequisite   : PowerShell 5.1+ in an interactive console (Windows Terminal)
@@ -41,16 +41,16 @@ try {
     [Console]::InputEncoding  = $utf8
     $OutputEncoding = $utf8
     $null = & chcp.com 65001 2>$null
-} catch {}
+} catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 
 trap {
-    try { Exit-AltScreen } catch {}
-    try { Write-Host '' } catch {}
+    try { Exit-AltScreen } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
+    try { Write-Host '' } catch { Write-Verbose 'El trap no debe fallar mientras reporta el error.' }
     try {
         Write-Host ("  [x] " + $_.Exception.Message) -ForegroundColor Red
         $pos = $_.InvocationInfo.PositionMessage
         if ($pos) { Write-Host ("  " + (($pos -split "`n")[0])) -ForegroundColor DarkGray }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     Write-Host -NoNewline '  Press any key to exit... ' -ForegroundColor DarkGray
     try { $null = [Console]::ReadKey($true) } catch { $null = Read-Host }
     Write-Host ''
@@ -167,14 +167,14 @@ function Get-TerminalLevel {
 function Get-ContentPad {
     [CmdletBinding()] param([int]$Width = 76)
     $cw = 100
-    try { $cw = $Host.UI.RawUI.WindowSize.Width } catch {}
+    try { $cw = $Host.UI.RawUI.WindowSize.Width } catch { Write-Verbose 'Host sin RawUI: usar el valor por defecto.' }
     return [Math]::Max(0, [int][Math]::Floor(($cw - $Width) / 2))
 }
 
 function Get-StatusRow {
     [CmdletBinding()] param()
     $cw = 100
-    try { $cw = $Host.UI.RawUI.WindowSize.Width } catch {}
+    try { $cw = $Host.UI.RawUI.WindowSize.Width } catch { Write-Verbose 'Host sin RawUI: usar el valor por defecto.' }
     $left = (Get-Location).Path
     $right = 'tab complete   /help'
     $maxLeft = $cw - $right.Length - 4
@@ -294,7 +294,7 @@ function Show-OverlayMenuInner {
     # numbered fallback is needed (retired with the scrolling renderer).
 
     $cw = 100
-    try { $cw = $Host.UI.RawUI.WindowSize.Width } catch {}
+    try { $cw = $Host.UI.RawUI.WindowSize.Width } catch { Write-Verbose 'Host sin RawUI: usar el valor por defecto.' }
     $ow = $Width
     if ($ow -gt ($cw - 4)) { $ow = $cw - 4 }
     if ($ow -lt 30) { $ow = 30 }
@@ -312,12 +312,12 @@ function Show-OverlayMenuInner {
     Write-Styled -Text $leftSeg -Fg $Script:OpencodeHex.Text -Bg $Script:OpencodeHex.PanelBg -Fallback 'White' -NoNewline
     Write-Styled -Text $tr -Fg $Script:OpencodeHex.Muted -Bg $Script:OpencodeHex.PanelBg -Fallback 'DarkGray'
     $menuTop = 0
-    try { $menuTop = [Console]::CursorTop } catch {}
+    try { $menuTop = [Console]::CursorTop } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
     try {
         $bufH = [Console]::BufferHeight
         $scrolls = ($menuTop + $Options.Count + 1) - ($bufH - 1)
         if ($scrolls -gt 0) { $menuTop = [Math]::Max(0, $menuTop - $scrolls) }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     for ($i = 0; $i -lt $Options.Count; $i++) { Write-Host '' }
     $footSeg = ([string]$Footer)
     if ($footSeg.Length -gt $ow) { $footSeg = $footSeg.Substring(0, $ow) }
@@ -325,7 +325,7 @@ function Show-OverlayMenuInner {
     Write-Host -NoNewline $pad
     Write-Styled -Text $footSeg -Fg $Script:OpencodeHex.Muted -Bg $Script:OpencodeHex.PanelBg -Fallback 'DarkGray'
     $endRow = 0
-    try { $endRow = [Console]::CursorTop } catch {}
+    try { $endRow = [Console]::CursorTop } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
 
     $drawItem = {
         param($index, $isSelected)
@@ -347,7 +347,7 @@ function Show-OverlayMenuInner {
     for ($i = 0; $i -lt $Options.Count; $i++) {
         & $drawItem $i ($i -eq $selected)
     }
-    try { [Console]::SetCursorPosition(0, $endRow) } catch {}
+    try { [Console]::SetCursorPosition(0, $endRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
 
     while ($true) {
         $key = [Console]::ReadKey($true)
@@ -358,12 +358,12 @@ function Show-OverlayMenuInner {
             'Home'      { $selected = 0 }
             'End'       { $selected = $Options.Count - 1 }
             'Enter'     {
-                try { [Console]::SetCursorPosition(0, $endRow) } catch {}
+                try { [Console]::SetCursorPosition(0, $endRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                 Write-Host ''
                 return $selected
             }
             'Escape'    {
-                try { [Console]::SetCursorPosition(0, $endRow) } catch {}
+                try { [Console]::SetCursorPosition(0, $endRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                 Write-Host ''
                 return -1
             }
@@ -372,7 +372,7 @@ function Show-OverlayMenuInner {
                 if ($dk -match '^\d$') {
                     $n = [int]$dk.ToString()
                     if ($n -ge 1 -and $n -le $Options.Count) {
-                        try { [Console]::SetCursorPosition(0, $endRow) } catch {}
+                        try { [Console]::SetCursorPosition(0, $endRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                         Write-Host ''
                         return ($n - 1)
                     }
@@ -382,7 +382,7 @@ function Show-OverlayMenuInner {
         if ($selected -ne $oldSelected) {
             & $drawItem $oldSelected $false
             & $drawItem $selected   $true
-            try { [Console]::SetCursorPosition(0, $endRow) } catch {}
+            try { [Console]::SetCursorPosition(0, $endRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
         }
     }
 }
@@ -477,7 +477,7 @@ function Sync-ScreenSize {
             $Script:Scr.Prev = @()
             $Script:Dirty = $true
         }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 }
 
 function Remove-Ansi {
@@ -645,7 +645,7 @@ function Get-TipRow {
 function Seed-EmptyTranscript {
     [CmdletBinding()] param()
     $topPad = 0
-    try { $topPad = [Math]::Max(0, [int][Math]::Floor(([Console]::WindowHeight - 16) / 2)) } catch {}
+    try { $topPad = [Math]::Max(0, [int][Math]::Floor(([Console]::WindowHeight - 16) / 2)) } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     for ($i = 0; $i -lt $topPad; $i++) { Add-TranscriptLines -Lines '' }
     foreach ($ln in (Get-LogoRows)) { Add-TranscriptLines -Lines $ln }
     Add-TranscriptLines -Lines ''
@@ -752,7 +752,7 @@ function Render-Frame {
         try { Write-Host -NoNewline $out } catch { return }
     }
     $Script:Scr.Prev = $rows
-    try { [Console]::SetCursorPosition($Script:InputCol, ($Script:Scr.H - 5)) } catch {}
+    try { [Console]::SetCursorPosition($Script:InputCol, ($Script:Scr.H - 5)) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
     $Script:Dirty = $false
 }
 
@@ -762,7 +762,7 @@ function Write-DebugLog {
     try {
         $log = Join-Path ([System.IO.Path]::GetTempPath()) 'agent-tui-debug.log'
         Add-Content -LiteralPath $log -Value ("[{0:HH:mm:ss.fff}] {1}" -f (Get-Date), $Text) -Encoding UTF8
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 }
 
 function Read-KeyOrQueue {
@@ -775,7 +775,7 @@ function Read-KeyOrQueue {
     }
     try {
         if ([Console]::KeyAvailable) { return ([Console]::ReadKey($true)) }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     return $null
 }
 
@@ -1039,6 +1039,7 @@ function Invoke-ShellSync {
     }
     $out = ''
     try {
+        # Local-command-runner exception (see IstarFormat/AGENTS.md): runs the user-confirmed local command typed in the TUI (Request-Permission above; no remote download).
         $out = (Invoke-Expression $Command 2>&1 | Out-String).Trim()
     } catch {
         $out = 'ERROR: ' + $_.Exception.Message

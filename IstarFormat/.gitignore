@@ -28,3 +28,10 @@ Thumbs.db
 # Windows Explorer artifacts
 desktop.ini
 
+# Secrets y salidas de build
+.env
+.env.*
+!.env.example
+dist/
+build/
+

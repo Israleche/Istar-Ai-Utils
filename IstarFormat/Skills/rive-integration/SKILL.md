@@ -7,7 +7,7 @@ metadata:
 
 # Rive Integration
 
-Animaciones interactivas state-driven vía rive.app. Stack ya instalado en `S:\GitHub\IstarClaw`.
+Animaciones interactivas state-driven vía rive.app. Stack ya instalado en el `<IstarClaw repo>` (rutas relativas a ese repo, no absolutas de máquina).
 
 ## Cuándo usar Rive vs alternativas
 
@@ -20,8 +20,8 @@ Animaciones interactivas state-driven vía rive.app. Stack ya instalado en `S:\G
 
 ## Recursos disponibles (no re-instalar)
 
-- npm raíz IstarClaw: `@rive-app/canvas`, `@rive-app/react-canvas`
-- Runtime standalone (sin bundler): copiar `S:\GitHub\IstarClaw\portal\demos\rive.js`
+- npm raíz del repo destino (`<IstarClaw repo>`): `@rive-app/canvas`, `@rive-app/react-canvas`
+- Runtime standalone (sin bundler): copiar `portal/demos/rive.js` (ruta relativa al `<IstarClaw repo>` destino)
 - Assets demo: `portal/assets/rive/*.riv` · Demo funcional referencia: `portal/demos/rive-demo.html`
 - Doc completa: `docs/herramientas/rive.md`
 
@@ -53,7 +53,7 @@ const { rive, RiveComponent } = useRive({ src: "anim.riv", autoplay: true });
 
 ## Checklist de implementación
 
-1. `.riv` del editor (o marketplace rive.app/community); nunca commitear `.riv` sin verificar `.gitattributes` (`*.riv binary`).
+1. `.riv` del editor (o marketplace rive.app/community); nunca commitear `.riv` sin verificar `.gitattributes` (`*.riv binary`). La regla vive en `IstarFormat/.gitattributes` de este repo (IstarFormat) y debe verificarse —y estar también— en el repo destino donde se versionen los `.riv`.
 2. **`pauseOffscreen: true`** en toda animación (patrón Intercom en producción — pausa fuera de viewport).
 3. Runtime webgl2 para heros/visuales grandes; `@rive-app/canvas` (o lite) para widgets pequeños.
 4. WASM vía CDN (unpkg) + `.riv` self-hosted con hash de versión.

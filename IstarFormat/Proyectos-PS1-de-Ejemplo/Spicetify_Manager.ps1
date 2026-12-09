@@ -62,9 +62,9 @@ try {
     [Console]::InputEncoding  = $utf8
     $OutputEncoding = $utf8
     $null = & chcp.com 65001 2>$null
-} catch {}
+} catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
-try { $Host.UI.RawUI.WindowTitle = 'Spicetify Manager' } catch {}
+try { $Host.UI.RawUI.WindowTitle = 'Spicetify Manager' } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 
 # Detect PowerShell version (used for graceful feature toggling later)
 $Script:PSVersion = $PSVersionTable.PSVersion
@@ -179,8 +179,8 @@ if ($AutoOpen     -ge 0) { $Script:Settings.AutoOpenSpotify     = [bool]$AutoOpe
 # ============================================================================
 # Single source of truth for every color and border glyph used in the UI.
 # Tweak these tables to re-skin the whole script without touching rendering
-# functions. All glyphs are referenced by code point so the source file
-# remains pure ASCII (portable across encodings).
+# functions. Box borders use code points; the banner art below is literal
+# block art (file saved as UTF-8 with BOM, required on PS 5.1).
 
 # Theme definitions: canonical Istar ecosystem set (Istar-Pack rules).
 # TUI-only palettes; Spicetify community themes are managed separately.
@@ -427,7 +427,7 @@ function Write-Log {
             $entry + [Environment]::NewLine,
             (New-Object System.Text.UTF8Encoding $false)
         )
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 
     # Console echo only in debug mode (preserves prior host behavior)
     if ($Script:Settings.DebugMode) {
@@ -447,7 +447,7 @@ function Update-BoxWidth {
     try {
         $cw = $Host.UI.RawUI.WindowSize.Width
         if ($cw -gt 40 -and $cw -lt 200) { $width = [Math]::Min(80, $cw - 4) }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     if ($width -lt 50) { $width = 50 }
     $Script:BoxWidth = $width
 }
@@ -657,7 +657,7 @@ namespace SM {
             $null = [SM.ConsoleNative]::GetClassName($h, $sb, 256)
             if ($sb.ToString() -eq 'PseudoConsoleWindow') { return }
         }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     try {
         $raw = $Host.UI.RawUI
         if (-not $raw) { return }
@@ -667,19 +667,19 @@ namespace SM {
         try {
             $phys = $raw.MaxPhysicalWindowSize
             if ($phys.Height -gt 0 -and $phys.Height -lt $maxH) { $maxH = $phys.Height }
-        } catch {}
+        } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
         $curWin = $raw.WindowSize
         $curBuf = $raw.BufferSize
         $targetH = [Math]::Max($curWin.Height, $maxH)
         if ($targetH -lt 24) { $targetH = 24 }
         $newBufH = [Math]::Max($curBuf.Height, $bufferHeight)
         if ($newBufH -ge $targetH) {
-            try { $raw.BufferSize = (New-Object System.Management.Automation.Host.Size $curBuf.Width, $newBufH) } catch {}
+            try { $raw.BufferSize = (New-Object System.Management.Automation.Host.Size $curBuf.Width, $newBufH) } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
         }
         if ($curWin.Height -lt $targetH) {
-            try { $raw.WindowSize = (New-Object System.Management.Automation.Host.Size $curWin.Width, $targetH) } catch {}
+            try { $raw.WindowSize = (New-Object System.Management.Automation.Host.Size $curWin.Width, $targetH) } catch { Write-Verbose 'Host sin RawUI: usar el valor por defecto.' }
         }
-    } catch {}
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 }
 
 function Set-ConsoleCursorPosition {
@@ -699,7 +699,7 @@ function Set-ConsoleCursorPosition {
         try { [Console]::SetCursorPosition($X, $Y) } catch { Start-Sleep -Milliseconds 30; continue }
         try {
             if ([Console]::CursorLeft -eq $X -and [Console]::CursorTop -eq $Y) { return $true }
-        } catch {}
+        } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
         Start-Sleep -Milliseconds 30
     }
     try { [Console]::SetCursorPosition($X, $Y); return $true } catch { return $false }
@@ -717,8 +717,8 @@ function Clear-Console {
         starting wherever the cursor happened to be (non-deterministic
         misalignment). Erase AND force home, best-effort.
     #>
-    try { Clear-Host } catch {}
-    try { [Console]::SetCursorPosition(0, 0) } catch {}
+    try { Clear-Host } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
+    try { [Console]::SetCursorPosition(0, 0) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
 }
 
 function Test-MenuHeader {
@@ -891,7 +891,7 @@ function Read-MenuSelection {
         & $drawOption $i ($i -eq $selected)
     }
     & $drawFooter
-    try { [Console]::SetCursorPosition(0, $hintRow) } catch {}
+    try { [Console]::SetCursorPosition(0, $hintRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
 
     while ($true) {
         $key = [Console]::ReadKey($true)
@@ -908,11 +908,11 @@ function Read-MenuSelection {
             'Home'      { $selected = 0; while (Test-MenuHeader $Options[$selected]) { $selected++ } }
             'End'       { $selected = $Options.Count - 1; while (Test-MenuHeader $Options[$selected]) { $selected-- } }
             'Enter'     {
-                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch {}
+                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                 Write-Host ''; return $selected
             }
             'Escape'    {
-                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch {}
+                try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                 Write-Host ''; return -1
             }
             default {
@@ -928,7 +928,7 @@ function Read-MenuSelection {
                             if ($pos -eq $n) { $target = $i; break }
                         }
                         if ($target -ge 0) {
-                            try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch {}
+                            try { [Console]::SetCursorPosition(0, $hintRow + 1) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
                             Write-Host ''; return $target
                         }
                     }
@@ -939,7 +939,7 @@ function Read-MenuSelection {
         if ($selected -ne $oldSelected) {
             & $drawOption $oldSelected $false
             & $drawOption $selected   $true
-            try { [Console]::SetCursorPosition(0, $hintRow) } catch {}
+            try { [Console]::SetCursorPosition(0, $hintRow) } catch { Write-Verbose 'Sin cursor: salida redirigida.' }
         }
     }
 }
@@ -1065,20 +1065,28 @@ function Test-NewerVersion {
         $c = [version]($Current.TrimStart('vV'))
         $n = [version]($Candidate.TrimStart('vV'))
         return $n -gt $c
-    } catch { return $false }
+    } catch { Write-Verbose "Invalid version string: $_"; return $false }
 }
 
+# Official-installer exception (see IstarFormat/AGENTS.md): self-update downloads and replaces this script from the official repository URL.
 function Invoke-SelfUpdate {
     [CmdletBinding()] param([switch]$Force)
     Write-Step 'Checking for updates...'
     $tmp = Join-Path $env:TEMP ('sm_update_' + [guid]::NewGuid().ToString() + '.ps1')
     try {
+        # Official-installer exception (see IstarFormat/AGENTS.md): downloads the replacement script from $Script:UpdateUrl.
         Invoke-WebRequest -Uri $Script:UpdateUrl -OutFile $tmp -UseBasicParsing -ErrorAction Stop
     } catch {
         Write-Err ("Update check failed: " + $_.Exception.Message)
         return $false
     }
     $text = Get-Content -LiteralPath $tmp -Raw -Encoding UTF8
+    $firstLine = (([string]$text -replace '^\uFEFF', '') -split "`r?`n")[0]
+    if ([string]::IsNullOrWhiteSpace($text) -or $firstLine -notmatch '^#Requires') {
+        Write-Warning 'Self-update aborted: downloaded file is empty or does not start with #Requires. The current script was not replaced.'
+        Remove-Item $tmp -Force
+        return $false
+    }
     # Matches both the legacy '.VERSION x.y.z' marker and the standard
     # header line 'Version : x.y.z' used by this script.
     if ($text -notmatch '(?m)^\s*(?:\.VERSION|Version)\s*:?\s+v?([0-9]+\.[0-9]+\.[0-9]+)') {
@@ -1089,6 +1097,16 @@ function Invoke-SelfUpdate {
     $remote = $Matches[1]
     if (-not $Force -and -not (Test-NewerVersion -Current $Script:AppVersion -Candidate $remote)) {
         Write-Ok "Already up to date (v$Script:AppVersion)."
+        Remove-Item $tmp -Force
+        return $false
+    }
+    # A download truncated after the header still passes the checks above;
+    # refuse to replace this script unless the temp file parses cleanly.
+    $updateTokens = $null; $updateErrors = $null
+    [void][System.Management.Automation.Language.Parser]::ParseFile(
+        $tmp, [ref]$updateTokens, [ref]$updateErrors)
+    if ($updateErrors.Count -gt 0) {
+        Write-Warning 'Self-update aborted: downloaded file failed to parse. The current script was not replaced.'
         Remove-Item $tmp -Force
         return $false
     }
@@ -1226,7 +1244,7 @@ function ConvertFrom-ExtensionManifest {
         [int]$Stars = 0
     )
     $items = @()
-    try { $manifest = $ManifestJson | ConvertFrom-Json -ErrorAction Stop } catch { return @() }
+    try { $manifest = $ManifestJson | ConvertFrom-Json -ErrorAction Stop } catch { Write-Verbose "Manifest parse failed: $_"; return @() }
     foreach ($entry in @($manifest)) {
         if (-not $entry.name -or -not $entry.main) { continue }
         $branch = if ($entry.branch) { [string]$entry.branch } else { $DefaultBranch }
@@ -1268,7 +1286,7 @@ function Get-MarketplaceExtensionCatalog {
         try {
             $resp = Invoke-WebRequest -UseBasicParsing -Uri $manifestUrl -Headers @{ 'User-Agent' = 'Istar-SpicetifyManager' } -TimeoutSec 20 -ErrorAction Stop
             $text = [string]$resp.Content
-        } catch { continue }
+        } catch { Write-Verbose "Manifest fetch failed for ${full}: $_"; continue }
         $catalog += ConvertFrom-ExtensionManifest -ManifestJson $text -RepoFullName $full -DefaultBranch $branch -Stars $stars
         if ($catalog.Count -ge $Limit) { break }
     }
@@ -1362,7 +1380,7 @@ function Install-CommunityTheme {
         try {
             $url = Resolve-GitHubRawUrl -Owner $owner -Repo $repo -Branch $Script:CommunityThemesBranch -Path ("$Name/theme.js")
             Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile (Join-Path $themeDir 'theme.js') -ErrorAction Stop
-        } catch {}
+        } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
         Write-Ok "Theme '$Name' downloaded."
     } catch { Write-Err ("Download failed: " + $_.Exception.Message); return $false }
     $null = Invoke-Spicetify -SpicetifyArgs @('config','current_theme',$Name) -AllowFailure
@@ -1516,7 +1534,7 @@ function Show-MarketplaceStatus {
     if ($mp.FolderExists) {
         if (Read-YesNo '  Enable the Marketplace sidebar app? (y/n)') { $null = Enable-MarketplaceApp }
     } else {
-        if (Read-YesNo '  Marketplace not installed. Install now? (y/n)') { $null = Install-Marketplace }
+        if (Read-YesNo '  Marketplace not installed. Install now? This executes remote code from the official Marketplace installer URL. (y/n)') { $null = Install-Marketplace }
     }
     Read-AnyKey '  Press ENTER to continue...'
 }
@@ -1780,7 +1798,7 @@ function Get-SpotifyPrefsCandidates {
 function Test-SpotifyDesktopInstalled { return [bool](Get-SpotifyExeCandidates | Select-Object -First 1) }
 
 function Test-SpotifyStoreInstalled {
-    try { $pkg = Get-AppxPackage -Name 'SpotifyAB.SpotifyMusic' -ErrorAction SilentlyContinue; if ($pkg) { return $true } } catch {}
+    try { $pkg = Get-AppxPackage -Name 'SpotifyAB.SpotifyMusic' -ErrorAction SilentlyContinue; if ($pkg) { return $true } } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     $alias = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\Spotify.exe'
     if (Test-Path $alias) { if (-not (Test-SpotifyDesktopInstalled)) { return $true } }
     return $false
@@ -1832,7 +1850,7 @@ function Get-SpicetifyInjectionStatus {
 
     # Read config — D2 fix: guard against $null/empty from spicetify -c
     $configPath = $null
-    try { $configPath = spicetify -c 2>$null } catch {}
+    try { $configPath = spicetify -c 2>$null } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     if ($configPath -and (Test-Path -LiteralPath $configPath)) {
         $config = Get-Content -LiteralPath $configPath -Raw -ErrorAction SilentlyContinue
         # Config file may be YAML (key: value) or legacy INI (key = value).
@@ -1874,7 +1892,7 @@ function Get-SpicetifyConfigRaw {
     [CmdletBinding()] param()
     $path = Get-SpicetifyConfigFile
     if ($path -and (Test-Path -LiteralPath $path)) {
-        try { return Get-Content -LiteralPath $path -Raw -ErrorAction Stop } catch { return $null }
+        try { return Get-Content -LiteralPath $path -Raw -ErrorAction Stop } catch { Write-Verbose "Config read failed: $_"; return $null }
     }
     return $null
 }
@@ -1935,7 +1953,7 @@ function Repair-SpicetifyInjection {
 
 function Stop-SpotifyProcess {
     Write-Step 'Closing Spotify...'
-    try { Get-Process -Name Spotify, SpotifyWebHelper -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } catch {}
+    try { Get-Process -Name Spotify, SpotifyWebHelper -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     Start-Sleep -Milliseconds 800
 }
 
@@ -2052,8 +2070,11 @@ function Test-SpicetifyComponents {
 
 # Install Spicetify
 function Install-Spicetify {
+    [CmdletBinding()] param()
     $spinner = New-Spinner 'Installing Spicetify CLI...'
+    Write-Warning "About to execute remote code from the official Spicetify installer URL: $Script:SpicetifyInstallUrl"
     try {
+        # Official-installer exception (see IstarFormat/AGENTS.md): executes the official Spicetify installer.
         $null = Invoke-WebRequest -UseBasicParsing -Uri $Script:SpicetifyInstallUrl | Invoke-Expression
         $env:PATH = [Environment]::GetEnvironmentVariable('PATH','Machine') + ';' + [Environment]::GetEnvironmentVariable('PATH','User')
         Complete-Spinner $spinner -FinalMessage 'Installed' -Success
@@ -2063,8 +2084,11 @@ function Install-Spicetify {
 }
 
 function Install-Marketplace {
+    [CmdletBinding()] param()
     $spinner = New-Spinner 'Installing Marketplace...'
+    Write-Warning "About to execute remote code from the official Spicetify Marketplace installer URL: $Script:MarketplaceInstallUrl"
     try {
+        # Official-installer exception (see IstarFormat/AGENTS.md): executes the official Marketplace installer.
         $null = Invoke-WebRequest -UseBasicParsing -Uri $Script:MarketplaceInstallUrl | Invoke-Expression
         Complete-Spinner $spinner -FinalMessage 'Installed' -Success
         Write-Ok 'Marketplace installed.'; return $true
@@ -2073,13 +2097,14 @@ function Install-Marketplace {
 
 # Install Spotify Desktop
 function Install-SpotifyDesktop {
+    [CmdletBinding()] param()
     Write-Step 'Removing Store Spotify alias...'
     try {
         $alias = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\Spotify.exe'
         if (Test-Path $alias) { Remove-Item $alias -Force -ErrorAction SilentlyContinue }
         Get-AppxPackage -Name 'SpotifyAB.SpotifyMusic' -ErrorAction SilentlyContinue |
-            ForEach-Object { try { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue } catch {} }
-    } catch {}
+            ForEach-Object { try { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' } }
+    } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 
     $spinner = New-Spinner 'Downloading Spotify Desktop...'
     $installer = Join-Path $env:TEMP 'SpotifySetup.exe'
@@ -2105,7 +2130,7 @@ function Install-SpotifyDesktop {
         $spinner = New-Spinner 'Opening Spotify to initialize...'
         $exe = Get-SpotifyExeCandidates | Select-Object -First 1
         if ($exe) {
-            try { Start-Process -FilePath $exe | Out-Null } catch {}
+            try { Start-Process -FilePath $exe | Out-Null } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
             $maxWait = 30; $waited = 0
             while (-not (Test-SpotifyHasBeenOpened) -and $waited -lt $maxWait) { Start-Sleep -Seconds 2; $waited += 2 }
             if (Test-SpotifyHasBeenOpened) { Complete-Spinner $spinner -FinalMessage 'Initialized' -Success }
@@ -2182,10 +2207,12 @@ function Invoke-Upgrade {
         try {
             $res = Invoke-Spicetify -SpicetifyArgs @('upgrade') -AllowFailure -Quiet
             if ($res.Success) { $upgraded = $true }
-        } catch {}
+        } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     }
     if (-not $upgraded) {
+        Write-Warning "About to execute remote code from the official Spicetify installer URL: $Script:SpicetifyInstallUrl"
         try {
+            # Official-installer exception (see IstarFormat/AGENTS.md): executes the official Spicetify installer.
             $null = Invoke-WebRequest -UseBasicParsing -Uri $Script:SpicetifyInstallUrl | Invoke-Expression
             $env:PATH = [Environment]::GetEnvironmentVariable('PATH','Machine') + ';' + [Environment]::GetEnvironmentVariable('PATH','User')
             $upgraded = $true
@@ -2279,7 +2306,7 @@ function Show-Status {
             if ($spPath) { Write-BoxKeyValue -Key 'path' -Value $spPath -KeyColor $Script:Palette.Muted -ValueColor $Script:Palette.Muted }
             $udPath = (Invoke-Spicetify -SpicetifyArgs @('path','userdata') -AllowFailure -Quiet).Output.Trim()
             if ($udPath) { Write-BoxKeyValue -Key 'userdata' -Value $udPath -KeyColor $Script:Palette.Muted -ValueColor $Script:Palette.Muted }
-        } catch {}
+        } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
     }
     $mp = Test-MarketplaceInstalled
     $mpBadge = if ($mp.Enabled) { @('[ OK ]', $Script:Palette.Success) } elseif ($mp.FolderExists) { @('[WARN]', $Script:Palette.Warning) } else { @('[MISS]', $Script:Palette.Danger) }
@@ -2399,7 +2426,7 @@ function Show-AdvancedMenu {
                     Write-Banner
                     # Prefer `spicetify config-dir` (official command, per docs), fall back to manual
                     $opened = $false
-                    try { $res = Invoke-Spicetify -SpicetifyArgs @('config-dir') -AllowFailure -Quiet; if ($res.Success) { $opened = $true } } catch {}
+                    try { $res = Invoke-Spicetify -SpicetifyArgs @('config-dir') -AllowFailure -Quiet; if ($res.Success) { $opened = $true } } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
                     if (-not $opened) {
                         try {
                             $res = Invoke-Spicetify -SpicetifyArgs @('-c') -AllowFailure -Quiet
@@ -2578,7 +2605,7 @@ function Show-MainMenu {
                 12 {
                     Write-Banner
                     $opened = $false
-                    try { $res = Invoke-Spicetify -SpicetifyArgs @('config-dir') -AllowFailure -Quiet; if ($res.Success) { $opened = $true } } catch {}
+                    try { $res = Invoke-Spicetify -SpicetifyArgs @('config-dir') -AllowFailure -Quiet; if ($res.Success) { $opened = $true } } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
                     if (-not $opened) {
                         try { $res = Invoke-Spicetify -SpicetifyArgs @('-c') -AllowFailure -Quiet; $path = $res.Output.Trim(); if ($path -and (Test-Path $path)) { Invoke-Item (Split-Path -Parent $path); $opened = $true } elseif (Test-Path $Script:UserDir) { Invoke-Item $Script:UserDir; $opened = $true } } catch { Write-Err $_.Exception.Message }
                     }
@@ -2630,7 +2657,7 @@ function Start-App {
         } else {
             Write-Banner
             Write-Warn 'Spicetify is not installed.'
-            $ok = Read-YesNo '  Install it now? (y/n)'
+            $ok = Read-YesNo '  Install it now? This executes remote code from the official Spicetify installer URL. (y/n)'
             if ($ok) { if (-not (Install-Spicetify)) { Write-Err 'Cannot continue.'; Read-Host '  ENTER' | Out-Null; exit 1 } }
             else { exit 0 }
         }
@@ -2654,7 +2681,7 @@ function Start-App {
             if ($Silent) {
                 Write-Step 'Silent mode: Initializing Spotify...'
                 $exe = Get-SpotifyExeCandidates | Select-Object -First 1
-                if ($exe) { try { Start-Process -FilePath $exe | Out-Null } catch {} }
+                if ($exe) { try { Start-Process -FilePath $exe | Out-Null } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' } }
                 $maxWait = 30; $waited = 0
                 while (-not (Test-SpotifyHasBeenOpened) -and $waited -lt $maxWait) { Start-Sleep -Seconds 2; $waited += 2 }
                 if (Test-SpotifyHasBeenOpened) { Write-Ok 'Initialized' }
@@ -2663,7 +2690,7 @@ function Start-App {
                 Write-Warn 'Spotify never opened.'
                 Write-Step 'Opening Spotify to initialize...'
                 $exe = Get-SpotifyExeCandidates | Select-Object -First 1
-                if ($exe) { try { Start-Process -FilePath $exe | Out-Null } catch {} }
+                if ($exe) { try { Start-Process -FilePath $exe | Out-Null } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' } }
                 $maxWait = 30; $waited = 0
                 while (-not (Test-SpotifyHasBeenOpened) -and $waited -lt $maxWait) { Start-Sleep -Seconds 2; $waited += 2 }
                 if (Test-SpotifyHasBeenOpened) { Write-Ok 'Initialized. Close it then continue.' }
@@ -2693,7 +2720,7 @@ if ($MyInvocation.InvocationName -ne '.') {
         Write-Host ''
         Write-Err ("FATAL: " + $_.Exception.Message)
         Write-Log -Level ERROR -Text $_.Exception.Message
-        try { Write-Host $_.ScriptStackTrace -ForegroundColor DarkGray } catch {}
+        try { Write-Host $_.ScriptStackTrace -ForegroundColor DarkGray } catch { Write-Verbose 'El trap no debe fallar mientras reporta el error.' }
         # Silent / non-interactive sessions must never block on a key prompt,
         # even on the fatal path (same no-hang contract as Read-AnyKey).
         if (-not $Silent -and (Test-InteractiveConsole)) {

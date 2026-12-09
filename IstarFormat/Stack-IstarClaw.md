@@ -7,16 +7,17 @@ load-when: inspecting the local IstarClaw architecture; not an operational VPS r
 
 # IstarClaw — Local Stack Snapshot
 
-> Snapshot checked against `S:\Proyectos\IstarClaw` on 2026-11-25. This is a
-> local architecture reference, not deployment authorization. The source repo's
-> `AGENTS.md` documents a security incident: **do not reconnect to the VPS or
-> reuse its credentials**. Read that notice before any operational work.
+> Snapshot checked against `<IstarClaw repo>` on 2026-11-25 and re-checked
+> on 2026-12-06. This is a local architecture reference, not deployment
+> authorization. The source repo's `AGENTS.md` documents a security incident:
+> **do not reconnect to the VPS or reuse its credentials**. Read that notice
+> before any operational work.
 
 ## Layers in the local checkout
 
 | Layer | Current local implementation | Source of truth |
 |---|---|---|
-| Cloud API | Python 3.12 + FastAPI + SQLite; `src/`; API listens on 6767 in local/Docker configuration | `IstarClaw/AGENTS.md`, `requirements.txt`, `src/main.py` |
+| Cloud API | Python 3.12 + FastAPI + SQLite; `src/`; API listens on 6767 in local/Docker configuration | `IstarClaw/AGENTS.md`, `requirements.txt`, `run.py` |
 | Desktop app | Tauri 2 + Rust + React 18 + React Router + Vite 5; Tailwind 3.4; `app-desktop/` | `app-desktop/package.json`, `app-desktop/vite.renderer.config.mts` |
 | Manager runtime | Python + FastAPI/Typer/Rich; headless local service manager; API 8900 | `manager/`, `IstarClaw/AGENTS.md` |
 | Local AI agent | Python CLI/API mounted under manager; tools, planner, memory, skills | `manager/agent/`, `IstarClaw/AGENTS.md` |
@@ -25,10 +26,11 @@ load-when: inspecting the local IstarClaw architecture; not an operational VPS r
 | Registry | Node.js + Ajv; `registry/` | `registry/package.json` |
 | Player | Separate web product with its own Worker and static UI | `player/`, `player/worker/` |
 
-`omniroute/` is not a local top-level layer in this checkout. OmniRoute is a
-separate service/project. Do not copy old provider counts or assume it is
-co-deployed. Likewise, old descriptions of Electron and a separate PySide GUI
-are retired; the product contract says the desktop UI is Tauri.
+`OmniRoute/` is a local, gitignored checkout of a separate service (its own
+project), not one of the app's architecture layers, and it is not co-deployed
+with IstarClaw. Do not copy old provider counts or assume it is running.
+Likewise, old descriptions of Electron and a separate PySide GUI are retired;
+the product contract says the desktop UI is Tauri.
 
 ## Web layers: do not conflate them
 
