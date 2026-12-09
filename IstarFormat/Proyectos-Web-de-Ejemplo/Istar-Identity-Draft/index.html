@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-motion="full" data-background="ambient" data-glass="clear">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <meta name="description" content="Explora la identidad de Istar en un asistente y un centro de actividad.">
+    <title>Istar — Las ideas necesitan espacio</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <symbol id="icon-star" viewBox="0 0 24 24">
+                <path fill="currentColor" stroke="none" d="M12 0c1.5 8 4 10.5 12 12-8 1.5-10.5 4-12 12C10.5 16 8 13.5 0 12 8 10.5 10.5 8 12 0Z"/>
+            </symbol>
+            <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+            <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
+            <symbol id="icon-tune" viewBox="0 0 24 24"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+            <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></symbol>
+            <symbol id="icon-motion" viewBox="0 0 24 24"><path d="M2 12h4l3-7 5 14 3-7h5"/></symbol>
+            <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1"/></symbol>
+            <symbol id="icon-glass" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="6"/><path d="M7 11a4 4 0 0 1 4-4h3m-1 10a4 4 0 0 0 4-4"/></symbol>
+            <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="icon-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-8 5.8 5.8 0 0 1 11.1 1.2A3.4 3.4 0 0 1 17 18Z"/></symbol>
+            <symbol id="icon-message" viewBox="0 0 24 24"><path d="M4 17.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3Z"/><path d="M8 9h8m-8 4h6"/></symbol>
+            <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6"/></symbol>
+            <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+            <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+            <symbol id="icon-constellation" viewBox="0 0 24 24">
+                <path d="m5 17 5-10 8 3 2 8" opacity=".75"/>
+                <g fill="currentColor" stroke="none"><circle cx="5" cy="17" r="2"/><circle cx="10" cy="7" r="2.5"/><circle cx="18" cy="10" r="1.8"/><circle cx="20" cy="18" r="1.6"/></g>
+            </symbol>
+            <symbol id="icon-pulse" viewBox="0 0 24 24">
+                <path d="M2 16a10 10 0 0 1 20 0M6 16a6 6 0 0 1 12 0"/><circle cx="12" cy="16" r="2"/>
+            </symbol>
+            <symbol id="icon-device" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-5-9 3-3 3 3 3-3"/>
+            </symbol>
+        </defs>
+    </svg>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+        <a class="brand" href="#inicio" aria-label="Istar, inicio">
+            <svg class="icon brand-icon" aria-hidden="true"><use href="#icon-star"/></svg>
+            <span>istar<span class="brand-period">.</span></span>
+        </a>
+        <nav aria-label="Navegación principal">
+            <a href="#experiencia">Experiencia</a>
+            <a href="#principios">Diseño</a>
+        </nav>
+        <button class="button settings-trigger glass" id="settings-open" type="button" aria-haspopup="dialog" aria-controls="appearance">
+            <svg class="icon" aria-hidden="true"><use href="#icon-tune"/></svg><span>Apariencia</span>
+        </button>
+    </header>
+    <dialog id="appearance" class="appearance" aria-labelledby="appearance-title">
+        <div class="dialog-head">
+            <h2 id="appearance-title">Apariencia</h2>
+            <form method="dialog"><button type="submit" class="icon-button" aria-label="Cerrar apariencia"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form>
+        </div>
+        <div class="setting-list">
+            <button class="setting" id="theme-toggle" type="button" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-sun"/></svg>
+                <span>Tema claro</span><span class="setting-state"></span><span class="switch" aria-hidden="true"></span>
+            </button>
+            <button class="setting" id="motion-toggle" type="button" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-motion"/></svg>
+                <span>Reducir movimiento</span><span class="setting-state"></span><span class="switch" aria-hidden="true"></span>
+            </button>
+            <button class="setting" id="background-toggle" type="button" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-image"/></svg>
+                <span>Fondo simple</span><span class="setting-state"></span><span class="switch" aria-hidden="true"></span>
+            </button>
+            <button class="setting" id="glass-toggle" type="button" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#icon-glass"/></svg>
+                <span>Reducir transparencia</span><span class="setting-state"></span><span class="switch" aria-hidden="true"></span>
+            </button>
+        </div>
+    </dialog>
+    <main id="contenido">
+        <section class="hero" id="inicio" aria-labelledby="hero-title" data-animating>
+            <div class="hero-copy">
+                <h1 id="hero-title">Las ideas<br>necesitan <em>espacio.</em></h1>
+                <p>Istar reúne tu asistente y tus herramientas en un espacio para pensar, crear y avanzar.</p>
+                <div class="hero-actions">
+                    <a class="button primary-button" href="#experiencia">
+                        Probar la experiencia
+                        <span class="button-end"><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></span>
+                    </a>
+                    <button class="button scene-button" id="scene-toggle" type="button" aria-pressed="false">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-constellation"/></svg>Constelación
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+                <svg class="scene" viewBox="0 0 620 520" focusable="false">
+                    <defs>
+                        <linearGradient id="ribbon-ink" x1="30" y1="480" x2="559" y2="106" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="var(--ribbon-low)" stop-opacity=".12"/>
+                            <stop offset=".28" stop-color="var(--ribbon-low)"/>
+                            <stop offset=".55" stop-color="var(--ribbon-light)"/>
+                            <stop offset=".77" stop-color="var(--ribbon-blue)"/>
+                            <stop offset="1" stop-color="var(--ribbon-blue)" stop-opacity=".14"/>
+                        </linearGradient>
+                        <radialGradient id="scene-light">
+                            <stop stop-color="var(--ribbon-low)" stop-opacity=".29"/>
+                            <stop offset="1" stop-color="var(--ribbon-low)" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <circle class="scene-glow" cx="336" cy="248" r="250" fill="url(#scene-light)"/>
+                    <g class="sky-points" fill="currentColor">
+                        <circle cx="58" cy="147" r="1.4"/><circle cx="124" cy="77" r="1"/><circle cx="208" cy="132" r="1.5"/>
+                        <circle cx="272" cy="62" r="1"/><circle cx="436" cy="70" r="1.2"/><circle cx="507" cy="64" r="1.5"/>
+                        <circle cx="566" cy="293" r="1.3"/><circle cx="524" cy="427" r="1.5"/><circle cx="402" cy="459" r="1.7"/>
+                        <circle cx="253" cy="476" r="1.2"/><circle cx="94" cy="474" r="1.6"/><circle cx="66" cy="263" r="1"/>
+                    </g>
+                        <g class="ribbon ribbon-1" stroke="url(#ribbon-ink)">
+                            <path d="M24 365C135 483 279 430 323 263C342 155 449 104 560 158" opacity="0.21"/>
+                            <path d="M24 367C137 484 278 421 327 262C348 159 452 112 562 160" opacity="0.26"/>
+                            <path d="M24 369C138 484 277 412 331 260C355 163 455 119 563 162" opacity="0.34"/>
+                            <path d="M24 371C140 485 276 403 335 259C361 167 458 127 565 164" opacity="0.43"/>
+                            <path d="M24 373C142 486 275 394 339 258C367 171 461 134 567 165" opacity="0.52"/>
+                            <path d="M23 375C144 486 274 385 343 257C373 175 464 142 568 167" opacity="0.61"/>
+                            <path d="M23 377C145 487 273 376 347 255C380 179 467 149 570 169" opacity="0.68"/>
+                            <path d="M23 379C147 488 272 367 351 254C386 183 470 157 572 171" opacity="0.74"/>
+                            <path d="M23 381C149 488 271 358 355 253C392 187 473 164 573 173" opacity="0.78"/>
+                            <path d="M23 384C151 489 271 349 359 252C399 191 477 172 575 175" opacity="0.79"/>
+                            <path d="M23 386C152 490 270 340 362 250C405 194 480 179 577 176" opacity="0.78"/>
+                            <path d="M23 388C154 490 269 331 366 249C411 198 483 187 578 178" opacity="0.74"/>
+                            <path d="M23 390C156 491 268 322 370 248C417 202 486 194 580 180" opacity="0.68"/>
+                            <path d="M23 392C157 492 267 313 374 246C424 206 489 202 582 182" opacity="0.61"/>
+                            <path d="M22 394C159 492 266 304 378 245C430 210 492 209 583 184" opacity="0.52"/>
+                            <path d="M22 396C161 493 265 295 382 244C436 214 495 217 585 186" opacity="0.43"/>
+                            <path d="M22 398C163 494 264 286 386 243C442 218 498 224 587 187" opacity="0.34"/>
+                            <path d="M22 400C164 494 263 277 390 241C449 222 501 232 588 189" opacity="0.26"/>
+                            <path d="M22 402C166 495 262 268 394 240C455 226 504 239 590 191" opacity="0.21"/>
+                        </g>
+                        <g class="ribbon ribbon-2" stroke="url(#ribbon-ink)">
+                            <path d="M28 342C166 277 241 427 336 346C409 282 433 120 550 99" opacity="0.21"/>
+                            <path d="M28 343C164 279 237 423 335 349C413 290 437 122 554 101" opacity="0.30"/>
+                            <path d="M27 344C161 280 232 419 334 353C418 299 441 125 558 102" opacity="0.43"/>
+                            <path d="M27 345C159 282 228 415 332 356C422 307 445 127 561 104" opacity="0.57"/>
+                            <path d="M26 345C156 283 223 410 331 359C426 315 448 130 565 106" opacity="0.68"/>
+                            <path d="M26 346C154 285 219 406 330 363C430 324 452 132 569 107" opacity="0.76"/>
+                            <path d="M26 347C151 286 214 402 329 366C435 332 456 135 573 109" opacity="0.79"/>
+                            <path d="M25 348C149 288 210 398 327 369C439 340 460 137 576 111" opacity="0.76"/>
+                            <path d="M25 349C146 289 205 394 326 373C443 349 464 139 580 112" opacity="0.68"/>
+                            <path d="M24 350C144 291 201 390 325 376C447 357 468 142 584 114" opacity="0.57"/>
+                            <path d="M24 350C141 292 196 385 324 379C452 365 471 144 588 116" opacity="0.43"/>
+                            <path d="M23 351C139 294 192 381 322 383C456 374 475 147 591 117" opacity="0.30"/>
+                            <path d="M23 352C136 295 187 377 321 386C460 382 479 149 595 119" opacity="0.21"/>
+                        </g>
+                        <g class="ribbon ribbon-3" stroke="url(#ribbon-ink)">
+                            <path d="M78 445C153 359 168 188 324 207C452 222 532 183 566 73" opacity="0.21"/>
+                            <path d="M81 447C159 355 174 184 327 203C455 219 529 176 567 71" opacity="0.32"/>
+                            <path d="M84 449C165 351 180 181 330 200C458 217 525 170 567 69" opacity="0.49"/>
+                            <path d="M87 451C170 347 186 177 332 196C461 214 522 163 568 67" opacity="0.64"/>
+                            <path d="M90 453C176 343 192 174 335 192C464 212 519 156 568 65" opacity="0.75"/>
+                            <path d="M94 455C182 339 198 170 338 189C468 209 516 150 569 63" opacity="0.79"/>
+                            <path d="M97 457C188 335 203 166 341 185C471 206 512 143 570 61" opacity="0.75"/>
+                            <path d="M100 459C194 331 209 163 344 181C474 204 509 136 570 59" opacity="0.64"/>
+                            <path d="M103 461C199 327 215 159 346 177C477 201 506 129 571 57" opacity="0.49"/>
+                            <path d="M106 463C205 323 221 156 349 174C480 199 502 123 571 55" opacity="0.32"/>
+                            <path d="M109 465C211 319 227 152 352 170C483 196 499 116 572 53" opacity="0.21"/>
+                        </g>
+                    <path class="ribbon-trace" pathLength="1" d="M24 365C135 483 279 430 323 263C342 155 449 104 560 158"/>
+                    <g class="constellation-links">
+                        <path pathLength="1" d="M124 77 208 132 328 204 436 70 507 64M328 204l74 255 122-32"/>
+                        <use href="#icon-star" x="201" y="125" width="14" height="14"/>
+                        <use href="#icon-star" x="425" y="59" width="22" height="22"/>
+                        <use href="#icon-star" x="396" y="453" width="12" height="12"/>
+                    </g>
+                    <g class="scene-star">
+                        <use href="#icon-star" x="274" y="150" width="108" height="108"/>
+                        <use href="#icon-star" x="483" y="142" width="26" height="26" opacity=".8"/>
+                        <use href="#icon-star" x="131" y="319" width="18" height="18" opacity=".67"/>
+                    </g>
+                </svg>
+            </div>
+        </section>
+        <section class="section" id="experiencia" aria-labelledby="experience-title">
+            <div class="section-heading">
+                <h2 id="experience-title">Tu espacio <em>de trabajo.</em></h2>
+                <p>Prueba una conversación en IstarClaw o consulta la actividad de ejemplo de IstarCloud.</p>
+            </div>
+            <div class="workspace">
+                <div class="workspace-top">
+                    <div class="workspace-tabs" role="group" aria-label="Productos Istar">
+                        <span class="selection-indicator" aria-hidden="true"></span>
+                        <button class="workspace-tab" id="claw-tab" type="button" aria-controls="claw-panel" aria-pressed="true">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-message"/></svg>IstarClaw
+                        </button>
+                        <button class="workspace-tab" id="cloud-tab" type="button" aria-controls="cloud-panel" aria-pressed="false">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-cloud"/></svg>IstarCloud
+                        </button>
+                    </div>
+                    <span class="demo-label">Demo local</span>
+                </div>
+                <section class="workspace-panel claw-panel" id="claw-panel" aria-labelledby="claw-tab">
+                    <div class="panel-title">
+                        <div class="product-heading"><span class="product-icon"><svg class="icon" aria-hidden="true"><use href="#icon-message"/></svg></span><h3>Conversación</h3></div>
+                        <button class="icon-button" type="button" id="reset-chat" aria-label="Reiniciar conversación" title="Reiniciar conversación" disabled>
+                            <svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg>
+                        </button>
+                    </div>
+                    <div class="chat-empty" id="chat-empty">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-star"/></svg>
+                        <h4>¿Qué quieres hacer hoy?</h4>
+                        <p>Elige una idea o escribe tu propio mensaje. Las respuestas se simulan en este navegador.</p>
+                        <div class="suggestions">
+                            <button class="button suggestion" type="button" data-example="Quiero organizar un proyecto.">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-layers"/></svg>Organizar un proyecto
+                            </button>
+                            <button class="button suggestion" type="button" data-example="Quiero explorar una idea.">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-star"/></svg>Explorar una idea
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chat-log" id="chat-log" role="log" aria-label="Mensajes de demostración"></div>
+                    <form class="composer glass" id="chat-form">
+                        <svg class="icon composer-icon" aria-hidden="true"><use href="#icon-star"/></svg>
+                        <label class="sr-only" for="message">Mensaje de demostración</label>
+                        <input id="message" type="text" maxlength="400" placeholder="Escribe un mensaje de prueba…" autocomplete="off" required>
+                        <button class="send-button" type="submit" aria-label="Enviar mensaje">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg>
+                        </button>
+                    </form>
+                </section>
+                <section class="workspace-panel cloud-panel" id="cloud-panel" aria-labelledby="cloud-tab" hidden>
+                    <div class="panel-title">
+                        <div class="product-heading"><span class="product-icon"><svg class="icon" aria-hidden="true"><use href="#icon-device"/></svg></span><h3>Actividad de proyectos</h3></div>
+                        <div class="periods" role="group" aria-label="Período de actividad">
+                            <button type="button" data-period="7" aria-pressed="true">7 días</button>
+                            <button type="button" data-period="30" aria-pressed="false">30 días</button>
+                        </div>
+                    </div>
+                    <div class="cloud-summary" aria-live="polite" aria-atomic="true"><strong id="activity-total">24</strong><span>eventos de ejemplo</span></div>
+                    <p class="chart-unit" id="chart-unit">Eventos por día</p>
+                    <svg class="chart" viewBox="0 0 600 142" preserveAspectRatio="none" role="img" aria-labelledby="chart-description">
+                        <title id="chart-description">Actividad de ejemplo durante los últimos 7 días</title>
+                        <defs>
+                            <linearGradient id="chart-fill" x2="0" y2="1">
+                                <stop stop-color="currentColor" stop-opacity=".23"/><stop offset="1" stop-color="currentColor" stop-opacity=".01"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="chart-grid" d="M0 22h600M0 60h600M0 98h600M0 140h600"/>
+                        <path id="chart-area" class="chart-area" fill="url(#chart-fill)" d="M0 115 100 89 200 103 300 60 400 72 500 40 600 52V140H0Z"/>
+                        <path id="chart-line" class="chart-line" pathLength="1" d="M0 115 100 89 200 103 300 60 400 72 500 40 600 52"/>
+                        <g id="chart-marker" class="chart-marker" aria-hidden="true">
+                            <line y1="8" y2="140"/><circle r="5"/>
+                        </g>
+                    </svg>
+                    <div class="chart-labels" aria-hidden="true"><span id="chart-start">Hace 7 días</span><span>Hoy</span></div>
+                    <div class="chart-explore">
+                        <label for="chart-point"><svg class="icon" aria-hidden="true"><use href="#icon-pulse"/></svg>Explorar actividad</label>
+                        <input id="chart-point" type="range" min="0" max="6" value="6" aria-describedby="chart-point-value">
+                        <output id="chart-point-value" for="chart-point"></output>
+                    </div>
+                </section>
+            </div>
+        </section>
+        <section class="section principles" id="principios" aria-labelledby="principles-title">
+            <div class="section-heading">
+                <h2 id="principles-title">Una identidad,<br><em>distintos ritmos.</em></h2>
+                <p>Reconoce Istar por la estrella, el verde salvia y la forma en que responde al interactuar.</p>
+            </div>
+            <div class="principles-grid">
+                <article><svg class="icon" aria-hidden="true"><use href="#icon-layers"/></svg><h3>Superficies legibles</h3><p>Grafito o blanco cálido para las áreas de trabajo.</p></article>
+                <article><svg class="icon" aria-hidden="true"><use href="#icon-glass"/></svg><h3>Vidrio donde orienta</h3><p>Transparencia en controles y capas flotantes.</p></article>
+                <article><svg class="icon" aria-hidden="true"><use href="#icon-motion"/></svg><h3>Movimiento adaptable</h3><p>Una respuesta breve al actuar y más profundidad al explorar.</p></article>
+            </div>
+        </section>
+    </main>
+    <footer class="footer">
+        <a class="brand" href="#inicio" aria-label="Volver al inicio de Istar">
+            <svg class="icon brand-icon" aria-hidden="true"><use href="#icon-star"/></svg>
+            <span>istar<span class="brand-period">.</span></span>
+        </a>
+        <a class="back-top" href="#inicio">Volver arriba<svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg></a>
+    </footer>
+</body>
+</html>
