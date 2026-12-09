@@ -3,6 +3,8 @@ name: istar-code-format
 description: "Apply a project's code format standards to generated code. Use BEFORE writing code when the project defines formatting references: match indentation, naming, comments, structure, and error-handling patterns from the project's example files. Triggers on 'format code', 'follow my standards', or 'match the example'."
 ---
 
+> **Scope:** Portable public template for third parties — agnostic, with no paths from this hub. The hub variant that points to IstarFormat lives at the repository root in `Skills/istar-code-format/`.
+
 # Code Format Skill (Portable Template)
 
 ## Purpose

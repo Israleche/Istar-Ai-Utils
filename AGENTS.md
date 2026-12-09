@@ -4,9 +4,10 @@ Instructions for AI agents and humans working in THIS repository.
 
 ## Scope
 
-- Kernel changes: edit `agents/istar-code.md`, then sync the copy-ready
-  distribution file: copy it to `istar-code.md` at the repo root (identical
-  content, no divergence).
+- Kernel changes: edit `agents/istar-code.md`, then run
+  `pwsh -File scripts/sync-kernel.ps1` from `Agents/` to sync the copy-ready
+  distribution file `istar-code.md` at the repo root (identical content, no
+  divergence); the hub `scripts/verify.ps1` checks both hashes match.
 - Specialist/team changes: edit the single file under `agents/`.
 - Skill changes: edit `skills/istar-code-format/SKILL.md`.
 - Every code/config/agent change updates `CHANGELOG.md` in the SAME iteration.
