@@ -27,6 +27,30 @@
   "default_agent": "IstarCode",
   "agents": {
     "canonical_distribution": "./Agents/agents",
+    "distribution_path": "./Agents/agents",
+    "distribution_ids": [
+      "architect",
+      "debugger",
+      "doc-writer",
+      "explorer",
+      "fixer",
+      "general",
+      "istar",
+      "istar-auto",
+      "istar-code",
+      "istar-context",
+      "istar-memory",
+      "istar-pilot",
+      "istar-read",
+      "istar-search",
+      "istar-think",
+      "istar-tutor",
+      "istar-vision",
+      "reviewer",
+      "shipper",
+      "test-engineer"
+    ],
+    "ids_source": "Global live OpenCode agents (C:/Users/Isra/.config/opencode/agents/*.md); NOT the hub distribution under canonical_distribution - use distribution_ids for Agents/agents/*.md",
     "ids": [
       "architect",
       "debugger",
@@ -180,6 +204,11 @@
       ]
     },
     "source_of_definitions": "C:/Users/Isra/.config/opencode/opencode.json",
+    "local_project": {
+      "istar-control": {
+        "config": "./opencode.json"
+      }
+    },
     "runtime": {
       "firecrawl": {
         "type": "remote",
@@ -268,18 +297,18 @@
           "S:\\Tools\\mcp\\oci-jopsis.cmd"
         ],
         "environment": {
-          "PYTHONPATH": "S:\\Proyectos\\MCP-Server-OCI",
-          "OCI_CONFIG_FILE": "C:\\Users\\isral\\.oci\\config-recovery"
+          "PYTHONPATH": "S:\\Proyectos\\IstarClaw\\MCP-Server-OCI",
+          "OCI_CONFIG_FILE": "C:\\Users\\Isra\\.oci\\config"
         }
       },
       "oci-oracle": {
         "type": "local",
         "disabled": true,
         "command": [
-          "C:\\Users\\isral\\AppData\\Local\\mcp-venvs\\oci-oracle\\oci-oracle.cmd"
+          "S:\\Tools\\mcp\\oci-oracle.cmd"
         ],
         "environment": {
-          "OCI_CONFIG_FILE": "C:\\Users\\isral\\.oci\\config-recovery"
+          "OCI_CONFIG_FILE": "C:\\Users\\Isra\\.oci\\config"
         }
       },
       "github": {
@@ -312,7 +341,7 @@
           "@coding-solo/godot-mcp"
         ],
         "environment": {
-          "GODOT_PATH": "S:\\Proyectos\\Istar-SM63\\herramientas\\godot\\Godot_v4.7.2-stable_win64.exe"
+          "GODOT_PATH": "S:\\Proyectos\\Istar Games\\Istar-SM63\\herramientas\\godot\\Godot_v4.7.2-stable_win64.exe"
         }
       },
       "godot-mcp-toolkit": {
@@ -324,7 +353,7 @@
           "@npgamedev/godot-mcp-server"
         ],
         "environment": {
-          "GODOT_MCP_PROJECT_PATH": "S:\\Proyectos\\Istar-SM63\\05-remaster-godot"
+          "GODOT_MCP_PROJECT_PATH": "S:\\Proyectos\\Istar Games\\Istar-SM63\\05-remaster-godot"
         }
       },
       "tavily": {
@@ -332,7 +361,7 @@
         "disabled": false,
         "url": "https://mcp.tavily.com/mcp/",
         "headers": {
-          "Authorization": "Bearer {file:C:/Users/isral/.config/opencode/secrets/tavily.key}"
+          "Authorization": "Bearer {file:C:/Users/Isra/.config/opencode/secrets/tavily.key}"
         }
       },
       "exa": {
@@ -344,7 +373,6 @@
   },
   "instructions": [
     "AGENTS.md",
-    "hooks/post-task-reflection.md",
     "docs/opencode-best-practices.md"
   ],
   "permissions": {
@@ -408,7 +436,7 @@
       "buffer": 15000
     },
     "worktree": {
-      "directory": "C:/Users/isral/AppData/Local/Temp/opencode/worktrees"
+      "directory": "C:/Users/Isra/AppData/Local/Temp/opencode/worktrees"
     }
   },
   "verification": {
