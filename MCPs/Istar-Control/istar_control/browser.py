@@ -113,9 +113,7 @@ class BrowserSession:
         except Exception:
             raise BrowserError("Back navigation failed") from None
 
-    async def aria_snapshot(
-        self, selector: str = "body", *, max_chars: int = 4000
-    ) -> str:
+    async def aria_snapshot(self, selector: str = "body", *, max_chars: int = 4000) -> str:
         selector = _selector(selector)
         if (
             isinstance(max_chars, bool)
@@ -125,9 +123,7 @@ class BrowserSession:
             raise ValueError("max_chars must be an integer between 1 and 20000")
         page = self._active_page()
         try:
-            return (await page.locator(selector).aria_snapshot(timeout=5000))[
-                :max_chars
-            ]
+            return (await page.locator(selector).aria_snapshot(timeout=5000))[:max_chars]
         except Exception:
             raise BrowserError("ARIA snapshot failed") from None
 
@@ -138,9 +134,7 @@ class BrowserSession:
             or len(key) > 100
             or any(ord(c) < 32 or ord(c) == 127 for c in key)
         ):
-            raise ValueError(
-                "key must be a non-empty key expression of at most 100 characters"
-            )
+            raise ValueError("key must be a non-empty key expression of at most 100 characters")
         page = self._active_page()
         try:
             await page.keyboard.press(key)
@@ -217,7 +211,14 @@ class BrowserSession:
                 await asyncio.shield(task)
             except asyncio.CancelledError:
                 cancelled = True
-        failed = task.result()
+        try:
+            failed = task.result()
+        except asyncio.CancelledError:
+            if self._cleanup_task is task:
+                self._cleanup_task = None
+            if cancelled:
+                raise
+            raise BrowserError("Session cleanup failed") from None
         if self._cleanup_task is task:
             self._cleanup_task = None
         if cancelled:

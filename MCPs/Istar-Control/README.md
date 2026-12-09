@@ -15,13 +15,13 @@ uv run playwright install chromium
 
 ## OpenCode configuration
 
-The project root is `S:\Proyectos\Istar-Ai-Utils`. Its `opencode.json` registers `istar-control` under the OpenCode V2 `mcp.servers` configuration, using the Python executable in this project's `.venv` and `MCPs/Istar-Control` as its working directory. The paths are absolute and must be changed if the project moves. This is project configuration, not a global installation. OpenCode discovers it when working in the project scope; verify the connection in your OpenCode session. See [V2 MCP configuration](https://opencode.ai/v2/docs/mcp-servers/) and [V1 migration](https://opencode.ai/v2/docs/migrate-v1).
+The project root is `S:\Proyectos\Istar-Ai-Utils`. Its `opencode.json` registers `istar-control` under the OpenCode V2 `mcp.servers` configuration, using the Python313 `uv.exe` executable (`uv run` resolves this project's virtual environment) and `MCPs/Istar-Control` as its absolute working directory. The paths are absolute and must be changed if the project moves. This is project configuration, not a global installation. OpenCode discovers it when working in the project scope; verify the connection in your OpenCode session. See [V2 MCP configuration](https://opencode.ai/v2/docs/mcp-servers/) and [V1 migration](https://opencode.ai/v2/docs/migrate-v1).
 
 The MCP server is not an OpenCode Desktop GUI plugin. The separate [GUI plugin API](https://opencode.ai/v2/docs/build/plugins/gui) is experimental. The project ships an optional companion plugin at `Plugins/istar-control-panel` that publishes the server's activity status to OpenCode; it is an observer only. Desktop input attempts display a best-effort, non-activating indicator with an action and HWND. It can be obscured and is not an authorization control; `COMPLETED` means the call ended, not that the application responded.
 
 ## Activity status and the OpenCode companion
 
-Every desktop or browser action publishes a small status file, by default `%LOCALAPPDATA%`/`~/.local/share/opencode/istar-control/status.json` (override with `ISTAR_CONTROL_STATUS_PATH`). It contains only the action, state, target handle, window title, process id and timestamp. Typed text, screenshots and credentials are never written to it, and the allowed operation names are fixed.
+Every desktop or browser action publishes a small status file: `ISTAR_CONTROL_STATUS_PATH` when set, else `$XDG_DATA_HOME/opencode/istar-control/status.json`, else `~/.local/share/opencode/istar-control/status.json`. It contains only the action, state, target handle, window title, process id and timestamp. Typed text, screenshots and credentials are never written to it, and the allowed operation names are fixed.
 
 The companion plugin reads that file and exposes it read-only over plugin RPC as `istar-control.status`. It cannot inject input, approve an action or stop the server. The RPC is registered per location, so an HTTP caller must pass the location:
 

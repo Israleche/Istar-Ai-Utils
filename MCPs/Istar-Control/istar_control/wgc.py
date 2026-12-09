@@ -105,9 +105,9 @@ def _capture_one(hwnd: int) -> bytes:
     # Synchronous start owns and cleans up native capture before returning. The
     # parent kills the entire worker if startup or shutdown ever blocks.
     capture.start()
-    if len(frames) != 1:
+    if not frames:
         raise RuntimeError("No frame")
-    width, height, pixels = frames.pop()
+    width, height, pixels = frames[0]
     if len(pixels) != width * height * 4:
         raise ValueError("Invalid frame buffer")
     image = Image.frombytes("RGBA", (width, height), pixels, "raw", "BGRA")

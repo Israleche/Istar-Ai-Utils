@@ -10,6 +10,7 @@ import ctypes
 import math
 import sys
 import time
+from collections.abc import Callable
 from contextlib import contextmanager
 from ctypes import wintypes
 from dataclasses import dataclass
@@ -17,6 +18,16 @@ from dataclasses import dataclass
 
 class DesktopError(RuntimeError):
     """A window operation failed or could not be safely targeted."""
+
+
+def _release(action: Callable[[], None], error: BaseException | None) -> None:
+    """Run a release step, attaching a failure to an in-flight error instead of masking it."""
+    try:
+        action()
+    except Exception as release_error:
+        if error is None:
+            raise
+        error.add_note(f"release failed: {release_error}")
 
 
 @dataclass(frozen=True)
@@ -109,9 +120,7 @@ class Desktop:
             raise DesktopError("Windows is required")
         self._user32 = ctypes.WinDLL("user32", use_last_error=True)
         u = self._user32
-        self._callback_type = ctypes.WINFUNCTYPE(
-            wintypes.BOOL, wintypes.HWND, wintypes.LPARAM
-        )
+        self._callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
         signatures = {
             "EnumWindows": ([self._callback_type, wintypes.LPARAM], wintypes.BOOL),
             "IsWindow": ([wintypes.HWND], wintypes.BOOL),
@@ -164,11 +173,17 @@ class Desktop:
         previous = self._set_thread_dpi(ctypes.c_void_p(-4))
         if not previous:
             raise DesktopError("could not set per-monitor DPI awareness")
+        error: BaseException | None = None
         try:
             yield
+        except BaseException as exc:
+            error = exc
+            raise
         finally:
             if not self._set_thread_dpi(previous):
-                raise DesktopError("could not restore thread DPI awareness")
+                if error is None:
+                    raise DesktopError("could not restore thread DPI awareness")
+                error.add_note("could not restore thread DPI awareness")
 
     def _valid(self, hwnd: int) -> None:
         if (
@@ -274,11 +289,7 @@ class Desktop:
             raise ValueError("key must be a supported key name")
         name = key.upper()
         vk = _KEYS.get(name)
-        if (
-            vk is None
-            and len(name) == 1
-            and name in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        ):
+        if vk is None and len(name) == 1 and name in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
             vk = ord(name)
         if vk is None:
             raise ValueError("unsupported key")
@@ -291,10 +302,14 @@ class Desktop:
         up = _INPUT(type=1, ki=_KEYBDINPUT(0, scan, flags | 0x0002, 0, 0))
         self._foreground(hwnd)
         self._send(down)
+        error: BaseException | None = None
         try:
             self._hold(hwnd, duration)
+        except BaseException as exc:
+            error = exc
+            raise
         finally:
-            self._send(up)
+            _release(lambda: self._send(up), error)
 
     def press_keys(self, hwnd: int, keys: list[str], duration: float = 0.05) -> None:
         """Hold 1–4 distinct physical keys for at most two seconds.
@@ -313,11 +328,7 @@ class Desktop:
                 raise ValueError("key must be a supported key name")
             name = key.upper()
             vk = _KEYS.get(name)
-            if (
-                vk is None
-                and len(name) == 1
-                and name in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-            ):
+            if vk is None and len(name) == 1 and name in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
                 vk = ord(name)
             if vk is None:
                 raise ValueError("unsupported key")
@@ -385,10 +396,14 @@ class Desktop:
             up = _INPUT(type=1, ki=_KEYBDINPUT(0, unit, 0x0006, 0, 0))
             self._foreground(hwnd)
             self._send(down)
+            error: BaseException | None = None
             try:
                 self._foreground(hwnd)
+            except BaseException as exc:
+                error = exc
+                raise
             finally:
-                self._send(up)
+                _release(lambda value=up: self._send(value), error)
 
     def click(
         self, hwnd: int, x: int, y: int, button: str = "left", duration: float = 0.05
@@ -415,10 +430,14 @@ class Desktop:
         sent = u.SendInput(2, batch, ctypes.sizeof(_INPUT))
         if sent != 2:
             raise DesktopError(f"SendInput mouse batch incomplete ({sent}/2)")
+        error: BaseException | None = None
         try:
             self._hold(hwnd, duration)
+        except BaseException as exc:
+            error = exc
+            raise
         finally:
-            self._send(up)
+            _release(lambda: self._send(up), error)
 
     def _mouse_move_event(self, hwnd, x, y):
         """Validate one client point and construct a virtual-desktop move."""
@@ -445,9 +464,7 @@ class Desktop:
         clip = wintypes.RECT()
         if not u.GetClipCursor(ctypes.byref(clip)):
             raise DesktopError("GetClipCursor failed")
-        if not (
-            clip.left <= point.x < clip.right and clip.top <= point.y < clip.bottom
-        ):
+        if not (clip.left <= point.x < clip.right and clip.top <= point.y < clip.bottom):
             raise DesktopError("target point is outside cursor clipping rectangle")
         nx = ((point.x - left) * 65536 + width - 1) // width
         ny = ((point.y - top) * 65536 + height - 1) // height
@@ -462,26 +479,18 @@ class Desktop:
 
     def scroll(self, hwnd: int, x: int, y: int, delta: int) -> None:
         """Move and scroll vertically by -1200..1200 wheel units (nonzero)."""
-        if (
-            not isinstance(delta, int)
-            or isinstance(delta, bool)
-            or not 0 < abs(delta) <= 1200
-        ):
+        if not isinstance(delta, int) or isinstance(delta, bool) or not 0 < abs(delta) <= 1200:
             raise ValueError("delta must be a nonzero integer between -1200 and 1200")
         with self._physical_pixels():
             move = self._mouse_move_event(hwnd, x, y)
-            wheel = _INPUT(
-                type=0, mi=_MOUSEINPUT(0, 0, delta & 0xFFFFFFFF, 0x0800, 0, 0)
-            )
+            wheel = _INPUT(type=0, mi=_MOUSEINPUT(0, 0, delta & 0xFFFFFFFF, 0x0800, 0, 0))
             self._foreground(hwnd)
             batch = (_INPUT * 2)(move, wheel)
             sent = self._user32.SendInput(2, batch, ctypes.sizeof(_INPUT))
             if sent != 2:
                 raise DesktopError(f"SendInput mouse batch incomplete ({sent}/2)")
 
-    def drag(
-        self, hwnd: int, x1: int, y1: int, x2: int, y2: int, button: str = "left"
-    ) -> None:
+    def drag(self, hwnd: int, x1: int, y1: int, x2: int, y2: int, button: str = "left") -> None:
         """Drag at most 256 pixels along a checked path, releasing even on interruption.
 
         Global input, mouse capture, focus and hit-testing can change between checks;

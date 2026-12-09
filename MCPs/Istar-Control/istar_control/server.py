@@ -45,7 +45,10 @@ async def lifespan(_server):
         yield {}
     finally:
         async with browser_lock:
-            await browser.close()
+            try:
+                await browser.close()
+            except Exception:
+                logging.warning("Browser cleanup failed during shutdown")
 
 
 server = FastMCP(
@@ -206,10 +209,16 @@ async def _desktop_call(operation, *args):
         try:
             return await asyncio.shield(task)
         except asyncio.CancelledError:
-            try:
-                await task
-            except Exception as error:
-                raise asyncio.CancelledError() from error
+            # A second cancellation must not release the lock while the worker
+            # thread is still injecting input: absorb cancellations until the
+            # worker finishes, then re-raise.
+            while not task.done():
+                try:
+                    await asyncio.shield(task)
+                except asyncio.CancelledError:
+                    continue
+                except Exception:
+                    break
             raise
 
 

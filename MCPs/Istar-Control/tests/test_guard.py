@@ -168,6 +168,19 @@ def test_session_budget(monkeypatch):
     assert "session limit" in str(error.value).lower()
 
 
+def test_denied_checks_do_not_consume_the_budget(monkeypatch):
+    fake_window(monkeypatch)
+    g = auto_guard(session_actions=2)
+    g.request(123, ["input"])
+    with pytest.raises(guard.GuardError):
+        g.check(123, "capture")  # denied: capability not granted
+    g.check(123, "input")
+    g.check(123, "input")
+    with pytest.raises(guard.GuardError) as error:
+        g.check(123, "input")
+    assert "session limit" in str(error.value).lower()
+
+
 def test_rate_budget(monkeypatch):
     fake_window(monkeypatch)
     g = auto_guard(actions_per_minute=3)

@@ -154,9 +154,7 @@ class Guard:
             except AttributeError:
                 # Test doubles may not expose settable argtypes.
                 pass
-            handle = k.OpenProcess(
-                0x1000, False, pid
-            )  # PROCESS_QUERY_LIMITED_INFORMATION
+            handle = k.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
             if not handle:
                 return None
             size = ctypes.c_ulong(4096)
@@ -184,6 +182,10 @@ class Guard:
         answered; the dialog may stay open on screen and its answer is then
         ignored. ``timeout=None`` waits for a human decision.
         """
+        if self._stopped:
+            self.audit("consent", hwnd, "denied", reason="stopped")
+            return {"approved": False, "reason": "stopped", "hwnd": hwnd}
+
         caps = self._normalize_capabilities(capabilities)
         ttl = self._normalize_ttl(ttl_seconds)
         pid, title, exe = self._window_identity(hwnd)
@@ -200,17 +202,20 @@ class Guard:
 
         now = time.time()
         with self._lock:
-            self._grants[hwnd] = Grant(
-                hwnd=hwnd,
-                capabilities=frozenset(caps),
-                pid=pid,
-                title=title,
-                created_at=now,
-                expires_at=now + ttl,
-            )
-        self.audit(
-            "consent", hwnd, "granted", capabilities=list(caps), ttl=ttl, method=method
-        )
+            stopped = self._stopped
+            if not stopped:
+                self._grants[hwnd] = Grant(
+                    hwnd=hwnd,
+                    capabilities=frozenset(caps),
+                    pid=pid,
+                    title=title,
+                    created_at=now,
+                    expires_at=now + ttl,
+                )
+        if stopped:
+            self.audit("consent", hwnd, "denied", capabilities=list(caps), reason="stopped")
+            return {"approved": False, "reason": "stopped", "hwnd": hwnd}
+        self.audit("consent", hwnd, "granted", capabilities=list(caps), ttl=ttl, method=method)
         return {
             "approved": True,
             "method": method,
@@ -262,10 +267,7 @@ class Guard:
                 None,
                 message,
                 "Istar-Control - approve control of this window?",
-                4
-                | 32
-                | 0x40000
-                | 0x10000,  # YESNO | ICONQUESTION | TOPMOST | SETFOREGROUND
+                4 | 32 | 0x40000 | 0x10000,  # YESNO | ICONQUESTION | TOPMOST | SETFOREGROUND
             )
             return result == 6  # IDYES
 
@@ -289,16 +291,12 @@ class Guard:
             raise ValueError(f"unsupported capability: {capability}")
         with self._lock:
             if self._stopped:
-                raise GuardError(
-                    "Istar-Control is stopped; call control_resume to continue"
-                )
+                raise GuardError("Istar-Control is stopped; call control_resume to continue")
             self._enforce_budget()
             grant = self._grants.get(int(hwnd)) if isinstance(hwnd, int) else None
             if grant is None:
                 if not self._auto_approve:
-                    raise GuardError(
-                        f"no grant for window {hwnd}; call control_request first"
-                    )
+                    raise GuardError(f"no grant for window {hwnd}; call control_request first")
                 pid, title, exe = self._window_identity(int(hwnd))
                 now = time.time()
                 grant = Grant(
@@ -335,6 +333,7 @@ class Guard:
                     f"grant for window {hwnd} does not include capability {capability}"
                 )
             grant.actions_used += 1
+            self._charge_budget()
 
     def _enforce_budget(self):
         now = time.time()
@@ -344,11 +343,13 @@ class Guard:
                 f"session limit of {self._session_limit} actions reached; restart the session or raise the limit"
             )
         if len(self._limits.recent) >= self._minute_limit:
-            raise GuardError(
-                f"rate limit of {self._minute_limit} actions per minute reached"
-            )
+            raise GuardError(f"rate limit of {self._minute_limit} actions per minute reached")
+
+    def _charge_budget(self):
+        # Charge only an authorized action: a denied check must not consume
+        # the session or minute budget.
         self._limits.session_actions += 1
-        self._limits.recent.append(now)
+        self._limits.recent.append(time.time())
 
     # -------------------------------------------------------------------- stop
 

@@ -21,9 +21,10 @@ _ORIGINAL_WINDOW_IDENTITY = guard_module.Guard._window_identity
 class StdioTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         os.environ["ISTAR_CONTROL_AUTO_APPROVE"] = "1"
-        os.environ["ISTAR_CONTROL_DATA_DIR"] = tempfile.mkdtemp(
-            prefix="istar-control-test-"
-        )
+        os.environ["ISTAR_CONTROL_DATA_DIR"] = tempfile.mkdtemp(prefix="istar-control-test-")
+        # Each test gets its own event loop; an asyncio.Lock binds to the
+        # first loop that uses it, so reset the module lock per test.
+        server.desktop_lock = asyncio.Lock()
         guard_module.reset_guard()
         guard_module.Guard._window_identity = staticmethod(
             lambda hwnd: (4242, "Test Window", "test.exe")
@@ -48,9 +49,31 @@ class StdioTests(unittest.IsolatedAsyncioTestCase):
         first = asyncio.create_task(server._desktop_call(hold))
         self.assertTrue(await asyncio.to_thread(started.wait, 1))
         first.cancel()
-        second = asyncio.create_task(
-            server._desktop_call(lambda: calls.append("second"))
-        )
+        second = asyncio.create_task(server._desktop_call(lambda: calls.append("second")))
+        await asyncio.sleep(0.02)
+        self.assertEqual(calls, [])
+        release.set()
+        with self.assertRaises(asyncio.CancelledError):
+            await first
+        await second
+        self.assertEqual(calls, ["released", "second"])
+
+    async def test_desktop_worker_keeps_lock_after_a_second_cancel(self):
+        started = threading.Event()
+        release = threading.Event()
+        calls = []
+
+        def hold():
+            started.set()
+            release.wait(2)
+            calls.append("released")
+
+        first = asyncio.create_task(server._desktop_call(hold))
+        self.assertTrue(await asyncio.to_thread(started.wait, 1))
+        first.cancel()
+        await asyncio.sleep(0.01)
+        first.cancel()
+        second = asyncio.create_task(server._desktop_call(lambda: calls.append("second")))
         await asyncio.sleep(0.02)
         self.assertEqual(calls, [])
         release.set()
@@ -89,9 +112,7 @@ server.main()
             args=["-c", script],
             env={
                 "ISTAR_CONTROL_AUTO_APPROVE": "1",
-                "ISTAR_CONTROL_DATA_DIR": tempfile.mkdtemp(
-                    prefix="istar-control-child-"
-                ),
+                "ISTAR_CONTROL_DATA_DIR": tempfile.mkdtemp(prefix="istar-control-child-"),
             },
         )
         async with stdio_client(params) as (reader, writer):
@@ -113,9 +134,7 @@ server.main()
                 )
 
     async def test_initialize_list_and_call_errors(self):
-        params = StdioServerParameters(
-            command=sys.executable, args=["-m", "istar_control.server"]
-        )
+        params = StdioServerParameters(command=sys.executable, args=["-m", "istar_control.server"])
         async with stdio_client(params) as (reader, writer):
             async with ClientSession(reader, writer) as session:
                 initialized = await session.initialize()
@@ -124,9 +143,7 @@ server.main()
                 resource = await session.read_resource("istar-control://guide")
                 self.assertIn("focus", resource.contents[0].text.lower())
                 prompts = await session.list_prompts()
-                self.assertIn(
-                    "computer_use_workflow", {p.name for p in prompts.prompts}
-                )
+                self.assertIn("computer_use_workflow", {p.name for p in prompts.prompts})
                 listed = await session.list_tools()
                 names = {tool.name for tool in listed.tools}
                 self.assertTrue(
@@ -173,9 +190,7 @@ server.main()
                 result = await session.call_tool("browser_snapshot", {})
                 self.assertTrue(result.isError)
                 self.assertIn("not open", result.content[0].text)
-                result = await session.call_tool(
-                    "browser_open", {"url": "file:///secret"}
-                )
+                result = await session.call_tool("browser_open", {"url": "file:///secret"})
                 self.assertTrue(result.isError)
                 self.assertIn("HTTP(S)", result.content[0].text)
                 result = await session.call_tool("desktop_click", {"hwnd": 1})

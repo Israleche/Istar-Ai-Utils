@@ -112,7 +112,7 @@ def read_status() -> dict:
     """Read the last published status, or an idle status when none exists."""
     path = status_path()
     try:
-        raw = path.read_bytes()
+        size = path.stat().st_size
     except FileNotFoundError:
         return {
             "server": "Istar-Control",
@@ -126,8 +126,12 @@ def read_status() -> dict:
         }
     except OSError as error:
         raise BridgeError("Unable to read the control status") from error
-    if len(raw) > MAX_STATUS_BYTES:
+    if size > MAX_STATUS_BYTES:
         raise BridgeError("Control status file is unexpectedly large")
+    try:
+        raw = path.read_bytes()
+    except OSError as error:
+        raise BridgeError("Unable to read the control status") from error
     try:
         data = json.loads(raw)
     except ValueError:

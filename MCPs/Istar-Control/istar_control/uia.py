@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import ctypes
 import sys
-from concurrent.futures import ThreadPoolExecutor
+import threading
 from ctypes import wintypes
 from dataclasses import dataclass
 
@@ -50,8 +50,7 @@ def _validate(target: WindowTarget, selector: Selector | None, limit: int, depth
         ):
             raise ValueError("automation_id must contain 1 to 256 characters")
         if selector.control_type is not None and (
-            type(selector.control_type) is not int
-            or not 50000 <= selector.control_type <= 60000
+            type(selector.control_type) is not int or not 50000 <= selector.control_type <= 60000
         ):
             raise ValueError("invalid control_type")
 
@@ -64,9 +63,7 @@ class _WindowsBackend:
             import comtypes
             import comtypes.client
         except ImportError:
-            raise UIAError(
-                "UI Automation requires the optional comtypes package"
-            ) from None
+            raise UIAError("UI Automation requires the optional comtypes package") from None
         self.comtypes = comtypes
         self.user32 = ctypes.WinDLL("user32", use_last_error=True)
         for name, args, result in (
@@ -201,19 +198,26 @@ def _run(operation, timeout: float = 10.0):
             if initialized:
                 comtypes.CoUninitialize()
 
-    import concurrent.futures
+    box: dict = {}
+    done = threading.Event()
 
-    executor = ThreadPoolExecutor(max_workers=1)
-    try:
-        return executor.submit(worker).result(timeout=timeout)
-    except concurrent.futures.TimeoutError:
-        executor.shutdown(wait=False)
-        raise UIAError(
-            "UI Automation operation timed out; the provider may be stuck"
-        ) from None
-    except BaseException:
-        executor.shutdown(wait=False)
-        raise
+    def run():
+        try:
+            box["value"] = worker()
+        except BaseException as exc:
+            box["error"] = exc
+        finally:
+            done.set()
+
+    # Daemon thread: a stuck UIA provider must never block interpreter exit,
+    # and an abandoned call must not poison the next one.
+    thread = threading.Thread(target=run, name="istar-uia", daemon=True)
+    thread.start()
+    if not done.wait(timeout):
+        raise UIAError("UI Automation operation timed out; the provider may be stuck") from None
+    if "error" in box:
+        raise box["error"]
+    return box["value"]
 
 
 def _check_timeout(timeout):
@@ -223,7 +227,9 @@ def _check_timeout(timeout):
         raise ValueError("timeout must be between 1 and 60 seconds")
 
 
-def observe(target: WindowTarget, *, limit: int = 100, depth: int = 8, timeout: float = 10.0) -> dict:
+def observe(
+    target: WindowTarget, *, limit: int = 100, depth: int = 8, timeout: float = 10.0
+) -> dict:
     """Return bounded control metadata, not values; names may be sensitive."""
     _validate(target, None, limit, depth)
     _check_timeout(timeout)
@@ -233,9 +239,7 @@ def observe(target: WindowTarget, *, limit: int = 100, depth: int = 8, timeout: 
         nodes, truncated = _walk(backend, backend.root(target), limit, depth)
         backend.check(target)
         return {
-            "elements": [
-                {"depth": level, **info} for _, level, info in nodes if info is not None
-            ],
+            "elements": [{"depth": level, **info} for _, level, info in nodes if info is not None],
             "truncated": truncated,
         }
 
@@ -249,14 +253,8 @@ def _single_match(backend, target, selector, limit, depth):
         (element, info)
         for element, _, info in nodes
         if info is not None
-        and (
-            selector.automation_id is None
-            or info["automation_id"] == selector.automation_id
-        )
-        and (
-            selector.control_type is None
-            or info["control_type"] == selector.control_type
-        )
+        and (selector.automation_id is None or info["automation_id"] == selector.automation_id)
+        and (selector.control_type is None or info["control_type"] == selector.control_type)
     ]
     if truncated:
         raise UIAError("search was truncated; uniqueness cannot be established")
