@@ -140,7 +140,7 @@ Notes:
 - Older setups may use the singular `agent/` folder — both spellings are
   accepted for backwards compatibility.
 - See the [OpenCode agents guide](https://opencode.ai/docs/agents/) for
-  per-agent `model`, `temperature`, `steps`, and `permission` overrides.
+  per-agent `model`, `permissions`, `system` and tool settings.
 
 ### Kilo Code
 
@@ -175,6 +175,7 @@ Istar-Agents/
 ├── istar-code.md                 # Flagship kernel (copy-ready, self-contained)
 ├── agents/                       # All agents (flagship copy + specialists + team)
 │   ├── istar-code.md             # (identical to ../istar-code.md — keep in sync)
+│   ├── istar.md
 │   ├── istar-memory.md
 │   ├── istar-pilot.md
 │   ├── istar-search.md

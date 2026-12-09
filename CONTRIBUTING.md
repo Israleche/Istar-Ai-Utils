@@ -23,9 +23,9 @@ Thanks for your interest in improving the Istar Code agent kernel!
    `CHANGELOG.md` entry when the kernel changes.
 5. Run the banned-string check: no absolute paths, usernames, secrets,
    personal data, private topology, or hardcoded model IDs.
-5. Commit using [Conventional Commits](https://www.conventionalcommits.org/):
+6. Commit using [Conventional Commits](https://www.conventionalcommits.org/):
    `type(scope): description`.
-6. Push and open a Pull Request.
+7. Push and open a Pull Request.
 
 ## Style Guide
 

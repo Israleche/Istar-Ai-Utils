@@ -3,13 +3,13 @@
 ## Supported Versions
 
 This repository distributes the Istar Code agent kernel. We support the latest
-released version (`v5.x`) with security-relevant fixes. Older releases are
+released version (`v6.x`) with security-relevant fixes. Older releases are
 provided as-is.
 
 | Version | Supported |
 |---------|-----------|
-| 5.x     | ✅ Yes    |
-| < 5.0   | ❌ No     |
+| 6.x     | Yes       |
+| < 6.0   | No        |
 
 ## Reporting a Vulnerability
 
@@ -31,8 +31,10 @@ within 7 days for confirmed issues.
 Before using the agent:
 
 - Never commit API keys, tokens, or secrets. They are excluded via `.gitignore`.
-- Review the `permissions` block in `istar-code.md` before enabling broad tool
-  access (`bash: allow`, `edit: allow`).
+- Review the effective tool permissions in your host configuration before
+  enabling broad tool access (shell, edit). The kernel declares no
+  `permissions` block; the host decides, and V2 rules use
+  `action`/`resource`/`effect` (for example `shell`, not `bash`).
 - Keep safety rules intact — the kernel's Safety section is non-negotiable.
 
 ## Responsible Disclosure
