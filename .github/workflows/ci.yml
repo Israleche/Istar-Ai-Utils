@@ -22,14 +22,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --extra test --extra wgc
 
-      - name: Compile check
-        run: uv run python -m compileall -q istar_control
-
-      - name: Lint (ruff)
-        run: uvx ruff check .
-
-      - name: Tests
-        run: uv run --extra test --extra wgc python -m pytest -q
+      # Parity by construction: CI and local run the same entrypoint
+      - name: Verify istar-control (local entrypoint)
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        run: pwsh -NoProfile -File scripts/verify.ps1 -Only istar-control
 
   istar-control-panel:
     runs-on: ubuntu-latest
@@ -46,8 +43,53 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Typecheck
-        run: npm run typecheck
+      # Parity by construction: CI and local run the same entrypoint
+      - name: Verify istar-control-panel (local entrypoint)
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        run: pwsh -NoProfile -File scripts/verify.ps1 -Only istar-control-panel
 
-      - name: Tests
-        run: npm test
+  istaroc:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Plugins/IstarOC
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install
+
+      # Parity by construction: CI and local run the same entrypoint
+      - name: Verify istaroc (local entrypoint)
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        run: pwsh -NoProfile -File scripts/verify.ps1 -Only istaroc
+
+  istarformat:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    # tui-testing excluded: needs pywinpty/pyte on a real desktop session; run locally
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        shell: pwsh
+        run: python -m pip install pytest
+
+      # Parity by construction: CI and local run the same entrypoint
+      - name: Verify istarformat (local entrypoint)
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/verify.ps1 -Only istarformat
