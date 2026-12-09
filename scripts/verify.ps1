@@ -17,10 +17,16 @@
                             to the istarformat level below.
       -Only istarformat     Mirrors the CI job `istarformat` in its order:
                             Test-RepoDocs.ps1, validate-skills.ps1,
-                            manifest.test.js, sync-web-assets.mjs --check,
+                            sync-web-assets.mjs --check,
                             Design Lab `npm run check`, IstarFormat Python
                             lint (errors only), skills pytest,
-                            tui-testing pytest (8 checks). The tui-testing
+                            tui-testing pytest (7 checks). The IstarKit
+                            contract tests are deliberately absent here:
+                            they assert against the live opencode config,
+                            the gitignored generated fragment and the
+                            global hidden skills, so they run only in the
+                            local levels (default, hub, -Full). The
+                            tui-testing
                             check is an explicit SKIP, not coverage, when
                             pywinpty/pyte are absent: it counts as PASS and
                             SKIPs the same way in CI, matching ci.yml's
@@ -391,7 +397,9 @@ try {
         # CI job `istarformat`, in CI step order and with CI commands.
         Invoke-Check 'IstarFormat self-check' $checkIstarFormatPwsh
         Invoke-Check 'Skills validation' $checkSkills
-        Invoke-Check 'IstarKit contract tests' $checkManifest
+        # No IstarKit contract tests here: manifest.test.js requires the
+        # live opencode config, the gitignored fragment and global hidden
+        # skills (see header). It still runs in default/hub/-Full locally.
         Invoke-Check 'IstarFormat web assets sync' $checkIstarFormatSync
         Invoke-Check 'IstarFormat Design Lab syntax check' $checkIstarFormatLab
         Invoke-Check 'IstarFormat Python lint (errors)' $checkIstarFormatLint

@@ -51,21 +51,37 @@ jobs:
 
   istaroc:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: Plugins/IstarOC
+    # Plugins/IstarOC is not tracked in this repo yet (local-only plugin),
+    # so a clean checkout has no working directory to install into. The
+    # presence guard keeps the job green (explicit SKIP) until the plugin
+    # is committed; the steps below then activate unchanged.
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check IstarOC presence
+        id: istaroc
+        shell: pwsh
+        run: |
+          if (Test-Path 'Plugins/IstarOC/package.json') {
+            'present=true' >> $env:GITHUB_OUTPUT
+          } else {
+            'present=false' >> $env:GITHUB_OUTPUT
+            Write-Host 'SKIP: Plugins/IstarOC not tracked in repo yet'
+          }
+
       - uses: actions/setup-node@v4
+        if: steps.istaroc.outputs.present == 'true'
         with:
           node-version: "22"
 
       - name: Install dependencies
+        if: steps.istaroc.outputs.present == 'true'
+        working-directory: Plugins/IstarOC
         run: npm install
 
       # Parity by construction: CI and local run the same entrypoint
       - name: Verify istaroc (local entrypoint)
+        if: steps.istaroc.outputs.present == 'true'
         shell: pwsh
         working-directory: ${{ github.workspace }}
         run: pwsh -NoProfile -File scripts/verify.ps1 -Only istaroc
@@ -85,9 +101,16 @@ jobs:
         with:
           python-version: "3.12"
 
+      # verify.ps1 istarformat level runs `uvx ruff` for the Python lint
+      # check; without uv on PATH that check fails in CI (it passes
+      # locally where uv is installed).
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      # PyYAML: Skills/validate-skills.ps1 imports yaml from system python.
       - name: Install pytest
         shell: pwsh
-        run: python -m pip install pytest
+        run: python -m pip install pytest PyYAML
 
       # Parity by construction: CI and local run the same entrypoint
       - name: Verify istarformat (local entrypoint)
