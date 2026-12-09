@@ -36,7 +36,7 @@ Istar-Ai-Utils/
 | `Archive/Plugins/OpenCode-Runtime-Context/` | V1 runtime-context plugin, kept as a design reference | `S:\Proyectos\OpenCode-Runtime-Context` |
 | `IstarKit/` | Canonical manifest, OpenCode adapter and contract tests for the portable configuration layer | created here |
 | `IstarFormat/` | Canonical house format (AGENTS.md, encyclopedias, PS1/Web examples, Frontend design system); verified with its own `Test-RepoDocs.ps1` | merged 2026-11-30 from `S:\Proyectos\Istar-Format` (git subtree) |
-| `Agents/` | Deterministic Markdown agents, canonical v6.1.0 | `S:\Proyectos\Istar-Agents` |
+| `Agents/` | Deterministic Markdown agents, canonical v6.1.0 | flattened 2026-12-09 from `S:\Proyectos\Istar-Agents` (git subtree in hub) |
 | `Editors/Istar-VSCode-Setup/` | Canonical VS Code + Kilo + Copilot BYOK setup | `S:\Proyectos\Istar-VSCode-Setup` |
 | `Editors/Istar-Aider-Installer/` | PowerShell TUI installer for Aider | `S:\Proyectos\Istar-Aider-Installer` |
 | `Tools/FreeAI-Reference/` | Free coding-agent reference, validation scripts and data | `S:\Proyectos\Istar-FreeAI` |
