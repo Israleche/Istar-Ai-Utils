@@ -1,72 +1,67 @@
 # Skills suite
 
-State verified on 2026-11-20. OpenCode lists the ID, name and description of every permitted skill at every model step; only the Markdown body is loaded on demand. With 48 local skills plus a runtime-packaged set, this is a measurable context cost even when no skill is used.
+State verified on 2026-11-30.
 
-## Sources and counts
+## Where skills live
 
-- Local: 48 skill directories under `C:\Users\isral\.config\opencode\skills\`, each with `SKILL.md`.
-- Packaged by the runtime: roughly 26, visible in the model's skill catalog but not editable from the config directory. The exact count comes from the local `istar-ops` reference and was not auditable directly.
-- Hub-local: 6 portable skills under `Istar-Ai-Utils/Skills/`, registered by the root `opencode.json` with `"skills": ["./Skills"]`.
+| Root | Count | Role |
+|---|---:|---|
+| `S:\Proyectos\Istar AI Utils\Skills` | 33 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root |
+| `C:\Users\Isra\.config\opencode\skills` | 48 | Installed global skills |
+| `C:\Users\Isra\.agents\skills` | 49 | Installed agent skills (Anthropic, Strix, office, research) |
+| `S:\Proyectos\Istar AI Utils\IstarFormat\Skills` | 20 | Frozen distribution with its own `Test-RepoDocs.ps1` check; not part of the curated set |
 
-## Visibility controls
+OpenCode lists permitted skills with descriptions unless autoinvocation is disabled. Only the Markdown body is loaded on demand. Discovery stops inside a directory containing `SKILL.md`, so nested reference `SKILL.md` files are not separate skills. Other global IDs remain discoverable; this project does not replace or disable them.
 
-| Mechanism | Effect |
+A runtime `/api/skill` query for the repository root returned 33 directory skills plus the flat `Skills/README.md` registered as `README` without a description (and therefore not advertised). The query returned no skills from the nested `references/` directories. Discovery outside this working directory can differ.
+
+## What changed
+
+The set groups workflows into 33 entries by job. Source material is copied into owner `references/` directories, but complete preservation, license compliance and functional equivalence have not been verified across all resources. The local `Skills.legacy-20261130` backup remains in place.
+
+| Owner | Sources merged |
 |---|---|
-| `metadata.opencode/autoinvoke: false` in frontmatter | Skill is omitted from the model list but remains callable by explicit ID |
-| `permissions: [{ "action": "skill", "resource": "<id>", "effect": "deny" }]` | Blocks the skill entirely; not a visibility-only switch, so it was not used for decluttering |
-| `<project>/.opencode/skills/<id>/SKILL.md` | Project-local skill with higher precedence than global |
-| `skills: ["./dir", "https://..."]` in config | Adds discovery paths or versioned catalogues |
-| Directory name | Determines the skill ID; frontmatter `name` should match it |
+| `security` | 9 Strix/OWASP skills |
+| `frontend-design` | `impeccable`, `apple-design`, `ui-ux-pro-max` |
+| `design-system` | `design-system`, `design`, `brand`, `brand-guidelines`, `ui-styling` |
+| `web-motion` | 7 motion skills |
+| `ui-components` | `shadcn`, `21st-ui`, `kokonutui-components`, `skiper-ui` |
+| `visual-artifacts` | 7 artifact skills |
+| `documentation` | `doc-writer`, `doc-coauthoring`, `internal-comms`, `stop-slop` |
+| `office` | `docx`, `pdf`, `pptx`, `xlsx` |
+| `skill-authoring` | 5 skill-building skills |
+| `context-management` | `memory-maintenance`, `token-optimizer`, `handoff` |
+| `git` | `git`, `git-workflow`, `git-commit-helper` |
+| `autonomous-workflow` | `autonomous-vibe`, `codex-autonomous-workflow` |
+| `debug-loop` | `debug-loop`, `quick-fix` |
+| `performance` | `performance-audit`, `vercel-react-best-practices` |
+| `project-lifecycle` | `project-bootstrap`, `migration` |
+| `web-research` | `wide-research`, `firecrawl` |
+| `decision-support` | `council`, `grill-me` |
+| `mcp` | `mcp-curator`, `mcp-builder` |
+| `cli-delegation` | `claude-code`, `opencode-cli` |
+| `shell` | `powershell-best-practices`, `shell-helper` |
+| `system-admin` | `system-admin`, `windows-maintenance` |
+| `computer-use` | `computer-use`, `android-computer-use` |
+| `istar-ops` | `istar-ops`, `istar-agent-roles` |
+| `istar-code-format` | `istar-code-format`, `istar-code-format-portable` |
 
-Empirically verified: after adding `autoinvoke: false`, the runtime removed those IDs from the available-skills list immediately.
+The remaining nine are single-source skills: `tui-testing`, `gda`, `slurm-hpc`, `android-modding`, `webapp-testing`, `latex-academic`, `prompt-engineering`, `code-review`, `claude-api`.
 
-## Local skills hidden on 2026-11-20
+The full table is in `Skills/README.md`.
 
-`opencode-cli`, `opencode-skill-creator`, `gsap-integration`, `animejs-integration`, `lenis-smooth-scroll`, `motion-react-animations`, `rive-integration`, `spline-integration`, `skiper-ui`, `kokonutui-components`, `21st-ui`.
+## Verification
 
-These were chosen because they are framework-specific or duplicate broader tooling. All remain callable by ID.
+- `pwsh -File Skills/validate-skills.ps1` requires Python with PyYAML; it parses top-level YAML and checks the suite's single-line frontmatter conventions, folder/name agreement, unique names, description length, and backtick-quoted top-level `references/` paths. These are suite policies, not OpenCode V2 runtime requirements; nested resource links and scripts are not checked.
+- `pwsh -File IstarFormat/Test-RepoDocs.ps1` still verifies the frozen 20-skill distribution.
+- `node IstarKit/test/manifest.test.js` resolves every curated ID to a `SKILL.md` and checks `format.skill` is curated.
 
-Fourteen intended targets are packaged, not local, so they have no editable `SKILL.md`: the six Strix entries, `design`, `design-system`, `ui-styling`, `banner-design`, `theme-factory`, `brand`, `brand-guidelines`, `report`.
+## Policy
 
-## Hub skills
+- One skill per job. Merge before adding.
+- The `description` is the API; it must contain the words a user would say.
+- Depth belongs in `references/`; the top-level file is a decision point.
+- `IstarFormat/Skills` is frozen; do not edit it to match the curated set.
+- Do not duplicate a workflow across skills; link to the owner instead.
 
-| ID | Origin |
-|---|---|
-| `git-commit-helper` | VS Code setup |
-| `istar-code-format` | `IstarFormat/AGENTS.md` — vendored house format for TUIs, banners and ECO themes |
-| `istar-code-format-portable` | `Agents/skills/istar-code-format`, project-neutral template |
-| `memory-maintenance` | VS Code setup |
-| `powershell-best-practices` | VS Code setup |
-| `skill-creation` | VS Code setup |
-| `token-optimizer` | VS Code setup |
-
-The original flat Markdown files still exist in `Editors/Istar-VSCode-Setup/skills/`; the hub versions are proper `<id>/SKILL.md` directories.
-
-## Overlaps and canonical choices
-
-- Nine Strix security skills overlap; keep `api-security-testing`, `web-app-penetration-testing` and `fix-security-vulnerabilities-with-strix`.
-- `design`, `design-system`, `ui-styling`, `ui-ux-pro-max`, `impeccable`: `ui-ux-pro-max` as router, `impeccable` for audit.
-- `opencode`, `opencode-cli`, `istar-ops`, `report`: keep `opencode` and `istar-ops`.
-- `skill-creator`, `opencode-skill-creator` and the hub `skill-creation`: one creator is enough; the plugin and the skill serve different entry points.
-- The hub now carries both: `istar-code-format` encodes the house style from the canonical `IstarFormat/` copy (353 files, 29.9 MB, verified with `Test-RepoDocs.ps1`: 330 pass), while `istar-code-format-portable` stays project-neutral. `IstarFormat/` absorbed the external `S:/Proyectos/Istar-Format` tree and its git history on 2026-11-30, so there is no external runtime dependency.
-
-## Candidates under evaluation
-
-| Skill | Source | Rationale |
-|---|---|---|
-| `handoff` | `mattpocock/skills` (via Firecrawl skill roundup) | Compress a session to continue in another model/session |
-| `skill-optimizer` | `github.com/hqhq1025/skill-optimizer` | Audit triggers and descriptions across a large skill set |
-| `stop-slop` | `hardikpandya/stop-slop` | Prose rubric for docs and changelogs; optional |
-| Vercel composition / React Native skills | `vercel.com/docs/agent-resources/skills` | Only if those stacks are in use |
-| `caveman` | community roundup | ⚠️ Output-token claim not verified in this OpenCode runtime |
-
-Nothing from this table has been installed. There is no official OpenCode skill registry and no `opencode skills` subcommand; the practical installer is `npx skills add <owner/repo>` (CLI 1.9.0), which supports OpenCode as a target.
-
-## Decision log
-
-- Prefer frontmatter `autoinvoke` over permission deny for decluttering.
-- Do not delete skills: hide or archive, so a need can be reversed with one line.
-- Do not physically move domain skills into projects unless the domain-to-project mapping is unambiguous.
-- Install new skills only after consolidating the existing set.
-
-Sources: `https://opencode.ai/docs/skills/`, `https://opencode.ai/docs/permissions`, local frontmatter and runtime catalog observations.
+Sources: `https://opencode.ai/docs/skills/`, `https://opencode.ai/docs/permissions`, local frontmatter, and the 2026-11-30 consolidation.

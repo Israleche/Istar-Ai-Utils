@@ -43,7 +43,7 @@ Generator files exist for all six adapters. Their inputs and outputs differ: in 
 | Canonical content | Current location | State |
 |---|---|---|
 | Agents v6.1.0 | `Agents/` | good base; duplicates in editor setups and archive |
-| Portable skills | `Skills/` (6) plus 48 global in `C:\Users\isral\.config\opencode\skills\` | split across repo and machine; needs one canonical home |
+| Portable skills | `Skills/` (6) plus 48 global in `%USERPROFILE%\.config\opencode\skills\` | split across repo and machine; needs one canonical home |
 | MCP catalog | `docs/mcp-suite.md` + 17 definitions in global `opencode.json` + 9 project configs | documented but not structured as data |
 | Instructions and rules | global `AGENTS.md`, `hooks/post-task-reflection.md`, best-practices doc | prose; needs a canonical machine-readable subset |
 | Editor/app configs | `Editors/Istar-VSCode-Setup/`, `Tools/FreeAI-Reference/config/`, global `opencode.json` | app-specific; become adapter outputs |
@@ -117,7 +117,7 @@ every other host is kept in lockstep by the tools below.
 
 | Host | Agent location | Skills | MCP posture | Notes |
 |---|---|---|---|---|
-| **OpenCode** (primary) | `C:\Users\Isra\.config\opencode\agents\` (35 `.md`, `default_agent: IstarCode`, `IstarSub*`/Fast/Heavy hidden) | 48 global in `.config/opencode/skills` + 33 curated in repo `Skills/` | 6 of 18 live servers ON (`firecrawl`, `context7`, `memory`, `tavily`, `exa`, `browse`); 12 carry `"disabled": true`. Providers: NIM + local Yuca/ACARUS — **not** FableAI yet | IstarOC plugin loaded from this repo (`Plugins/IstarOC`, path fixed 2026-12-02). Sync mirror `S:\Sync\opencode\config\` auto-follows the live config |
+| **OpenCode** (primary) | `C:\Users\Isra\.config\opencode\agents\` (35 `.md`, `default_agent: IstarCode`, `IstarSub*`/Fast/Heavy hidden) | 48 global in `.config/opencode/skills` + 33 curated in repo `Skills/` | 5 of 17 live servers ON (`firecrawl`, `context7`, `memory`, `tavily`, `exa`); 12 carry `"disabled": true`; `browse` is native to Code Mode, not an MCP server. Providers: NIM + local Yuca/ACARUS — **not** FableAI yet | IstarOC plugin loaded from this repo (`Plugins/IstarOC`, path fixed 2026-12-02). Sync mirror `S:\Sync\opencode\config\` auto-follows the live config |
 | **Codex** | `C:\Users\Isra\.codex\agents\` (35 `.toml`, hidden ones as comment lines) via `node IstarKit/adapters/codex/install.js` | `~/.agents/skills` (33 curated copied; dir holds 76 total) | 5 of 19 ON: `context7`, `exa`, `firecrawl`, `memory`, `tavily` (MANIFEST `always_on`). `config.toml` truncated at the `# ---- Istar setup` marker — idempotent | Model `gpt-6.1-terra`, approval never, sandbox danger-full-access. 18 prompts in `~/.codex/prompts` |
 | **Claude** (app 3P + CLI, FableAI gateway) | `C:\Users\Isra\.claude\agents\` (35 `.md`, `model:` pinned: haiku for IstarFast/IstarRead/doc-writer/explore/general, opus for Istar/IstarHeavy/IstarSub/IstarThink, rest inherit) | same 33 curated via the junction below | 4 gateway MCPs + project MCPs from this repo | Inference through the FableAI 3P profile; `$500` budget guarded in `statusline.js` |
 

@@ -4,6 +4,7 @@ Start here when returning to the repository after time away.
 
 | Document | What it answers |
 |---|---|
+| [`ROADMAP.md`](ROADMAP.md) | Live register of ecosystem status, decisions and pending work; read before structural changes |
 | [`claude-desktop-3p.md`](claude-desktop-3p.md) | How the Windows Claude Desktop app runs without a claude.ai account: FableAI gateway, pinned models, managed MCP servers, skills junction, ported agents and commands, plugins and troubleshooting |
 | [`opencode-setup.md`](opencode-setup.md) | What is actually configured right now: models, MCP servers, plugins, skills, agents, permissions and verification commands |
 | [`istar-opencode-plugin.md`](istar-opencode-plugin.md) | What an OpenCode v2 plugin can do, what was built before (V1 runtime context and the V2 control panel), and the proposed unified manager |
@@ -18,7 +19,7 @@ Start here when returning to the repository after time away.
 | [`istar-ai-ecosystem.md`](istar-ai-ecosystem.md) | Architecture for the portable V1 ecosystem: canonical IstarKit plus per-app adapters; IstarClaw is explicitly out of scope |
 | [`memory-systems.md`](memory-systems.md) | How ChatGPT, Gemini, Claude and the MCP memory server handle memory, and the proposed Istar memory layers |
 | [`istar-memory-architecture.md`](istar-memory-architecture.md) | Session injection, agent responsibilities, inbox/curated/archive flow and the Desktop memory manager proposal |
-| [`istarclaw/`](istarclaw/) | 48 reusable IstarClaw documentation files and tool cards, copied verbatim; start at [`index-istarclaw.md`](istarclaw/index-istarclaw.md) |
+| [`istarclaw/`](istarclaw/) | 49 reusable IstarClaw documentation files (42 Markdown + 7 JSON) and tool cards, copied verbatim; start at [`index-istarclaw.md`](istarclaw/index-istarclaw.md) |
 
 ## Reading order
 

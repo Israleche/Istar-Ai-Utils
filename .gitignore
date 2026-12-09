@@ -1,10 +1,18 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
 *.py[cod]
 .env
 .env.*
 !.env.example
+secrets/
+UFO/
+Claude-Council/
+# Local working copies / tool artifacts, not versioned
+AgentsWorkSpace/
+Skills.legacy-20261130/
+.playwright-mcp/
 node_modules/
 dist/
 build/

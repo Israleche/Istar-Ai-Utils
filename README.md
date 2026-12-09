@@ -5,7 +5,9 @@ Single hub for everything built around AI tooling: MCP servers, OpenCode plugins
 ```text
 Istar-Ai-Utils/
 ├── Agents/                     # Canonical Istar agent distribution (v6.1.0)
+├── AgentsWorkSpace/            # Multi-agent coordination workspace for IstarFormat work
 ├── Archive/                    # Historical copies, superseded projects and V1 plugin
+├── Claude-Council/             # Local checkout of the council skill's project
 ├── docs/                       # Setup inventory, plugin design, reorganization log
 ├── Editors/                    # VS Code / Kilo / Copilot setup and Aider installer
 ├── IstarFormat/                # Canonical house format: TUIs, web, Frontend, ECO theme
@@ -14,12 +16,14 @@ Istar-Ai-Utils/
 │   └── Istar-Control/
 ├── Plugins/                    # Active OpenCode plugins
 │   ├── istar-control-panel/    # V2 observer plugin
-│   └── IstarOC/                # V2 read-only utilities plugin
+│   └── IstarOC/                # V2 utilities + IstarMemory plugin
 ├── Research/                   # Model research
 │   └── Neuron/
+├── scripts/                    # Hub tooling: agent sync, Claude web agents, verify.ps1
 ├── Skills/                     # Curated skill set (33 skills, 90 consolidated)
 ├── Tools/                      # Reference tools
 │   └── FreeAI-Reference/
+├── UFO/                        # Local Microsoft UFO checkout (computer-use MCP)
 └── opencode.json               # Project-scoped OpenCode configuration
 ```
 
@@ -37,7 +41,11 @@ Istar-Ai-Utils/
 | `Editors/Istar-Aider-Installer/` | PowerShell TUI installer for Aider | `S:\Proyectos\Istar-Aider-Installer` |
 | `Tools/FreeAI-Reference/` | Free coding-agent reference, validation scripts and data | `S:\Proyectos\Istar-FreeAI` |
 | `Research/Neuron/` | Istar Neuron open-weight LLM foundation | `S:\Proyectos\Istar-AI\Neuron` |
+| `scripts/` | Hub tooling: Istar agent sync, Claude web agent generation, and `verify.ps1` (one command for the hub checks) | maintained here |
 | `Skills/` | Curated skill set: 33 skills consolidated from 90 installed | curated |
+| `AgentsWorkSpace/` | Coordination notes, agent logs and reservations for IstarFormat work | local folder ignored by git (unversioned coordination drafts) |
+| `Claude-Council/` | Local checkout of the multi-model council project used by the `council` skill | local clone |
+| `UFO/` | Local Microsoft UFO checkout backing the computer-use MCP and SM63 presets | `github.com/microsoft/UFO` (local clone) |
 | `docs/istarclaw/` | Reusable IstarClaw documentation and tool cards (copies) | `S:\Proyectos\IstarClaw` |
 | `Archive/` | `istar-code-agent` Git history, Kilocode and BYOK clones, duplicate docs, caches | consolidated |
 | `docs/` | Setup inventory, plugin design notes and move log | maintained here |
@@ -52,7 +60,8 @@ Istar-Ai-Utils/
 - [`docs/mcp-suite.md`](docs/mcp-suite.md), [`docs/skills-suite.md`](docs/skills-suite.md), [`docs/opencode-best-practices.md`](docs/opencode-best-practices.md) and [`docs/research-log.md`](docs/research-log.md) — the full MCP/skill suite, the distilled best practices and all research evidence.
 - [`docs/istar-ai-ecosystem.md`](docs/istar-ai-ecosystem.md) — the portable V1 ecosystem: canonical `core/` sources and one adapter per AI app.
 - [`docs/istaroc-design.md`](docs/istaroc-design.md) — the proposed `IstarOC` utilities plugin, the OpenCode adapter's helper, absorbing the V1 runtime-context idea.
-- [`docs/istarclaw/`](docs/istarclaw/) — 48 reusable documentation files copied from IstarClaw, with `index-istarclaw.md` as its original index.
+- [`docs/istarclaw/`](docs/istarclaw/) — 49 reusable IstarClaw documentation files copied from IstarClaw (42 Markdown + 7 JSON), with `index-istarclaw.md` as its original index.
+- [`scripts/verify.ps1`](scripts/verify.ps1) — one command for the hub checks: IstarKit contract tests, skill validation, the IstarFormat self-check, a PowerShell parse sweep and a secret-pattern sweep (`-Full` adds the IstarOC and Istar-Control suites).
 
 ## OpenCode configuration
 
@@ -63,6 +72,6 @@ Istar-Ai-Utils/
 - Every component keeps its own tests and documentation.
 - Public surfaces are English: tool descriptions, plugin copy, and READMEs.
 - Security-sensitive behaviour (physical input, capture, subprocess execution) is implemented in the component itself rather than delegated to shell commands.
-- CI runs MCP tests (ruff + pytest on Windows) and plugin checks (tsc + node --test on Ubuntu) on pushes to `main`/`master`; see `.github/workflows/ci.yml`.
+- CI runs four jobs on pushes to `main`/`master` and on pull requests: `istar-control` (ruff + pytest on Windows), `istar-control-panel` and `istaroc` (tsc + `node --test` on Ubuntu), and `istarformat` (repo-docs, skill validation, IstarKit contract and skill tests on Windows); see `.github/workflows/ci.yml`.
 - Deduplicate by copying the canonical version and archiving the older one; do not delete history.
 - `istar-code.md` v6.1.0 under `Agents/` is the canonical kernel. Older v5/8-layer copies remain in `Editors/` and `Archive/` for reference.

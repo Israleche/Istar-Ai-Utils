@@ -14,7 +14,7 @@
 | Web | `ENCYCLOPEDIA_WEB.md`, `Stack-Web.md`, `DESIGN_STACKS.md` | Decisiones y recetas web |
 | Recursos web | `Web/README.md`, `Web/LOCAL-RESOURCES.md`, `Web/MCP-TOOLS.md` | Referencias locales, procedencia y flujo MCP/navegador |
 | Ejemplos web | `Proyectos-Web-de-Ejemplo/` | HTML estático y snapshots con licencia de Vite, Astro y blog-agent |
-| Frontend | `Frontend/README.md`, `Frontend/docs/WEB-DESIGN-SYSTEM.md` | Sistema de diseño IstarCloud normativo y tokens |
+| Frontend | `Frontend/README.md`, `Frontend/docs/WEB-DESIGN-SYSTEM.md` | Tokens IstarCloud vigentes en `Frontend/web/shared/tokens.css` (contrato: `DESIGN.md`); documento v2.1 lavanda histórico/superseded |
 | Verificación | `Test-RepoDocs.ps1` | 330 comprobaciones de docs, BOM, parseo PS1, anclas, skills y enlaces |
 
 ## Contrato que hereda el suite
@@ -30,10 +30,11 @@
 `Frontend/` contiene el formato de diseño web de IstarCloud, vendored desde
 `S:\Proyectos\IstarClaw`:
 
-- `docs/WEB-DESIGN-SYSTEM.md` v2.1 — normativo: fuente única de tokens, paleta
-  pastel con ratios WCAG AA verificados, Manrope + IBM Plex Mono, 3 niveles de
-  superficie, componentes (`.btn`, `.card`, `.glass`, `.field`, `.palette`…),
-  movimiento 120–450 ms, a11y, responsive y 10 reglas de oro.
+- `IstarFormat/Frontend/docs/WEB-DESIGN-SYSTEM.md` v2.1 (paleta lavanda) —
+  HISTÓRICO/superseded: registro histórico; no copiar su acento lavanda. La
+  paleta vigente es la verde ejecutable en
+  `IstarFormat/Frontend/web/shared/tokens.css` (acentos `#bdcea4` oscuro,
+  `#486443` claro), con su contrato en `IstarFormat/DESIGN.md`.
 - `docs/UI_UX_ARCHITECTURE.md` y `docs/UI_ROUTES.md` — estructura de producto:
   un ítem de nav = un concepto de usuario, sin vistas falsas.
 - `docs/anti-vibecode-design.md`, `docs/kokonutui.md` y
@@ -49,6 +50,6 @@ para frontends nuevos.
 
 - `Skills/istar-code-format/SKILL.md` resuelve esta copia (`../../IstarFormat/`); el repo externo ya no existe.
 - `IstarKit/MANIFEST.json` registra `format.path`, `format.verification` y `format.skill`; el test de contrato comprueba que los archivos existen.
-- `IstarKit/test/manifest.test.js` valida la incorporación; el adapter OpenCode la incluye en el fragmento generado.
+- `IstarKit/test/manifest.test.js` valida la incorporación; el adapter OpenCode no incluye IstarFormat en el fragmento generado: su registro vive en `MANIFEST` (`format.*`) y en los `AGENTS.md`.
 
 Verificación realizada: `powershell -File IstarFormat/Test-RepoDocs.ps1` → 330 pass / 0 fail, `exit=0`; `node Frontend/scripts/sync-web-assets.mjs --check` → "Shared web assets are synchronized."; los contract checks de IstarKit pasan.
