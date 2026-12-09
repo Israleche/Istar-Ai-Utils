@@ -4,10 +4,16 @@
 // This keeps the merged Istar operating prompt in lockstep across:
 //   ~/.claude/agents, the istar-pack plugin, the repo canonical, opencode, codex.
 // Usage: node sync-istar-agent.js [--check]
+// The opencode config dir defaults to ~/.config/opencode; set
+// ISTAR_SYNC_CONFIG_DIR to point it at an alternate opencode config dir
+// (the directory that contains agents/), e.g. a synced config folder.
 const fs = require("fs")
+const os = require("os")
 const path = require("path")
-const user = process.env.USERPROFILE
+const user = process.env.USERPROFILE || os.homedir()
 const repo = path.resolve(__dirname, "..")
+const opencodeConfigDir =
+  process.env.ISTAR_SYNC_CONFIG_DIR || path.join(user, ".config", "opencode")
 
 // The shared operating body. ASCII arrows (->), no backticks, no ${ .
 const BODY = `# Istar
@@ -194,8 +200,7 @@ const targets = [
   { file: path.join(user, ".claude", "agents", "Istar.md"), kind: "md" },
   { file: path.join(user, ".claude", "local-marketplace", "plugins", "istar-pack", "agents", "Istar.md"), kind: "md" },
   { file: path.join(repo, "Agents", "agents", "istar.md"), kind: "md" },
-  { file: path.join(user, ".config", "opencode", "agents", "Istar.md"), kind: "md", optional: true },
-  { file: "S:\\Sync\\opencode\\config\\agents\\Istar.md", kind: "md", optional: true },
+  { file: path.join(opencodeConfigDir, "agents", "Istar.md"), kind: "md", optional: true },
   { file: path.join(user, ".codex", "agents", "Istar.toml"), kind: "toml" },
 ]
 

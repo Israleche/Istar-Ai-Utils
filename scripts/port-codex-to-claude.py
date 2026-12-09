@@ -20,6 +20,10 @@ Rules
 
 Usage
   python scripts/port-codex-to-claude.py [--dry-run]
+
+  The opencode config dir defaults to ~/.config/opencode under the user's
+  home; set OPENCODE_CONFIG to point it at an alternate opencode config dir
+  (the directory that contains agents/ and command/).
 """
 
 from __future__ import annotations
@@ -37,7 +41,9 @@ except ModuleNotFoundError:  # Python < 3.11
 
 HOME = pathlib.Path(os.environ["USERPROFILE"])
 CODEX_AGENTS = HOME / ".codex" / "agents"
-OPENCODE = pathlib.Path(os.environ.get("OPENCODE_CONFIG", r"S:\Sync\opencode\config"))
+OPENCODE = pathlib.Path(
+    os.environ.get("OPENCODE_CONFIG") or pathlib.Path.home() / ".config" / "opencode"
+)
 OC_AGENTS = OPENCODE / "agents"
 OC_COMMANDS = OPENCODE / "command"
 CLAUDE = HOME / ".claude"

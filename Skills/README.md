@@ -1,17 +1,63 @@
-# Portable skills
+# Istar skill set
 
-These skills are assembled here from the VS Code and agent distributions so the hub has one installable skill source. The root `opencode.json` registers this directory with `"skills": ["./Skills"]`, so each subdirectory becomes a skill with its folder name as ID.
+Curated, deduplicated skill set for this hub. It is the canonical source registered by the root `opencode.json` through `"skills": ["./Skills"]`.
 
-| Skill ID | Source | Purpose |
+The machine also has installed skills under `~/.config/opencode/skills` and `~/.agents/skills`; those remain discoverable independently. This directory groups workflows into 33 top-level entries. Source material is copied under `references/`, but completeness, licensing, and runtime equivalence have not been established for every resource. `Skills.legacy-20261130` is retained as a local backup, not a replacement for source licenses.
+
+OpenCode stops discovery below each directory containing `SKILL.md`, so nested reference files are not additional skills. Explicit paths are resolved from the active working directory; `./Skills` is therefore valid when the working directory is this repository root. Global skills with different IDs remain available, and matching IDs are overridden by this explicit source.
+The root `README.md` is also registered as the flat ID `README` but has no description and is not advertised to the model.
+
+## Design rules
+
+- One skill per job. If two skills answer the same question, merge them.
+- The `description` is the API: it must contain the words a user would actually say.
+- Depth lives in `references/`; the top-level `SKILL.md` is the decision point.
+- No duplicated primitives, no secrets, no transient task state.
+- Every skill must pass `pwsh -File Skills/validate-skills.ps1` from the repository root; this requires Python and PyYAML.
+
+## Set
+
+| Skill | Covers | Consolidated from |
 |---|---|---|
-| `git-commit-helper` | VS Code setup | Conventional Commit messages with type, scope, subject, body and footer |
-| `istar-code-format` | `IstarFormat/AGENTS.md` (canonical, merged 2026-11-30) | House format for PowerShell TUIs, banners and ECO themes; resolves `IstarFormat/` inside the hub |
-| `istar-code-format-portable` | `Agents/skills/istar-code-format` | Project-local formatting template; renamed to avoid colliding with the house-style skill |
-| `memory-maintenance` | VS Code setup | Decide what knowledge is durable, compress or archive the rest |
-| `powershell-best-practices` | VS Code setup | CmdletBinding, approved verbs, error handling, object output |
-| `skill-creation` | VS Code setup | Create a skill only when a pattern repeats at least three times |
-| `token-optimizer` | VS Code setup | Model-agnostic context budgeting and output compression |
+| `security` | Pentest, AppSec, OWASP, CI gate, remediation | 9 Strix/OWASP skills |
+| `frontend-design` | UI design, review, Apple motion, UX data | `impeccable`, `apple-design`, `ui-ux-pro-max` |
+| `design-system` | Tokens, brand, components, Tailwind/shadcn | `design-system`, `design`, `brand`, `brand-guidelines`, `ui-styling` |
+| `web-motion` | GSAP, Motion, Anime.js, Lenis, Rive, Spline | 7 motion/animation skills |
+| `ui-components` | shadcn, 21st.dev, KokonutUI, Skiper UI | 4 component catalogs |
+| `visual-artifacts` | Posters, generative art, banners, slides, themes, GIFs, HTML artifacts | 7 artifact skills |
+| `documentation` | README, ADR, specs, internal comms, prose cleanup | `doc-writer`, `doc-coauthoring`, `internal-comms`, `stop-slop` |
+| `office` | Word, PDF, PowerPoint, Excel | `docx`, `pdf`, `pptx`, `xlsx` |
+| `skill-authoring` | Create, validate, evaluate, optimize skills | 5 skill-building skills |
+| `context-management` | Memory gates, token budget, handoff | `memory-maintenance`, `token-optimizer`, `handoff` |
+| `git` | Branches, rebase, conflicts, bisect, commits | `git`, `git-workflow`, `git-commit-helper` |
+| `autonomous-workflow` | Plan, implement, verify, correct, confirm | `autonomous-vibe`, `codex-autonomous-workflow` |
+| `debug-loop` | Reproduce, isolate, fix, regress; fast lint lane | `debug-loop`, `quick-fix` |
+| `performance` | Profiling, bundles, queries, React/Next | `performance-audit`, `vercel-react-best-practices` |
+| `project-lifecycle` | Bootstrap and migration | `project-bootstrap`, `migration` |
+| `web-research` | Parallel research, scraping, cited synthesis | `wide-research`, `firecrawl` |
+| `decision-support` | Multi-model council, plan interrogation | `council`, `grill-me` |
+| `mcp` | Discover, configure, build MCP servers | `mcp-curator`, `mcp-builder` |
+| `cli-delegation` | Delegate to Claude Code or OpenCode CLI | `claude-code`, `opencode-cli` |
+| `shell` | PowerShell and bash scripts | `powershell-best-practices`, `shell-helper` |
+| `system-admin` | Services, registry, firewall, backups, disk | `system-admin`, `windows-maintenance` |
+| `computer-use` | Windows desktop and Android control | `computer-use`, `android-computer-use` |
+| `istar-ops` | Models, MCP map, agents, runtime | `istar-ops`, `istar-agent-roles` |
+| `istar-code-format` | House format and portable project format | `istar-code-format`, `istar-code-format-portable` |
+| `tui-testing` | Headless PowerShell TUI assertions | `tui-testing` |
+| `gda` | Godot CLI and live runtime | `gda` |
+| `slurm-hpc` | ACARUS SLURM jobs | `slurm-hpc` |
+| `android-modding` | Root, flash, Play Integrity, APK reversing | `android-modding` |
+| `webapp-testing` | Playwright UI testing | `webapp-testing` |
+| `latex-academic` | Academic LaTeX and BibTeX | `latex-academic` |
+| `prompt-engineering` | Prompts for agents, tools, and skills | `prompt-engineering` |
+| `code-review` | Pre-merge review checklist | `code-review-checklist` |
+| `claude-api` | Claude/Anthropic API reference | `claude-api` |
 
-A few of these IDs also exist in the global `C:\Users\isral\.config\opencode\skills\` directory. Project-local skills win while working in this repository; they are not copies of the global versions and may differ in scope.
+## Adding or changing a skill
 
-The original flat Markdown files are still present in `Editors/Istar-VSCode-Setup/skills/` and `Agents/skills/`, so nothing was lost in the conversion.
+1. Check whether an existing skill already owns the job. Merge instead of adding.
+2. Put the new workflow in the owning skill's `references/` and add one row to its decision table.
+3. If a new top-level skill is unavoidable, add it here, update `IstarKit/MANIFEST.json`, and run `./validate-skills.ps1`.
+4. Update `docs/skills-suite.md` if the set or the source roots change.
+
+`IstarFormat/Skills/` is a frozen distribution with its own 20-skill test; it is not this set and must not be edited to match it.

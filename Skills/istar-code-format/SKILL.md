@@ -1,63 +1,67 @@
 ---
 name: istar-code-format
-description: "Apply Istar's house format before writing PowerShell TUIs, Markdown docs or ASCII banners. Use when the task is a .ps1 script, a banner, a menu, or when the user says 'como el formato', 'istar format', or references Istar-Pack / Istar-Format. Copies Mini-Tui-Starter and follows the ECO theme contract and L1-L4 glyph contract."
+description: Use IstarFormat as the source for Istar code format, PowerShell TUIs, ASCII banners, and Istar web/design work. Use when asked for IstarFormat, Istar format, el formato, Istar-Pack, or Istar's working conventions; consult the relevant project examples before writing code.
 ---
 
-# Istar Code Format
+# IstarFormat
 
-Canonical source: `IstarFormat/` in this hub. Its examples win over generic
-best practices.
+`IstarFormat/` is the source of truth for Istar's format and working
+references. Do not substitute a summary, historical copy, or invented rules
+for its current documentation.
 
-## Locate the source
+## Locate and read
 
-Resolve in this order and use the first path that exists:
+1. Resolve the `IstarFormat/` root in this order:
+   - If the `ISTAR_FORMAT_DIR` environment variable is set, use it as the
+     `IstarFormat/` root. Set it when the hub is installed outside the usual
+     layout or has been moved, e.g. to the `IstarFormat/` directory of your
+     local Istar AI Utils copy (`$env:ISTAR_FORMAT_DIR = "<path to IstarFormat>"`
+     in PowerShell).
+   - Otherwise resolve `../../IstarFormat/` relative to this skill's directory
+     (the hub copy).
+   For an installed copy without the variable, locate the Istar AI Utils hub
+   and its `IstarFormat/` directory. Confirm that `AGENTS.md` and
+   `Code Format Standards.md` exist before using it. If no root is available,
+   say so and use only verified project-local conventions.
+2. Read `AGENTS.md` in that directory first. Before writing code, also read
+   `Code Format Standards.md`; follow its task routing and load only the
+   relevant sections and examples.
+3. Consult the target project's instructions and examples as well. Explicit
+   user instructions and higher-priority constraints take precedence; do not
+   silently replace an explicit request for IstarFormat with portable mode.
+4. Apply the applicable source guidance and verify the result using the
+   relevant checks in `AGENTS.md` and the target project.
 
-1. Canonical copy inside this hub: `../../IstarFormat/` from this skill directory.
-2. Environment variable `ISTAR_FORMAT_ROOT`.
-3. Local machine path `S:/Proyectos/Istar-Format/` (historical default; merged into the hub on 2026-11-30).
+## Task entry points
 
-If none exists, say so explicitly and fall back to
-`istar-code-format-portable` for project-local references. Never invent a path.
+Paths below are relative to the resolved `IstarFormat/` root:
 
-Read `AGENTS.md` first; then load only the file the task needs:
-
-| Task | Read/copy |
+| Task | Start with |
 |---|---|
-| New `.ps1` | `Proyectos-PS1-de-Ejemplo/Mini-Tui-Starter.ps1` whole; add only needed parts of `Istar-Pack.ps1` |
-| Menu / panel / progress | `ENCYCLOPEDIA_TUI.md` matching §12–§13 |
-| Banner | `ABECEDARIO_ASCII.txt` first 25 lines + horizontal-banner rule |
-| ECO theme across tools | `Proyectos-PS1-de-Ejemplo/Istar-Ecosystem.ps1` ECO block verbatim; never dot-source |
-| Fullscreen agent TUI | `Proyectos-PS1-de-Ejemplo/Agent-Tui.ps1` + `ENCYCLOPEDIA_TUI.md` §18–§19 |
-| Interactive TUI test | `Skills/tui-testing/SKILL.md` (ConPTY + pyte + pytest) |
+| New PowerShell script | `Proyectos-PS1-de-Ejemplo/Mini-Tui-Starter.ps1` and `Code Format Standards.md`; follow `AGENTS.md` for further examples |
+| TUI, panel or progress | Relevant sections of `ENCYCLOPEDIA_TUI.md` |
+| ASCII banner | `ABECEDARIO_ASCII.txt` |
+| Design or UI | `Web/README.md`, `Proyectos-Web-de-Ejemplo/Istar-Design-Lab/README.md`, `DESIGN_STACKS.md`, and `Skills/README.md` |
+| Web application, site or API | `Web/README.md`, target product's current design system, relevant lab examples, and `ENCYCLOPEDIA_WEB.md`; use `Frontend/docs/WEB-DESIGN-SYSTEM.md` as the vendored Cloud-specific reference |
+| Format question | Quality Checklist in `Code Format Standards.md` |
+| Interactive TUI testing | `Skills/tui-testing/SKILL.md` |
 
-## Frontend tasks
+For project-neutral format matching when IstarFormat is not requested, see
+`references/portable/SKILL.md`. The older `references/house/SKILL.md` is a
+historical snapshot, not the authoritative source.
 
-For web/UI work, load `../../IstarFormat/Frontend/docs/WEB-DESIGN-SYSTEM.md`
-before generating code, plus `web/shared/tokens.css` for exact values. It is the
-normative IstarCloud system: flat UI, selective glass on floating layers, one
-lavender accent, token-only colors, WCAG AA contrast, reduced-motion support and
-explicit empty/loading/error states.
+## Istar web identity
 
-## Non-negotiable `.ps1` contract
-
-1. `#Requires -Version 5.1` → `.SYNOPSIS/.DESCRIPTION/.NOTES/.EXAMPLE` → `[CmdletBinding()] param()` → `$ErrorActionPreference = 'Stop'`.
-2. UTF-8 bootstrap and global `trap`; explicit `try/catch`, never empty.
-3. `Verb-Noun` PascalCase functions; 4-space indent; single BOM in UTF-8 files.
-4. Copy §12–§13 helpers verbatim (`Write-Step/Ok/Warn/Err/Info/Log`, box writers, progress, `Read-YesNo/AnyKey`, menu readers). Do not dot-source them.
-5. `Write-BoxLine` takes `[string]$Text = ''`, not `Mandatory`.
-6. L1 ASCII / L2 box-drawing / L3 emoji / L4 Nerd Fonts; degrade Braille→Classic in L1 and use ASCII bullets in non-VT consoles.
-
-## Menu and banner rules
-
-- Draw banner and box borders once; repaint only the two changed rows on each key.
-- Compensate scroll after capturing `$menuTop`; keep Mini and canonical box geometry separate.
-- Always paint the footer; capture its row after the hint.
-- `Esc` exits, digits jump, `Enter` repositions the cursor.
-- One banner is one 6-line block, single accent color, ≤66 columns; take glyphs from `ABECEDARIO_ASCII.txt`.
-
-## Verification
-
-- V1: `Parser::ParseFile` with zero errors and exactly one UTF-8 BOM.
-- In `IstarFormat/`: `./Test-RepoDocs.ps1` must exit 0 after doc/example edits.
-- Visual changes require a screenshot from the user; parsing does not catch wrapping or color.
-- Interactive arrows need `Skills/tui-testing/`; piped runs only cover `Read-Host`.
+Treat the Design Lab as a provisional, runnable identity exploration, not as
+production UI or a mandate to copy one layout. Start with a shared identity and
+adapt hierarchy, density, accent, and motion to the product and audience. Use
+neutral matte graphite or optional OLED black as a dark starting point, with
+green as an adaptable accent; preserve contrast and the product's needs. Use
+purposeful motion, SVG icons, generated visuals, and selective glass; preserve
+legibility, keyboard access, reduced motion and transparency, and usable fallback
+states. Review real interactions and responsive views against the user's brief;
+record the evidence and distinguish observed reference behavior from guesses.
+Use the Design Lab README's source map to locate runnable patterns and their
+integration boundaries before adapting them to a target project.
+The Cloud reference and the lab have separate token sources and scopes: consult
+`Web/README.md` before applying or changing either one.
