@@ -9,7 +9,7 @@ State verified on 2026-11-30.
 | `S:\Proyectos\Istar AI Utils\Skills` | 33 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root |
 | `C:\Users\Isra\.config\opencode\skills` | 48 | Installed global skills |
 | `C:\Users\Isra\.agents\skills` | 49 | Installed agent skills (Anthropic, Strix, office, research) |
-| `S:\Proyectos\Istar AI Utils\IstarFormat\Skills` | 20 | Frozen distribution with its own `Test-RepoDocs.ps1` check; not part of the curated set |
+| `S:\Proyectos\Istar AI Utils\Archive\IstarFormat-Skills-frozen-2026` | 20 | Frozen distribution with its own `Test-RepoDocs.ps1` check; not part of the curated set (moved 2026-12-09) |
 
 OpenCode lists permitted skills with descriptions unless autoinvocation is disabled. Only the Markdown body is loaded on demand. Discovery stops inside a directory containing `SKILL.md`, so nested reference `SKILL.md` files are not separate skills. Other global IDs remain discoverable; this project does not replace or disable them.
 
@@ -61,7 +61,7 @@ The full table is in `Skills/README.md`.
 - One skill per job. Merge before adding.
 - The `description` is the API; it must contain the words a user would say.
 - Depth belongs in `references/`; the top-level file is a decision point.
-- `IstarFormat/Skills` is frozen; do not edit it to match the curated set.
+- `Archive/IstarFormat-Skills-frozen-2026` is frozen; do not edit it to match the curated set.
 - Do not duplicate a workflow across skills; link to the owner instead.
 
 Sources: `https://opencode.ai/docs/skills/`, `https://opencode.ai/docs/permissions`, local frontmatter, and the 2026-11-30 consolidation.
