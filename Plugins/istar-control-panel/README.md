@@ -1,6 +1,6 @@
 # Istar-Control panel (OpenCode plugin)
 
-Read-only companion surface for the local [Istar-Control](../MCPs/Istar-Control) MCP server.
+Read-only companion surface for the local [Istar-Control](../../MCPs/Istar-Control) MCP server.
 
 It shows what the MCP server is currently controlling. It does **not** inject input, approve actions, grant authority or stop the server.
 
