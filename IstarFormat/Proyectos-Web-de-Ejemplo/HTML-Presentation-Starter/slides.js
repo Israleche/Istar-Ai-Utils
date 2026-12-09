@@ -42,3 +42,9 @@ document.addEventListener("keydown", (event) => {
 
 const initialSlide = Number(location.hash.match(/^#slide-(\d+)$/)?.[1] || 1);
 showSlide(initialSlide - 1);
+
+// Keep the view in sync when only the hash changes (deep link edited in place).
+window.addEventListener("hashchange", () => {
+    const match = location.hash.match(/^#slide-(\d+)$/);
+    if (match) showSlide(Number(match[1]) - 1);
+});

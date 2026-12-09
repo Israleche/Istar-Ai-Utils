@@ -16,6 +16,8 @@ function withTokens(source) {
   return source.slice(0, a) + start + "\n" + tokens + "\n" + source.slice(b);
 }
 const portal = withTokens(read("portal/ds.css"));
+// The example's theme.js is an intentionally frozen snapshot: its simple
+// toggle diverges from the shared runtime on purpose, so it is NOT synced.
 const outputs = {
   "portal/ds.css": portal,
   "src/web/ds.css": portal,
@@ -26,6 +28,7 @@ const outputs = {
   "player/public/logo.svg": read("portal/assets/logo.svg"),
   "player/public/favicon.svg": read("portal/assets/logo.svg"),
   "player/public/theme.js": theme,
+  "../Proyectos-Web-de-Ejemplo/IstarCloud-Design-System/tokens.css": read("web/shared/tokens.css"),
 };
 let drift = false;
 for (const [file, source] of Object.entries(outputs)) {

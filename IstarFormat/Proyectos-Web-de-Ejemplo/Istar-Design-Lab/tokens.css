@@ -1,0 +1,173 @@
+:root {
+    color-scheme: dark;
+    --graphite-950: #101112;
+    --graphite-900: #1b1d1e;
+    --graphite-800: #282b2c;
+    --graphite-700: #454b4c;
+    --paper-100: #f3f2e9;
+    --paper-50: #fffdf4;
+    --sage-200: #bdcea4;
+    --sage-800: #486443;
+    --bg: var(--graphite-950);
+    --surface: var(--graphite-900);
+    --raised: var(--graphite-800);
+    --ink: #f2f3ea;
+    --muted: #bcc1bf;
+    --line: var(--graphite-700);
+    --accent: var(--sage-200);
+    --on-accent: #142417;
+    --success: #a8e1ae;
+    --warning: #f1cc80;
+    --danger: #ffb2ac;
+    --data-second: #9cc9eb;
+    --glass: rgb(27 29 30 / 83%);
+    --edge: rgb(245 248 246 / 18%);
+    --shadow: 0 18px 48px rgb(0 0 0 / 32%);
+    /* Motion tokens — semantic naming (80–400ms range from Linear, Apple, Stripe research) */
+    --motion-tap: 100ms;           /* Micro-interacción rápida: hover, press (Apple 100-150ms, Stripe min) */
+    --motion-snap: 150ms;          /* Feedback de estado: toggle, checkbox, radio (Apple 100-200ms) */
+    --motion-slide: 220ms;         /* Transición de layout: nav, panel, menu (Apple 250-400ms spring) */
+    --motion-scene: 360ms;         /* Escena narrativa: GSAP, ScrollTrigger (Istar existente) */
+    --motion-stagger: 15ms;        /* Stagger por item en listas (Raycast-style) */
+    --motion-spring: cubic-bezier(.22, .84, .27, 1.17); /* Spring 17% overshoot, expresivo */
+    --motion-smooth: cubic-bezier(.22, .84, .29, 1);    /* Ease-out, equivalente a GSAP power3.out */
+    --motion-fast: cubic-bezier(.25, 1, .5, 1);         /* Stripe-style, ágil al inicio */
+    /* Legacy aliases (map to semantic for backward compat) */
+    --ease: var(--motion-smooth);
+    --spring: var(--motion-spring);
+    --press: var(--motion-tap);
+    --control: var(--motion-snap);
+    --layout: var(--motion-slide);
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+    /* Layout grid: 12 fluid columns, viewport-proportional gap. */
+    --grid-gap: clamp(8px, 2vw, 28px);
+    --radius-control: 9px;
+    --radius-panel: 14px;
+    /* Additive shell tokens (Web-1): fluid type scale, leading, focus ring, min control target. */
+    --text-display: clamp(2.6rem, 6vw, 5.2rem);
+    --leading-body: 1.55;
+    --focus-ring: 2px solid var(--accent);
+    --focus-ring-offset: 3px;
+    --control-min: 44px;
+    --font-ui: "Istar Manrope Latin", "Istar Manrope", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    --font-display: "Istar Instrument Serif Latin", "Istar Instrument Serif", Georgia, "Times New Roman", serif;
+    --font-data: "Istar Plex Mono Latin", "Istar Plex Mono", "Cascadia Mono", monospace;
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+    --bg: var(--paper-100);
+    --surface: var(--paper-50);
+    --raised: #e9ecdf;
+    --ink: #16241d;
+    --muted: #4a6152;
+    --line: #bac8ba;
+    --accent: var(--sage-800);
+    --on-accent: #fffdf6;
+    --success: #23643d;
+    --warning: #78541c;
+    --danger: #9f352f;
+    --data-second: #315f84;
+    --glass: rgb(255 253 244 / 85%);
+    --edge: rgb(44 79 53 / 23%);
+    --shadow: 0 18px 48px rgb(36 66 46 / 13%);
+}
+
+[data-theme="oled"] {
+    --bg: #000000;
+    --surface: #111213;
+    --raised: #202223;
+    --glass: rgb(14 15 16 / 86%);
+}
+
+/* Accent alternatives, to compare identity directions in rendered context.
+   Pastel light values match the IstarCloud palette documented in DESIGN.md. */
+[data-accent="lavender"] { --accent: #dcd7ea; --on-accent: #1b1a24; }
+[data-accent="butter"] { --accent: #f5ebaf; --on-accent: #292204; }
+[data-accent="rose"] { --accent: #ead8df; --on-accent: #2a1218; }
+[data-theme="light"][data-accent="lavender"] { --accent: #5f5887; --on-accent: #faf9fc; }
+[data-theme="light"][data-accent="butter"] { --accent: #775a12; --on-accent: #fffdf4; }
+[data-theme="light"][data-accent="rose"] { --accent: #96364a; --on-accent: #fffdf4; }
+@font-face {
+    font-family: "Istar Manrope";
+    src: url("./fonts/manrope.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Istar Instrument Serif";
+    src: url("./fonts/instrument-serif.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Istar Instrument Serif";
+    src: url("./fonts/instrument-serif-italic.ttf") format("truetype");
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Istar Plex Mono";
+    src: url("./fonts/plex-mono.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Istar Plex Mono";
+    src: url("./fonts/plex-mono-medium.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
+/* Latin subsets are preferred; full TTF faces above cover other characters. */
+@font-face {
+    font-family: "Istar Manrope Latin";
+    src: url("./fonts/manrope-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Istar Instrument Serif Latin";
+    src: url("./fonts/instrument-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Istar Instrument Serif Latin";
+    src: url("./fonts/instrument-italic-latin.woff2") format("woff2");
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Istar Plex Mono Latin";
+    src: url("./fonts/plex-mono-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Istar Plex Mono Latin";
+    src: url("./fonts/plex-mono-medium-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

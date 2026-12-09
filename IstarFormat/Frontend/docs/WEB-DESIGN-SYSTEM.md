@@ -4,6 +4,8 @@
 > Contrato visual; los valores ejecutables se mantienen en `web/shared/tokens.css`.
 > Fecha: 2026-10-21 · Versión: 2.1 (segunda revisión, implementación local)
 
+> **Palette superseded:** live tokens are the green set in `DESIGN.md` + `web/shared/tokens.css` (decided 2026-12-08); the lavender values below are the historical v2.1 record.
+
 ## 0. Fuente única y sincronización
 
 | Archivo | Rol | Sincronización |

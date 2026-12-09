@@ -1,40 +1,52 @@
 ---
 title: Istar Format — Frontend references
-description: Normative web design system and UI references for Istar apps, vendored from IstarClaw.
+description: Historical IstarCloud frontend design references vendored from IstarClaw.
 version: 1.0.0
 ---
 
 # Frontend references
 
-This directory is the home for "how to build an Istar frontend". The normative
-source is `docs/WEB-DESIGN-SYSTEM.md`; the files under `web/`, `portal/`, `src/`
-and `player/` are executable token references, not application code to copy
-wholesale.
+This directory contains a vendored **IstarCloud-specific snapshot**, not a
+universal contract for every Istar frontend. Its documented rules and token
+copies describe the historical Cloud design; inspect the target product's
+current instructions and code before applying them. For shared Istar direction
+and the provisional interactive examples, start at [`../Web/README.md`](../Web/README.md).
+The files under `web/`, `portal/`, `src/` and `player/` are executable references,
+not application code to copy wholesale.
 
 | File | Role |
 |---|---|
-| `docs/WEB-DESIGN-SYSTEM.md` | Normative v2.1 design system: single token source, palette, contrast, typography, components, motion, a11y, responsive, golden rules |
+| `docs/WEB-DESIGN-SYSTEM.md` | Historical Cloud v2.1 guidance: palette, contrast, typography, components, motion, accessibility and responsive rules |
 | `docs/UI_UX_ARCHITECTURE.md` | Product-structure decisions: one nav item = one user concept, no fake interfaces |
 | `docs/UI_ROUTES.md` | Historical portal/panel route inventory dated 2026-09-10; verify against IstarClaw before use |
 | `docs/anti-vibecode-design.md` | Anti-convergence rules: six constraints and review workflow |
 | `docs/kokonutui.md`, `docs/gui-agents-2026.md` | Component and tooling references |
-| `web/shared/tokens.css`, `web/shared/theme.js` | Canonical token source and shared theme runtime |
+| `web/shared/tokens.css`, `web/shared/theme.js` | Token source and shared theme runtime for this vendored snapshot |
 | `portal/ds.css`, `src/web/ds.css`, `player/public/theme.css` | Generated surfaces consuming the tokens |
 | `scripts/sync-web-assets.mjs` | Synchronization check (`--check`) for token copies |
 
-## Rules inherited from the design system
+## Historical Cloud guidance and limits
 
 - Flat UI with selective soft glass only in floating layers; never on dense lists.
-- One interactive accent (lavender) plus pastel semantics; color is never the only signal.
+- One interactive accent plus pastel semantics; color is never the only signal.
 - No standalone hex values in surface CSS: consume tokens.
-- Focus visible with `outline-offset: 2px`; WCAG 2.2 AA contrast verified in the doc.
+- Focus visible with `outline-offset: 2px`; the historical document reports contrast checks for specific token pairs, not all surfaces or current products.
 - Motion animates only `transform` and `opacity`, once, and respects reduced motion.
 - Empty, loading, error and degraded states exist before a view is "done".
 - A token change propagates to every generated copy in the same session.
 
 Source: `S:\Proyectos\IstarClaw\docs\WEB-DESIGN-SYSTEM.md` and related files,
 vendored 2026-11-20. IstarClaw remains the product where the system is applied;
-this copy is the reference for new Istar frontends.
+this copy is a product-specific reference, not a default for unrelated projects.
+
+**HISTÓRICO — Resolved 2026-12-08:** the v2.1 document lists a lavender
+accent (`#B7ACDF` dark, `#5F5887` light); that lavender palette is the
+historical v2.1 record and is superseded. The live palette is the green
+vendored tokens (`#bdcea4` dark, `#486443` light) in `web/shared/tokens.css`,
+normative via `DESIGN.md` at the `IstarFormat/` root. Do not reintroduce the
+lavender accent; check the actual target product before applying this snapshot.
+Cloud's conservative motion and glass rules above do not prohibit expressive
+SVG or GSAP narratives in other projects when appropriate and accessible.
 
 The design system document also refers to product layouts, the legacy sync
 script and the Player worker build. Those files are not included in this

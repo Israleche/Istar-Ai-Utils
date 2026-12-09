@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-motion="full" data-glass="clear">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#101112">
+    <meta name="description" content="Laboratorio de diseño de Istar: identidad visual, componentes, materiales, movimiento y ejemplos interactivos de IstarClaw e IstarCloud.">
+    <title>Istar Design Lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath fill='%2376a56c' d='M14 0c.7 8.2 4.9 12.7 14 14-9.1 1.3-13.3 5.8-14 14C13.3 19.8 9.1 15.3 0 14 9.1 12.7 13.3 8.2 14 0Z'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./tokens.css">
+    <link rel="stylesheet" href="./shell.css">
+    <script type="module" src="./app.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#workspace">Saltar al contenido</a>
+    <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="istar-mark" viewBox="0 0 28 28">
+            <path d="M14 0c.7 8.2 4.9 12.7 14 14-9.1 1.3-13.3 5.8-14 14C13.3 19.8 9.1 15.3 0 14 9.1 12.7 13.3 8.2 14 0Z" fill="currentColor" stroke="none"/>
+            <path d="M14 0v28L0 14Z" fill="var(--bg)" opacity=".33" stroke="none"/>
+        </symbol>
+        <symbol id="istar-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+        <symbol id="istar-chat" viewBox="0 0 24 24"><path d="M4 17V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H8l-4 2Z"/><path d="M8 10h8m-8 4h5"/></symbol>
+        <symbol id="istar-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-8 5.8 5.8 0 0 1 11.1 1.2A3.4 3.4 0 0 1 17 18Z"/></symbol>
+        <symbol id="istar-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+        <symbol id="istar-motion" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+        <symbol id="istar-glass" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M7.5 11A3.5 3.5 0 0 1 11 7.5m2 9a3.5 3.5 0 0 0 3.5-3.5"/></symbol>
+        <symbol id="istar-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-41 12 12)"/><circle cx="12" cy="12" r="2.5"/></symbol>
+        <symbol id="istar-sliders" viewBox="0 0 24 24"><path d="M3 6h7m4 0h7M3 12h2m4 0h12M3 18h12m4 0h2"/><circle cx="12" cy="6" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+        <symbol id="istar-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+        <symbol id="istar-expand" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-7 7M11 19H5v-6m0 6 7-7"/></symbol>
+    </svg>
+    <header class="lab-rail">
+        <a class="wordmark" href="#inicio" aria-label="Inicio de Istar"><svg class="lab-icon" aria-hidden="true"><use href="#istar-mark"/></svg><span>istar<span class="wordmark-dot">.</span></span></a>
+        <nav aria-label="Superficies Istar">
+            <div class="rail-links">
+                <a href="#inicio" data-route="inicio" aria-current="page"><svg class="lab-icon" aria-hidden="true"><use href="#istar-mark"/></svg>Presentación</a>
+                <a href="#claw" data-route="claw"><svg class="lab-icon" aria-hidden="true"><use href="#istar-chat"/></svg>IstarClaw</a>
+                <a href="#cloud" data-route="cloud"><svg class="lab-icon" aria-hidden="true"><use href="#istar-cloud"/></svg>IstarCloud</a>
+            </div>
+            <div class="rail-links">
+                <a href="#componentes" data-route="componentes"><svg class="lab-icon" aria-hidden="true"><use href="#istar-grid"/></svg>Componentes</a>
+                <a href="#movimiento" data-route="movimiento"><svg class="lab-icon" aria-hidden="true"><use href="#istar-motion"/></svg>Movimiento</a>
+                <a href="#materiales" data-route="materiales"><svg class="lab-icon" aria-hidden="true"><use href="#istar-glass"/></svg>Materiales</a>
+                <a href="#creativo" data-route="creativo"><svg class="lab-icon" aria-hidden="true"><use href="#istar-orbit"/></svg>Creativo</a>
+            </div>
+        </nav>
+        <button class="rail-settings" id="appearance-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+,"><svg class="lab-icon" aria-hidden="true"><use href="#istar-sliders"/></svg><span>Apariencia</span></button>
+        <button class="rail-settings rail-palette" id="palette-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><svg class="lab-icon" aria-hidden="true"><use href="#istar-grid"/></svg><span>Comandos</span><kbd>⌘K</kbd></button>
+    </header>
+    <main id="workspace" class="lab-main" tabindex="-1">
+        <noscript>Activa JavaScript para explorar el laboratorio.</noscript>
+    </main>
+    <dialog id="command-palette" class="command-palette" aria-labelledby="palette-title">
+        <h2 id="palette-title" class="palette-title">Paleta de comandos</h2>
+        <label class="palette-search"><span>Ir a</span><input id="palette-filter" type="text" placeholder="Buscar superficie…" autocomplete="off"></label>
+        <nav aria-label="Superficies del laboratorio">
+            <ul class="palette-list">
+                <li><a href="#inicio"><small>01</small>Presentación</a></li>
+                <li><a href="#claw"><small>02</small>IstarClaw</a></li>
+                <li><a href="#cloud"><small>03</small>IstarCloud</a></li>
+                <li><a href="#componentes"><small>04</small>Componentes</a></li>
+                <li><a href="#movimiento"><small>05</small>Movimiento</a></li>
+                <li><a href="#materiales"><small>06</small>Materiales</a></li>
+                <li><a href="#creativo"><small>07</small>Creativo</a></li>
+            </ul>
+        </nav>
+        <p class="palette-hint">Ctrl+K para abrir · Esc para cerrar</p>
+    </dialog>
+    <dialog id="appearance" class="appearance" aria-labelledby="appearance-title">
+        <header>
+            <h2 id="appearance-title">Apariencia</h2>
+            <form method="dialog"><button class="lab-button square" type="submit" aria-label="Cerrar apariencia"><svg class="lab-icon" aria-hidden="true"><use href="#istar-close"/></svg></button></form>
+        </header>
+        <label><span>Tema</span><select id="theme"><option value="dark">Grafito</option><option value="light">Papel</option><option value="oled">OLED</option></select></label>
+        <label><span>Acento</span><select id="accent"><option value="sage">Verde</option><option value="lavender">Lavanda</option><option value="butter">Mantequilla</option><option value="rose">Rosa</option></select></label>
+        <label><span>Reducir movimiento</span><input type="checkbox" id="reduced-motion"></label>
+        <label><span>Reducir transparencia</span><input type="checkbox" id="reduced-glass"></label>
+        <label><span>Sonido de interfaz</span><input type="checkbox" id="sound"></label>
+    </dialog>
+    <p id="announcement" class="sr-only" role="status"></p>
+</body>
+</html>

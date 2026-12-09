@@ -1,0 +1,12 @@
+{
+    "name": "istar-design-lab",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "node serve.js",
+        "check": "node --check app.js && node --check sound.js && node --check creative.js && node --check optics.js && node --check products.js && node --check labs.js && node --check serve.js"
+    },
+    "dependencies": {
+        "gsap": "^3.15.1"
+    }
+}
