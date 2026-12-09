@@ -1,0 +1,55 @@
+# Backups & temp
+*.bak
+*.bak-*
+*backup*/
+byok-backup-*/
+
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+.pnpm-store/
+__pycache__/
+*.pyc
+*.py[cod]
+.venv/
+venv/
+
+# Build / cache output
+dist/
+build/
+out/
+.cache/
+coverage/
+*.tsbuildinfo
+.vite/
+.next/
+.turbo/
+
+# Secrets & environment (NEVER upload to repo)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials/
+secrets/
+secrets.json
+api-keys.json
+
+# Editor / OS noise
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*.swo
+*~
+Thumbs.db
+Desktop.ini
+desktop.ini
+.DS_Store
+
+# Logs
+*.log
+logs/
+npm-debug.log*
