@@ -10,7 +10,7 @@ without guessing.
 | Area | Path | Read first |
 |---|---|---|
 | House format: code, TUI, web, design | `IstarFormat/` | `IstarFormat/AGENTS.md` |
-| Curated skills (33) | `Skills/` | `Skills/README.md` |
+| Curated skills (35) | `Skills/` | `Skills/README.md` |
 | Agent distribution | `Agents/` | `Agents/AGENTS.md` |
 | Portable configuration layer | `IstarKit/` | `IstarKit/README.md` and `IstarKit/MANIFEST.json` |
 | OpenCode plugins and memory | `Plugins/` | `Plugins/IstarOC/README.md` |

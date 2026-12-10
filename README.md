@@ -20,7 +20,7 @@ Istar-Ai-Utils/
 ├── Research/                   # Model research
 │   └── Neuron/
 ├── scripts/                    # Hub tooling: agent sync, Claude web agents, verify.ps1
-├── Skills/                     # Curated skill set (33 skills, 90 consolidated)
+├── Skills/                     # Curated skill set (35 skills)
 ├── Tools/                      # Reference tools
 │   └── FreeAI-Reference/
 ├── UFO/                        # Local Microsoft UFO checkout (computer-use MCP)
@@ -42,7 +42,7 @@ Istar-Ai-Utils/
 | `Tools/FreeAI-Reference/` | Free coding-agent reference, validation scripts and data | `S:\Proyectos\Istar-FreeAI` |
 | `Research/Neuron/` | Istar Neuron open-weight LLM foundation | `S:\Proyectos\Istar-AI\Neuron` |
 | `scripts/` | Hub tooling: Istar agent sync, Claude web agent generation, and `verify.ps1` (one command for the hub checks) | maintained here |
-| `Skills/` | Curated skill set: 33 skills consolidated from 90 installed | curated |
+| `Skills/` | Curated skill set: 35 skills | curated |
 | `AgentsWorkSpace/` | Coordination notes, agent logs and reservations for IstarFormat work | local folder ignored by git (unversioned coordination drafts) |
 | `Claude-Council/` | Local checkout of the multi-model council project used by the `council` skill | local clone |
 | `UFO/` | Local Microsoft UFO checkout backing the computer-use MCP and SM63 presets | `github.com/microsoft/UFO` (local clone) |

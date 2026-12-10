@@ -2,7 +2,7 @@
 
 Curated, deduplicated skill set for this hub. It is the canonical source registered by the root `opencode.json` through `"skills": ["./Skills"]`.
 
-The machine also has installed skills under `~/.config/opencode/skills` and `~/.agents/skills`; those remain discoverable independently. This directory groups workflows into 33 top-level entries. Source material is copied under `references/`, but completeness, licensing, and runtime equivalence have not been established for every resource. `Skills.legacy-20261130` is retained as a local backup, not a replacement for source licenses.
+The machine also has installed skills under `~/.config/opencode/skills` and `~/.agents/skills`; those remain discoverable independently. This directory groups workflows into 35 top-level entries. Source material is copied under `references/`, but completeness, licensing, and runtime equivalence have not been established for every resource. `Skills.legacy-20261130` is retained as a local backup, not a replacement for source licenses.
 
 OpenCode stops discovery below each directory containing `SKILL.md`, so nested reference files are not additional skills. Explicit paths are resolved from the active working directory; `./Skills` is therefore valid when the working directory is this repository root. Global skills with different IDs remain available, and matching IDs are overridden by this explicit source.
 The root `README.md` is also registered as the flat ID `README` but has no description and is not advertised to the model.
