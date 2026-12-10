@@ -41,6 +41,10 @@
                             pytest`); in CI that venv does not exist, so it
                             SKIPs there exactly as before.
       -Only istaroc         Plugins/IstarOC typecheck + tests (CI `istaroc`).
+      -Only istarkit        Isolated synthetic generator regression tests;
+                            does not run live IstarKit contract tests.
+                            Tests the worktree generate.js (not the staged
+                            blob) and is not part of default/hub/-Full.
       -Only istar-control   MCPs/Istar-Control compileall + ruff +
                             pytest (CI `istar-control` compile/lint/tests
                             steps; compileall already runs locally and
@@ -129,7 +133,7 @@
 [CmdletBinding()]
 param(
     [switch]$Full,
-    [ValidateSet('', 'istarformat', 'istaroc', 'istar-control', 'istar-control-panel', 'hub', 'neuron', 'editors-tools')]
+    [ValidateSet('', 'istarformat', 'istarkit', 'istaroc', 'istar-control', 'istar-control-panel', 'hub', 'neuron', 'editors-tools')]
     [string]$Only = ''
 )
 
@@ -181,6 +185,24 @@ $checkKernel = {
     Write-Host ("    Agents kernel copies match (SHA256 {0})" -f $sourceHash)
 }
 $checkManifest = { node IstarKit/test/manifest.test.js }
+$checkIstarKitSynthetic = {
+    $names = @('ISTARKIT_TEST_SCHEMA_DIR', 'NODE_PATH', 'NODE_OPTIONS')
+    $saved = @{}
+    foreach ($name in $names) {
+        $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+        [Environment]::SetEnvironmentVariable($name, $null, 'Process')
+    }
+    try {
+        foreach ($test in @('safety.synthetic.test.js', 'generator-regression.synthetic.test.js')) {
+            node (Join-Path $root "IstarKit/test/$test")
+            if ($LASTEXITCODE -ne 0) { throw "synthetic test failed: $test" }
+        }
+    } finally {
+        foreach ($name in $names) {
+            [Environment]::SetEnvironmentVariable($name, $saved[$name], 'Process')
+        }
+    }
+}
 $checkSkills = { pwsh -NoProfile -File Skills/validate-skills.ps1 }
 # Legacy default only: Windows PowerShell 5.1 (deliberate, see header).
 $checkIstarFormatLegacy = {
@@ -393,7 +415,9 @@ $checkFreeAIRoles = {
 
 Push-Location $root
 try {
-    if ($Only -eq 'istarformat') {
+    if ($Only -eq 'istarkit') {
+        Invoke-Check 'IstarKit synthetic regressions' $checkIstarKitSynthetic
+    } elseif ($Only -eq 'istarformat') {
         # CI job `istarformat`, in CI step order and with CI commands.
         Invoke-Check 'IstarFormat self-check' $checkIstarFormatPwsh
         Invoke-Check 'Skills validation' $checkSkills

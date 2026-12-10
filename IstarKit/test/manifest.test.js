@@ -2,6 +2,20 @@ const fs = require("fs")
 const path = require("path")
 const assert = require("assert")
 
+// Compare actual values, normalizing only object key order.
+const normalizeDriftValue = (value) => {
+  if (Array.isArray(value)) return value.map(normalizeDriftValue)
+  if (value !== null && typeof value === "object") {
+    const normalized = {}
+    for (const key of Object.keys(value).sort()) normalized[key] = normalizeDriftValue(value[key])
+    return normalized
+  }
+  return value
+}
+const normalizeServerForDrift = (definition) => normalizeDriftValue(definition || {})
+module.exports = { normalizeDriftValue, normalizeServerForDrift }
+
+function main() {
 const kitDir = path.resolve(__dirname, "..")
 const hubRoot = path.resolve(kitDir, "..")
 const manifest = JSON.parse(fs.readFileSync(path.join(kitDir, "MANIFEST.json"), "utf8"))
@@ -150,8 +164,7 @@ check("project-local MCP servers are recorded and present in opencode.json", () 
   }
 })
 
-// Gross-drift sanity only: full runtime<->fragment definition equality is
-// not asserted until the fragment is regenerated from the live config.
+// Gross-drift sanity: runtime names/disabled match the lists and the fragment.
 check("mcp runtime names and disabled flags match the lists and the fragment", () => {
   const runtime = manifest.mcp.runtime
   assert.ok(runtime && typeof runtime === "object", "mcp.runtime missing")
@@ -163,45 +176,27 @@ check("mcp runtime names and disabled flags match the lists and the fragment", (
   assert.deepStrictEqual(Object.keys(fragment.mcp.servers).sort(), Object.keys(runtime).sort(), "mcp.runtime names differ from generated fragment servers")
 })
 
-// Cosmetic runtime<->fragment drift report. It never changes the exit
-// code or the check count: it only names the top-level fields that differ
-// per server, after normalization. Values are never printed.
+// Runtime<->fragment drift is diagnostic while real inputs remain incomplete.
+// Report field names and counts, never values.
 if (!fs.existsSync(fragmentPath)) {
   console.log("drift-report: fragment not present, skipped")
 } else {
   try {
     const fragment = JSON.parse(fs.readFileSync(fragmentPath, "utf8"))
-    const normalizeDriftString = (value) =>
-      resolveIstar(String(value).replace(/\\/g, "/")).replace(/[A-Za-z]:\/Users\/[^/]+/gi, "<USER>")
-    const normalizeDriftValue = (value) => {
-      if (typeof value === "string") return normalizeDriftString(value)
-      if (Array.isArray(value)) return value.map((item) => normalizeDriftValue(item))
-      if (value !== null && typeof value === "object") {
-        const normalized = {}
-        for (const key of Object.keys(value).sort()) normalized[key] = normalizeDriftValue(value[key])
-        return normalized
-      }
-      return value
-    }
-    const normalizeServerForDrift = (definition, isFragment) => {
-      const copy = { ...(definition || {}) }
-      if (isFragment) delete copy.timeout
-      if (copy.environment === undefined) copy.environment = {}
-      return normalizeDriftValue(copy)
-    }
     const runtime = manifest.mcp.runtime || {}
     const servers = (fragment.mcp && fragment.mcp.servers) || {}
     const names = [...new Set([...Object.keys(runtime), ...Object.keys(servers)])].sort()
     const diffs = []
     for (const name of names) {
-      const fromManifest = normalizeServerForDrift(runtime[name], false)
-      const fromFragment = normalizeServerForDrift(servers[name], true)
+      const fromManifest = normalizeServerForDrift(runtime[name])
+      const fromFragment = normalizeServerForDrift(servers[name])
       const fields = [...new Set([...Object.keys(fromManifest), ...Object.keys(fromFragment)])].sort()
       const differing = fields.filter((field) => JSON.stringify(fromManifest[field]) !== JSON.stringify(fromFragment[field]))
       if (differing.length > 0) diffs.push({ name, differing })
     }
     console.log(`drift-report: compared ${names.length} servers, ${diffs.length} with drift`)
     for (const diff of diffs) console.log(`drift-report: ${diff.name} differs in [${diff.differing.join(", ")}]`)
+    const normalizeDriftString = (value) => normalizeDriftValue(String(value))
     const hubPrefix = normalizeDriftString(hubRoot)
     const normalizeInstructionEntry = (entry) => {
       const text = typeof entry === "string" ? normalizeDriftString(entry) : JSON.stringify(normalizeDriftValue(entry))
@@ -225,3 +220,6 @@ if (!fs.existsSync(fragmentPath)) {
 }
 
 console.log(`\n${passed} contract checks passed`)
+}
+
+if (require.main === module) main()
