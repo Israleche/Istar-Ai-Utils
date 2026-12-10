@@ -75,6 +75,10 @@ foreach ($dir in $dirs) {
 
     foreach ($match in [regex]::Matches($raw, '(?<=`)references/[A-Za-z0-9._/-]+(?=`)')) {
         $ref = $match.Value
+        # Cross-skill possessive: `other-skill`'s `references/...` names another
+        # skill's file, not this skill's. The opening backtick is at Index - 1.
+        $prefix = $raw.Substring(0, $match.Index - 1)
+        if ($prefix -match '[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+`?''s[ \t]*$') { continue }
         if (-not (Test-Path -LiteralPath (Join-Path $dir.FullName $ref))) {
             $errors.Add("$($dir.Name): missing reference '$ref'")
         }
