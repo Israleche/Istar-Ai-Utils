@@ -219,6 +219,35 @@ pendiente se registra igual, pero marcada PENDIENTE y sin efectos hasta que el u
 | tui-testing deps: instalar `pywinpty`+`pyte` localmente para cobertura real | ☑ 2026-12-09 (venv aislado en la skill; ver bullet en «Base consolidada») | Si se borra el venv: `py -3.12 -m venv Archive/IstarFormat-Skills-frozen-2026/tui-testing/.venv` + `.venv\Scripts\python -m pip install pywinpty pyte pytest` (sin paso BOM: `Test-RepoDocs.ps1` excluye `.venv` de sus barridos, 494 PASS / 0 FAIL con venv presente); `verify.ps1` la ejecuta si el venv existe; en CI sin venv sigue SKIP explícito |
 | Timeout por-check in-script en `verify.ps1` — NO implementado a propósito | Agente (no aplica) | Hang >300 s clasificado ENTORNO/runner (pipes anidados, pwsh idle tras completar); mitigación = timeout de runner documentado en `scripts/verify.ps1:72-75` |
 
+## Inventario residual — disposición 2026-12-09
+
+Inventario inicial de esta pasada (antes de commitear): staged vacío; único tracked modificado `IstarKit/MANIFEST.json` (excluido deliberado, fila intacta en «Pendientes con owner»); 929 entradas untracked no ignoradas por `git ls-files --others --exclude-standard`. Por grupo: `Skills/` 727 ficheros / 17.122.136 B (31 paquetes, todos con `SKILL.md`); `Research/` 104 / 774.650 B; `docs/istarclaw/` 49 / 239.849 B; `docs/` raíz 9 / 74.802 B; `IstarKit/` 20 / 46.362 B (adapters 17 + memory 3); `MCPs/` 6 / 8.627 B; `IstarFormat/.opencode/` 2 / 56.176 B; `Archive/` 9 entradas / 2.254 B (4 dirs con `.git` propio); `Editors/` 2 dirs con `.git` propio; `Tools/` 1 dir con `.git` propio. Ningún fichero >1 MB (máximo: `Skills/frontend-design/references/ui-ux-data/data/phosphor-icons-upstream.json`, 823.933 B); ninguno >5 MB. Las 27 rutas ignoradas en disco bajo `Skills/` nunca se stagearon.
+
+### Commiteados (verificado por grupo: scan de secretos, rutas absolutas en código, `git diff --cached` idéntico a la lista esperada, 0 gitlinks tras cada commit)
+
+| Commit | Grupo | Ficheros | Evidencia |
+|---|---|---|---|
+| `c5a50f7 feat(skills): track hub curated skills` | `Skills/` (31 paquetes) | 726 | `validate-skills.ps1`: 33 OK, 1 WARN preexistente `claude-api` (640 líneas). Scan residual clasificado benigno: 7× `sk-…` placeholders con elipsis en docs de claude-api, 14 cred-assign = ejemplos de constructores/claves por variable. |
+| `87d64d3 feat(research): track Neuron project` | `Research/Neuron/**` | 104 | `pyproject.toml` presente; `.gitignore` propio cubre `.venv/`, `*.safetensors`, `.env*` (salvo `.env.example`); `verify.ps1 -Only neuron`: 48 passed, 3 skipped. Scan 0 hits. Rutas absolutas solo en registro de fuentes/docs (3+3, listadas, no bloquean). |
+| `74b15f3 docs(istarclaw): track redacted snapshot` | `docs/istarclaw/**` | 49 | Re-scan: única IP `127.0.0.1` ×31 (0 no-loopback), hosts solo públicos documentales/`*.localhost`, 0 OCID/`PRIVATE KEY`/`ghp_`/`AKIA`. 1 `API_KEY` dummy documentado en `ufo-vps-setup.md:24` («el gateway VPS no exige auth real»). |
+| `8c247af feat(istarkit): track remaining config adapters` | `IstarKit/adapters/{aider,claude-code,codex,cursor,kilo}` | 17 | `node --check` 11/11 exit 0; `node --test` por adapter 30/30 PASS; 0 rutas absolutas de máquina; hits benignos: regexes de detección `PRIVATE KEY` en tests (5) y 1 `API_KEY` dummy en test de cursor. |
+| `a9adace docs(hub): track hub overview documents` | `docs/*.md` raíz (9) | 9 | Los 9 enlazados desde `docs/README.md` tracked (enlaces rotos en checkout limpio hasta este commit). Scan 0 hits; rutas absolutas solo en prosa documental (23, históricas, no bloquean docs). |
+
+### Excluidos (siguen untracked en el árbol final, por clase)
+
+| Clase | Rutas | Motivo (1 línea) |
+|---|---|---|
+| sensible | `Archive/config-backups/opencode.json.bak-20261202-istar` (1) | Backup de config viva; nunca a git. |
+| sensible/entorno | `IstarKit/memory/` (3) | `MEMORY.md` indexa rutas absolutas de la config viva (`C:/Users/<usuario>/.config/opencode/memory/*`); incluye smoke-check descartado y nota stale («only opencode adapter»). |
+| anidado | `Archive/{Copilot-BYOK,Kilocode-Setup,istar-code-agent,Plugins/OpenCode-Runtime-Context}/`, `Editors/{Istar-Aider-Installer,Istar-VSCode-Setup}/`, `Tools/FreeAI-Reference/` | Repos con `.git` propio: jamás contenido commiteado ni gitlinks del hub. |
+| duplicado | `Archive/FreeAI-duplicate-docs/references/` (3) + `Archive/README.md` (1) | Duplicado exacto de `Tools/FreeAI-Reference/docs/references/`; `Archive/` es área de holding no canónica (lo declara su propio README). |
+| entorno | `IstarFormat/.opencode/skills/antislop/` (2) | Copia instalada por `npx antislop-ai` (con `VERSION` de instalador, se sobrescribe al actualizar); las skills canónicas del hub viven en `Skills/`. |
+| backup | `Skills/skill-authoring/references/opencode-creator/SKILL.md.user-backup` (1) | Artefacto `.user-backup` duplicado del `SKILL.md` de su paquete; des-stageado explícitamente. |
+| scratch | `MCPs/Istar-Control/tests/_diag_dialog_visibility.py`, `_dino_*.py` (6) | Scripts de diagnóstico ad-hoc con prefijo `_` (no los recoge pytest); no forman unidad de tests coherente. |
+| excluido deliberado | `IstarKit/MANIFEST.json` (tracked, modificado sin stagear) | Sin cambio en esta pasada (ver fila en «Pendientes con owner» y D6); fragmento no regenerado. |
+
+Nota operativa: D5 («commit de base limpia — pendiente») queda ejecutado en lo material por esta pasada bajo autorización expresa del usuario; su texto se conserva como registro. La verificación integral posterior y la CI del push se anotan en «Base consolidada» al cerrar la tarea.
+
 ## Cómo mantener este fichero
 
 - Leerlo antes de cambios estructurales; actualizar estado y decisiones en la misma modificación que los produce.
