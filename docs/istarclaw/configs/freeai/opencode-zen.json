@@ -1,0 +1,22 @@
+{
+  "provider": "openrouter",
+  "model": "qwen/qwen-2.5-coder-32b-instruct:free",
+  "api_key_env": "OPENROUTER_API_KEY",
+  "max_tokens": 8192,
+  "free_tier": {
+    "requests_per_day": 50,
+    "models": [
+      "qwen/qwen-2.5-coder-32b-instruct:free",
+      "meta-llama/llama-3.1-8b-instruct:free",
+      "google/gemma-2-9b-it:free"
+    ]
+  },
+  "permissions": {
+    "bash": true,
+    "read": true,
+    "write": true,
+    "edit": true,
+    "glob": true,
+    "grep": true
+  }
+}
