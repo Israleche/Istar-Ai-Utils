@@ -164,6 +164,37 @@ class DesktopTests(unittest.TestCase):
         self.d.focus_window(123)
         self.u.SetForegroundWindow.assert_called_once_with(123)
 
+    def test_click_success_releases_button(self):
+        self.mouse_target()
+        batches = []
+
+        def send_batch(count, events, size):
+            batches.append([events[i].mi.dwFlags for i in range(count)])
+            return count
+
+        self.u.SendInput.side_effect = send_batch
+        with patch("istar_control.desktop.time.sleep"):
+            self.d.click(123, 10, 20)
+        self.assertEqual(batches, [[0xC001, 2]])
+        self.assertEqual([e.mi.dwFlags for e in self.events], [4])
+
+    def test_click_release_failure_is_raised(self):
+        self.mouse_target()
+        self.d._send = Mock(side_effect=DesktopError("release failed"))
+        with patch("istar_control.desktop.time.sleep"):
+            with self.assertRaisesRegex(DesktopError, "release failed"):
+                self.d.click(123, 10, 20)
+        self.assertEqual(self.d._send.call_args.args[0].mi.dwFlags, 4)
+
+    def test_click_release_failure_preserves_hold_error(self):
+        self.mouse_target()
+        self.d._send = Mock(side_effect=DesktopError("release failed"))
+        with patch("istar_control.desktop.time.sleep", side_effect=RuntimeError("hold failed")):
+            with self.assertRaisesRegex(RuntimeError, "hold failed") as caught:
+                self.d.click(123, 10, 20)
+        self.assertIn("release failed", caught.exception.__notes__[0])
+        self.assertEqual(self.d._send.call_args.args[0].mi.dwFlags, 4)
+
     def test_click_and_release_on_interruption(self):
         def rect(_, ptr):
             ptr._obj.right, ptr._obj.bottom = 100, 80
@@ -177,17 +208,12 @@ class DesktopTests(unittest.TestCase):
 
         def send_batch(count, events, size):
             batches.append(
-                [
-                    (events[i].mi.dx, events[i].mi.dy, events[i].mi.dwFlags)
-                    for i in range(count)
-                ]
+                [(events[i].mi.dx, events[i].mi.dy, events[i].mi.dwFlags) for i in range(count)]
             )
             return count
 
         self.u.SendInput.side_effect = send_batch
-        with patch(
-            "istar_control.desktop.time.sleep", side_effect=RuntimeError("interrupt")
-        ):
+        with patch("istar_control.desktop.time.sleep", side_effect=RuntimeError("interrupt")):
             with self.assertRaises(RuntimeError):
                 self.d.click(123, 10, 20)
         self.assertEqual(batches, [[(3605, 4171, 0xC001), (0, 0, 2)]])
@@ -281,9 +307,7 @@ class DesktopTests(unittest.TestCase):
         batches = []
 
         def send(count, events, size):
-            batches.append(
-                [(events[i].mi.dwFlags, events[i].mi.mouseData) for i in range(count)]
-            )
+            batches.append([(events[i].mi.dwFlags, events[i].mi.mouseData) for i in range(count)])
             return count
 
         self.u.SendInput.side_effect = send
