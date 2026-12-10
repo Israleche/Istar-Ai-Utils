@@ -1,0 +1,25 @@
+# Neuron Spark - 20B-token prototype budget (ADR-008).
+# Purpose: validate the 1.1B architecture and the pipeline at a scale where
+# ablations are still cheap. NOT a release recipe.
+model: ../models/neuron-spark.yaml
+training:
+  optimizer: adamw
+  peak_lr: 0.001
+  min_lr_ratio: 0.0
+  warmup_steps: 250
+  decay_steps: 700
+  schedule: wsd
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  eps: 1.0e-8
+  grad_clip: 1.0
+  precision: bf16
+  sequence_length: 4096
+  global_batch_tokens: 1048576     # 256 x 4096
+  micro_batch_tokens: 16384        # 4 x 4096; raise if it fits
+  steps: 19000                     # ~20B tokens
+  seed: 1234
+  log_every: 20
+  checkpoint_every: 400
+  output_dir: runs/spark-prototype

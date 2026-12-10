@@ -1,0 +1,43 @@
+# Neuron Nano - canonical WSD pretraining recipe (30B token budget).
+#
+# This file is DIRECTLY consumable by the distributed trainer:
+#   python -m istar_neuron.training.trainer_distributed \
+#       --config configs/training/nano-pretrain.yaml --steps 57200 \
+#       --output-dir "$OUTPUT_DIR" --device cuda
+#
+# Why WSD and not cosine (see research/decisions/ADR-005):
+#  * the job limit on p079 is 7 days; WSD keeps a "main branch" checkpoint at
+#    every step of the stable phase, so a decay (and a shortened budget) can be
+#    branched off at any time without retraining;
+#  * MiniCPM and DeepSeek-V3 both converged on WSD-style schedules, with a decay
+#    of roughly 3-15% of total steps;
+#  * the decay phase is where the final loss is decided, so it is explicitly
+#    configurable rather than baked into a cosine curve whose end is fixed.
+#
+# Steps: 30e9 tokens / 524288 tokens per step = 57220 steps.
+# Stable for the first ~96%, decay over the last ~3.5% (same fraction as
+# DeepSeek-V3's 97/3 split, slightly widened).
+#
+# The architecture lives in the referenced model config; nothing is duplicated.
+model: ../models/neuron-nano.yaml
+training:
+  optimizer: adamw
+  peak_lr: 0.0012
+  min_lr_ratio: 0.0
+  warmup_steps: 400
+  decay_steps: 2000
+  schedule: wsd
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  eps: 1.0e-8
+  grad_clip: 1.0
+  precision: bf16
+  sequence_length: 2048
+  global_batch_tokens: 524288
+  micro_batch_tokens: 8192
+  steps: 57200
+  seed: 1234
+  log_every: 20
+  checkpoint_every: 500
+  output_dir: runs/nano-pretrain

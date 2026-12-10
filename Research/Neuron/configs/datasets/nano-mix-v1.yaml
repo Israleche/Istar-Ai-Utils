@@ -1,0 +1,78 @@
+# Neuron Nano pretraining corpus mixture (v1, 30B tokens, ~30B target).
+#
+# Proportions are a design choice calibrated against published quality/token
+# results (Nemotron-CC ACL 2025, GneissWeb 2025), see research/notes/04-datasets.md.
+# Nothing here is downloadable in this repository; scripts/data/ describes how a
+# download must be staged (Lustre, with per-source licence recording).
+#
+# Percentages of the 30B budget:
+#   DCLM-baseline        45%  (13.5B)  best 8B/1T MMLU among open web corpora
+#   FineWeb-Edu          25%  ( 7.5B)  cheap, clean, permissive
+#   Nemotron-CC-HQ       15%  ( 4.5B)  synthetic-rephrased recovery of filtered crawl
+#   CulturaX (es+en)     10%  ( 3.0B)  Spanish is a first-class target
+#   FineMath+OpenWebMath  3%  ( 0.9B)  cheapest reasoning transfer
+#   The Stack v2 (perm.) 2%  ( 0.6B)  licence-filtered code
+version: 1
+name: nano-mix-v1
+total_tokens: 30_000_000_000
+seed: 1234
+components:
+  - id: dclm-baseline
+    url: https://huggingface.co/datasets/mlfoundations/dclm-baseline
+    license: CC-BY-4.0
+    weight: 0.45
+    tokens: 13_500_000_000
+    notes: model-based filtered Common Crawl; strongest open English source per our comparisons
+  - id: fineweb-edu
+    url: https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu
+    license: ODC-By
+    weight: 0.25
+    tokens: 7_500_000_000
+    notes: educational classifier filter; streamed
+  - id: nemotron-cc-hq
+    url: https://huggingface.co/datasets/nvidia/Nemotron-CC-HQ
+    license: NVIDIA Open Data License
+    weight: 0.15
+    tokens: 4_500_000_000
+    notes: >-
+      Contains synthetic rephrasings. The licence does not clearly grant
+      redistribution of rephrased content; exclude from any redistributable
+      artefact until the licence is reviewed. Kept for the private training run.
+    redistribute: false
+  - id: culturax-es-en
+    url: https://huggingface.co/datasets/uonlp/CulturaX
+    license: CC-BY-4.0
+    weight: 0.10
+    tokens: 3_000_000_000
+    filters:
+      language: [es, en]
+    notes: primary open Spanish source; sample stratified 70/30 es/en is WRONG — keep 50/50 and measure fertility
+  - id: finemath-openwebmath
+    url: https://huggingface.co/datasets/HuggingFaceTB/finemath
+    license: ODC-By
+    weight: 0.03
+    tokens: 900_000_000
+    notes: mathematical text, classifier-filtered; pair with exact-match maths eval
+  - id: stack-v2-permissive
+    url: https://huggingface.co/datasets/bigcode/the-stack-v2
+    license: per-repository
+    weight: 0.02
+    tokens: 600_000_000
+    notes: filter per-repo licence to Apache-2.0/MIT/BSD only; record the per-file licence
+    redistribute: true
+    filters:
+      licenses: [apache-2.0, mit, bsd-2-clause, bsd-3-clause]
+stage: pretrain
+decontamination:
+  method: ngram-13
+  targets:
+    - MMLU
+    - MMLU-Pro
+    - GSM8K
+    - MATH
+    - HumanEval
+    - IFEval
+  report: true
+notes: >-
+  Total 30B tokens is the Phase-D stack-validation budget, not a competitive
+  budget. A release candidate needs >= 100B tokens (see ADR-008).

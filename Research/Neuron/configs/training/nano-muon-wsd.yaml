@@ -1,0 +1,27 @@
+# Neuron Nano - Phase D ablation: Muon optimizer vs AdamW.
+#
+# EXPERIMENTAL, not the default.  Adopt only if it beats AdamW by >= 0.02 nats at
+# equal tokens AND equal wall-clock, with identical data order and seed.
+# See research/decisions/ADR-005.  Weight decay is mandatory with Muon.
+model: ../models/neuron-nano.yaml
+training:
+  optimizer: muon
+  peak_lr: 0.002
+  min_lr_ratio: 0.0
+  warmup_steps: 400
+  decay_steps: 2000
+  schedule: wsd
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  eps: 1.0e-8
+  grad_clip: 1.0
+  precision: bf16
+  sequence_length: 2048
+  global_batch_tokens: 524288
+  micro_batch_tokens: 8192
+  steps: 57200
+  seed: 1234
+  log_every: 20
+  checkpoint_every: 500
+  output_dir: runs/nano-muon

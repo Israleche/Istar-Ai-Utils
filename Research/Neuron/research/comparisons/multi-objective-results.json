@@ -1,0 +1,259 @@
+{
+  "weights": {
+    "Nano": {
+      "quality": 0.15,
+      "latency": 0.2,
+      "train_eff": 0.1,
+      "memory": 0.1,
+      "rocm": 0.12,
+      "licence": 0.05,
+      "simplicity": 0.1,
+      "originality": 0.08,
+      "scalability": 0.04,
+      "time_to_model": 0.06
+    },
+    "Spark": {
+      "quality": 0.28,
+      "latency": 0.1,
+      "train_eff": 0.15,
+      "memory": 0.07,
+      "rocm": 0.1,
+      "licence": 0.05,
+      "simplicity": 0.07,
+      "originality": 0.08,
+      "scalability": 0.05,
+      "time_to_model": 0.05
+    },
+    "Atlas": {
+      "quality": 0.3,
+      "latency": 0.02,
+      "train_eff": 0.1,
+      "memory": 0.05,
+      "rocm": 0.1,
+      "licence": 0.1,
+      "simplicity": 0.03,
+      "originality": 0.1,
+      "scalability": 0.15,
+      "time_to_model": 0.05
+    }
+  },
+  "scores": {
+    "E1 dens MHA (legacy)": {
+      "quality": 3,
+      "latency": 4,
+      "train_eff": 5,
+      "memory": 3,
+      "rocm": 4,
+      "licence": 5,
+      "simplicity": 5,
+      "originality": 1,
+      "scalability": 2,
+      "time_to_model": 5
+    },
+    "E2 dens GQA moderno": {
+      "quality": 3,
+      "latency": 5,
+      "train_eff": 5,
+      "memory": 5,
+      "rocm": 5,
+      "licence": 5,
+      "simplicity": 5,
+      "originality": 2,
+      "scalability": 3,
+      "time_to_model": 5
+    },
+    "E3 hibrido 3:1": {
+      "quality": 4,
+      "latency": 4,
+      "train_eff": 4,
+      "memory": 5,
+      "rocm": 2,
+      "licence": 4,
+      "simplicity": 2,
+      "originality": 4,
+      "scalability": 4,
+      "time_to_model": 2
+    },
+    "E4 SSM dominante": {
+      "quality": 2,
+      "latency": 5,
+      "train_eff": 5,
+      "memory": 5,
+      "rocm": 2,
+      "licence": 4,
+      "simplicity": 2,
+      "originality": 4,
+      "scalability": 3,
+      "time_to_model": 2
+    },
+    "E5 MoE ligero": {
+      "quality": 4,
+      "latency": 2,
+      "train_eff": 3,
+      "memory": 2,
+      "rocm": 2,
+      "licence": 4,
+      "simplicity": 2,
+      "originality": 3,
+      "scalability": 4,
+      "time_to_model": 3
+    },
+    "E6 BitNet b1.58": {
+      "quality": 2,
+      "latency": 5,
+      "train_eff": 3,
+      "memory": 5,
+      "rocm": 1,
+      "licence": 4,
+      "simplicity": 2,
+      "originality": 5,
+      "scalability": 3,
+      "time_to_model": 1
+    },
+    "E7 adaptar abierto": {
+      "quality": 4,
+      "latency": 4,
+      "train_eff": 5,
+      "memory": 4,
+      "rocm": 5,
+      "licence": 3,
+      "simplicity": 4,
+      "originality": 1,
+      "scalability": 4,
+      "time_to_model": 5
+    },
+    "E8 etapas A->E->C": {
+      "quality": 5,
+      "latency": 4,
+      "train_eff": 4,
+      "memory": 4,
+      "rocm": 5,
+      "licence": 4,
+      "simplicity": 3,
+      "originality": 5,
+      "scalability": 4,
+      "time_to_model": 3
+    }
+  },
+  "pareto_front_all_criteria": [
+    "E2 dens GQA moderno",
+    "E3 hibrido 3:1",
+    "E4 SSM dominante",
+    "E6 BitNet b1.58",
+    "E7 adaptar abierto",
+    "E8 etapas A->E->C"
+  ],
+  "by_family": {
+    "Nano": {
+      "ranking": [
+        {
+          "strategy": "E2 dens GQA moderno",
+          "score": 4.38
+        },
+        {
+          "strategy": "E8 etapas A->E->C",
+          "score": 4.19
+        },
+        {
+          "strategy": "E7 adaptar abierto",
+          "score": 3.99
+        },
+        {
+          "strategy": "E1 dens MHA (legacy)",
+          "score": 3.74
+        },
+        {
+          "strategy": "E3 hibrido 3:1",
+          "score": 3.54
+        },
+        {
+          "strategy": "E4 SSM dominante",
+          "score": 3.5
+        },
+        {
+          "strategy": "E6 BitNet b1.58",
+          "score": 3.2
+        },
+        {
+          "strategy": "E5 MoE ligero",
+          "score": 2.72
+        }
+      ],
+      "winner": "E2 dens GQA moderno"
+    },
+    "Spark": {
+      "ranking": [
+        {
+          "strategy": "E8 etapas A->E->C",
+          "score": 4.34
+        },
+        {
+          "strategy": "E2 dens GQA moderno",
+          "score": 4.1
+        },
+        {
+          "strategy": "E7 adaptar abierto",
+          "score": 4.01
+        },
+        {
+          "strategy": "E1 dens MHA (legacy)",
+          "score": 3.63
+        },
+        {
+          "strategy": "E3 hibrido 3:1",
+          "score": 3.63
+        },
+        {
+          "strategy": "E4 SSM dominante",
+          "score": 3.27
+        },
+        {
+          "strategy": "E5 MoE ligero",
+          "score": 3.04
+        },
+        {
+          "strategy": "E6 BitNet b1.58",
+          "score": 2.9
+        }
+      ],
+      "winner": "E8 etapas A->E->C"
+    },
+    "Atlas": {
+      "ranking": [
+        {
+          "strategy": "E8 etapas A->E->C",
+          "score": 4.42
+        },
+        {
+          "strategy": "E7 adaptar abierto",
+          "score": 3.85
+        },
+        {
+          "strategy": "E2 dens GQA moderno",
+          "score": 3.8
+        },
+        {
+          "strategy": "E3 hibrido 3:1",
+          "score": 3.69
+        },
+        {
+          "strategy": "E5 MoE ligero",
+          "score": 3.35
+        },
+        {
+          "strategy": "E1 dens MHA (legacy)",
+          "score": 3.33
+        },
+        {
+          "strategy": "E4 SSM dominante",
+          "score": 3.06
+        },
+        {
+          "strategy": "E6 BitNet b1.58",
+          "score": 2.81
+        }
+      ],
+      "winner": "E8 etapas A->E->C"
+    }
+  }
+}

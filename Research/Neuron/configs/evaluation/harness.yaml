@@ -1,0 +1,60 @@
+# Neuron evaluation harness configuration.
+#
+# Design: use maintained task implementations from lm-evaluation-harness and
+# bigcode-evaluation-harness; never re-implement a benchmark inside this repo.
+# Every entry pins the task id, the dataset source and the metric; scores are
+# only comparable between runs with the same pinned revision.
+harness: lm-evaluation-harness
+harness_version: ">=0.4.0"      # pin the exact commit when we run it
+bigcode_harness: bigcode-evaluation-harness
+fail_on_contamination: true
+seeds: [0, 1, 2]                # generative tasks; classification may use 1
+decontamination:
+  method: ngram-13
+  enabled: true
+groups:
+  core:                       # mandatory for any model to be considered real
+    - task: hellaswag
+      num_fewshot: 0
+    - task: arc_easy
+      num_fewshot: 0
+    - task: winogrande
+      num_fewshot: 0
+    - task: mmlu_pro
+      num_fewshot: 5
+    - task: gsm8k
+      num_fewshot: 8
+      metric: exact_match          # answer extraction, NOT string prefix
+    - task: ifeval
+      num_fewshot: 0
+  european:
+    - task: global_mmlu_es
+      num_fewshot: 0
+      notes: our Spanish delta lives or dies here
+    - task: belebele_es_Latn
+      num_fewshot: 0
+  code:
+    - task: humanevalplus
+      num_fewshot: 0
+      harness: bigcode-evaluation-harness
+      metric: pass@1
+  long_context:
+    - task: ruler_4k
+      num_fewshot: 0
+      notes: gate for claiming any context length
+  stability:
+    - task: hellaswag
+      num_fewshot: 0
+      harness_revision: pinned
+      notes: reruns of the same checkpoint capture run variance
+reporting:
+  include:
+    - model_revision
+    - harness_revision
+    - task_config
+    - contamination_check
+    - raw_outputs_path
+  aggregate: mean-of-seeds
+  forbidden:
+    - vendor-reported numbers presented as ours
+    - aggregate throughput quoted as single-stream latency

@@ -1,0 +1,49 @@
+# Neuron - the balanced generalist of the family.
+#
+# Target: ~3B parameters. This is the size where Chinchilla-optimal training
+# becomes reachable within the p079 quota of 4 MI210 for a first candidate.
+model:
+  name: neuron
+  architecture: dense
+  family: neuron
+  params:
+    vocab_size: 32768
+    tie_word_embeddings: true
+    num_hidden_layers: 28
+    hidden_size: 2048
+    intermediate_size: 5632
+    num_attention_heads: 16
+    num_key_value_heads: 4
+    head_dim: 128
+    attn_output_gate: false
+    qk_norm: true
+    activation: silu
+    norm_type: rmsnorm
+    rms_norm_eps: 1.0e-6
+    use_bias: false
+    max_position_embeddings: 16384
+    rope_theta: 10000.0
+    mtp_num_hidden_layers: 0
+    notes: >-
+      Dense generalist baseline. Width/layer trade-off to be settled by the
+      equal-budget ablation in research/experiments/phase-c-tiny-models.md.
+
+training:
+  optimizer: adamw
+  lr: 0.0008
+  min_lr_ratio: 0.1
+  warmup_steps: 2000
+  schedule: cosine
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  precision: bf16
+  sequence_length: 4096
+  global_batch_tokens: 2097152
+  micro_batch_tokens: 16384
+  accumulation_steps: 128
+  tokens: 120000000000
+  seed: 1234
+  checkpoint_every_steps: 500
+  log_every_steps: 20

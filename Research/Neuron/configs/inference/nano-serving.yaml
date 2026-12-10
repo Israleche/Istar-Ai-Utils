@@ -1,0 +1,62 @@
+# Neuron Nano - serving measurement template.
+#
+# This is a *protocol*, not a measurement. Every number is NOT_MEASURED until a
+# run is executed and recorded. The three variants below are the mandatory
+# report set (ADR-012): eager reference, fused runtime, fused + MTP.
+#
+# Fields marked NOT_MEASURED must not be filled with estimates in this file;
+# estimates live in research/notes/06-inference-specdec.md with derivations.
+model: configs/models/neuron-nano.yaml
+runtime:
+  - name: transformers_eager
+    precision: bf16
+    batch: 1
+    context_lengths: [512, 2048, 8192]
+    num_tokens: 128
+    warmup_tokens: 16
+    graphs: none
+    tokens_per_second: NOT_MEASURED
+    ttft_ms: NOT_MEASURED
+    hardware: amdgpu-hpc-01  # example, fill per run
+    rocm: NOT_MEASURED
+    date: NOT_MEASURED
+  - name: llamacpp_hip_bf16
+    precision: bf16
+    batch: 1
+    context_lengths: [512, 2048, 8192]
+    num_tokens: 128
+    warmup_tokens: 16
+    graphs: captured
+    quantization: none
+    tokens_per_second: NOT_MEASURED
+    hardware: NOT_MEASURED
+    rocm: NOT_MEASURED
+    date: NOT_MEASURED
+  - name: llamacpp_hip_q4km_mtp1
+    precision: int4_g128
+    batch: 1
+    context_lengths: [512, 2048]
+    num_tokens: 128
+    warmup_tokens: 16
+    graphs: captured
+    quantization: Q4_K_M
+    speculation: mtp-depth-1
+    tokens_per_second: NOT_MEASURED
+    acceptance_rate: NOT_MEASURED
+    hardware: NOT_MEASURED
+    date: NOT_MEASURED
+reporting:
+  mandatory_fields:
+    - gpu_model
+    - rocm_version
+    - runtime
+    - runtime_version
+    - precision
+    - quantization
+    - batch
+    - concurrency
+    - input_tokens
+    - output_tokens
+    - sampling
+    - graphs_captured
+    - date

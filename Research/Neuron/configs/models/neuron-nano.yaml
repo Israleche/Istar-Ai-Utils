@@ -1,0 +1,56 @@
+# Neuron Nano - the latency-first member of the family.
+#
+# Design targets (see docs/neuron/28-neuron-nano-roadmap.md):
+#   * ~300M parameters, dense decoder, GQA 4:1.
+#   * Small vocabulary (32K) on purpose: the LM head is a material share of
+#     the parameter count at this scale and a large vocabulary inflates the
+#     bytes that must be read for every generated token.
+#   * head_dim 64 (not hidden/heads): 16 heads x 64 = 1024, GQA 4 kv heads
+#     -> KV cache of 24 KiB/token at 24 layers in bf16.
+#   * No MTP head in the base configuration: the MTP variant is a separate
+#     experiment so that its effect can be measured rather than assumed.
+model:
+  name: neuron-nano
+  architecture: dense
+  family: nano
+  params:
+    vocab_size: 32768
+    tie_word_embeddings: true
+    num_hidden_layers: 24
+    hidden_size: 1024
+    intermediate_size: 2816
+    num_attention_heads: 16
+    num_key_value_heads: 4
+    head_dim: 64
+    attn_output_gate: false
+    qk_norm: true
+    activation: silu
+    norm_type: rmsnorm
+    rms_norm_eps: 1.0e-6
+    use_bias: false
+    max_position_embeddings: 8192
+    rope_theta: 10000.0
+    mtp_num_hidden_layers: 0
+    notes: >-
+      Baseline dense configuration for Neuron Nano. Analytic parameter count is
+      verified by tests/integration/test_param_count_matches_torch.py.
+
+training:
+  optimizer: adamw
+  lr: 0.0012
+  min_lr_ratio: 0.1
+  warmup_steps: 400
+  schedule: cosine
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  precision: bf16
+  sequence_length: 2048
+  global_batch_tokens: 524288
+  micro_batch_tokens: 8192
+  accumulation_steps: 64
+  tokens: 30000000000
+  seed: 1234
+  checkpoint_every_steps: 500
+  log_every_steps: 20

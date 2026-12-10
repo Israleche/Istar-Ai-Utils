@@ -1,0 +1,63 @@
+# Neuron Nano (hybrid variant) - 3 linear-attention layers per full-attention
+# layer, the schedule used by the Qwen3-Next / Qwen3.5 family.
+#
+# Rationale: linear-attention layers keep a constant-size recurrent state
+# instead of a growing KV cache, so the per-token KV read at long context
+# collapses to the full-attention layers only (here 6 of 24 layers).  The cost
+# is an extra delta-rule recurrence that has no mature ROCm/gfx90a kernel
+# path yet, which is why this variant is EXPERIMENTAL and is validated
+# against the dense baseline with an equal-token-budget ablation.
+model:
+  name: neuron-nano-hybrid
+  architecture: hybrid
+  family: nano
+  params:
+    vocab_size: 32768
+    tie_word_embeddings: true
+    num_hidden_layers: 24
+    hidden_size: 1024
+    intermediate_size: 2816
+    num_attention_heads: 16
+    num_key_value_heads: 4
+    head_dim: 64
+    attn_output_gate: true
+    qk_norm: true
+    activation: silu
+    norm_type: rmsnorm
+    rms_norm_eps: 1.0e-6
+    use_bias: false
+    max_position_embeddings: 8192
+    rope_theta: 10000.0
+    linear_num_key_heads: 8
+    linear_num_value_heads: 8
+    linear_key_head_dim: 64
+    linear_value_head_dim: 64
+    linear_conv_kernel_dim: 4
+    mtp_num_hidden_layers: 1
+    mtp_use_dedicated_embeddings: false
+    metadata:
+      linear_attention_interval: 4
+    notes: >-
+      Experimental hybrid baseline. The delta-rule recurrence is implemented
+      with a chunked scan written in plain PyTorch, which is numerically
+      reference-quality but NOT throughput-optimised on gfx90a.
+
+training:
+  optimizer: adamw
+  lr: 0.0012
+  min_lr_ratio: 0.1
+  warmup_steps: 400
+  schedule: cosine
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  precision: bf16
+  sequence_length: 2048
+  global_batch_tokens: 524288
+  micro_batch_tokens: 8192
+  accumulation_steps: 64
+  tokens: 30000000000
+  seed: 1234
+  checkpoint_every_steps: 500
+  log_every_steps: 20

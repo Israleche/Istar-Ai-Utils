@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+
+# Local environment (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Training artefacts
+runs/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Data (shards, corpora and manifests derived from them)
+data/
+*.jsonl.zst
+*.arrow
+
+# Reports and logs
+logs/
+*.log
+reports/*.html
+research/reports/*.png
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Notebooks (outputs are not reproducible state)
+.ipynb_checkpoints/

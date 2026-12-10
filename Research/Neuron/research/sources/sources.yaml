@@ -1,0 +1,602 @@
+# Source registry for Istar Neuron.
+# Every claim in docs/neuron and research/notes must trace to an `id` here.
+# accessed: date the document was actually read (not merely found in search results).
+# evidence: primary | secondary | vendor-doc | code | dataset-card | benchmark
+# confidence: high | medium | low  (low == unverified, must carry ⚠️ in prose)
+
+meta:
+  project: istar-neuron
+  registry_version: 1
+  last_updated: 2026-11-11
+  # These are counts of entries in this file, computed by scripts/research/source_stats.py.
+  # Do not edit by hand: re-run the script.
+  counts:
+    sources_total: 42
+    primary_examined: 36
+    papers: 20
+    model_or_dataset_cards: 7
+    tool_or_framework_repos: 9
+    secondary: 1
+    vendor_docs: 1
+    benchmarks_own: 3
+
+sources:
+  # ---------------- Qwen ----------------
+  - id: qwen35-card-08b
+    title: Qwen3.5-0.8B model card
+    org: Qwen / Alibaba
+    url: https://huggingface.co/Qwen/Qwen3.5-0.8B
+    published: 2026-03
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 0.8B hybrid VLM; 24 layers = 6×(3×GDN + 1×gated attn); hidden 1024; GDN 16 V/16 QK heads d=128; attn 8 Q/2 KV d=256; FFN 3584; vocab 248320 tied; ctx 262144; MTP; Apache-2.0
+    demonstrates: exact architecture of the current strongest sub-1B open model
+    hardware: not stated
+    limitations: vision components not applicable to a text-only SLM
+    license: Apache-2.0
+    confidence: high
+    decisions: [ADR-002, ADR-007, ADR-008]
+  - id: qwen35-card-2b
+    title: Qwen3.5-2B model card
+    org: Qwen / Alibaba
+    url: https://huggingface.co/Qwen/Qwen3.5-2B
+    published: 2026-03
+    accessed: 2026-11-11
+    evidence: primary
+    claims: MMLU-Pro 55.3 non-thinking; same hybrid family; Apache-2.0
+    demonstrates: quality ceiling at the ~2B scale
+    limitations: author-reported benchmark
+    license: Apache-2.0
+    confidence: high
+    decisions: [ADR-008]
+  - id: qwen35-repo
+    title: QwenLM/Qwen3.5 repository
+    org: Qwen / Alibaba
+    url: https://github.com/QwenLM/Qwen3.5
+    published: 2026-02
+    accessed: 2026-11-11
+    evidence: code
+    claims: model definitions, Gated DeltaNet implementation, MTP head, requires transformers >= 5.2.0
+    demonstrates: how the hybrid blocks are actually built
+    limitations: no ROCm validation published
+    license: Apache-2.0
+    confidence: high
+    decisions: [ADR-002, ADR-003]
+  - id: qwen3-card
+    title: Qwen3 model cards (0.6B–32B)
+    org: Qwen / Alibaba
+    url: https://huggingface.co/Qwen/Qwen3-1.7B
+    published: 2025-04
+    accessed: 2026-11-11
+    evidence: primary
+    claims: Qwen3-1.7B MMLU-Pro 40.2; Qwen3-4B-2507 MMLU-Pro 69.6
+    demonstrates: dense-transformer baseline of record for 2025
+    limitations: author-reported
+    license: Apache-2.0
+    confidence: high
+    decisions: [ADR-002]
+
+  # ---------------- DeepSeek ----------------
+  - id: deepseek-v3
+    title: DeepSeek-V3 Technical Report
+    org: DeepSeek-AI
+    url: https://arxiv.org/abs/2412.19437
+    published: 2024-12-27
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 671B/37B MoE; MLA; aux-loss-free balancing; MTP D=1; FP8; 14.8T tokens; MTP second-token acceptance 85–90%, 1.8× TPS
+    demonstrates: MTP is production-viable and cheap
+    hardware: H800 cluster
+    limitations: FP8 recipe not applicable to MI210
+    license: DeepSeek model licence (not OSI) ⚠️
+    confidence: high
+    decisions: [ADR-002, ADR-011]
+  - id: deepseek-v32
+    title: DeepSeek-V3.2-Exp release notes / report
+    org: DeepSeek-AI
+    url: https://github.com/deepseek-ai/DeepSeek-V3.2-Exp
+    published: 2025-09-29
+    accessed: 2026-11-11
+    evidence: primary
+    claims: DeepSeek Sparse Attention; lightning indexer; top-k 2048; 2.1B warm-up tokens + ~100B sparse adaptation; 2–3× faster above 7k tokens; benchmark parity
+    demonstrates: sparse attention can cut long-context cost with negligible quality loss
+    limitations: 685B backbone; AMD support announced as future work
+    license: DeepSeek model licence ⚠️
+    confidence: high
+    decisions: [ADR-002]
+
+  # ---------------- Kimi / MiniMax / GLM ----------------
+  - id: kimi-linear
+    title: Kimi Linear - An Expressive, Efficient Attention Architecture
+    org: Moonshot AI
+    url: https://arxiv.org/abs/2510.26692
+    published: 2025-10-30
+    accessed: 2026-11-11
+    evidence: primary
+    claims: Kimi Delta Attention with per-channel diagonal decay; 3:1 KDA:MLA hybrid; NoPE on MLA layers; 48B/3B; −75% KV cache; up to 6× decode at 1M ctx; GDN ~60% vs KDA ~100% on palindrome@2048
+    demonstrates: gate granularity is what separates good from bad linear attention
+    hardware: not applicable to us
+    limitations: large-model setting; kernel maturity outside NVIDIA unverified
+    license: modified MIT ⚠️ verify
+    confidence: high
+    decisions: [ADR-002]
+  - id: minimax01
+    title: MiniMax-01 - Scaling Foundation Models with Lightning Attention
+    org: MiniMax
+    url: https://arxiv.org/abs/2501.08313
+    published: 2025-01-15
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 456B/45.9B; 7 lightning-attention : 1 softmax; 32 experts top-2; 4M inference ctx
+    demonstrates: linear-attention hybrid at frontier scale
+    limitations: superseded by their own reversal
+    license: MiniMax licence ⚠️
+    confidence: high
+    decisions: [ADR-002]
+  - id: minimax-m2-blog
+    title: Why Did M2 End Up as a Full Attention Model?
+    org: MiniMax
+    url: https://www.minimax.io/news/minimax-m2
+    published: 2025-10-30
+    accessed: 2026-11-11
+    evidence: secondary
+    claims: hybrid looked fine on saturated benchmarks but showed deficits in complex multi-hop reasoning at scale; linear-attention training is memory-bound without extreme IO optimisation; precision-sensitive states; hard prefix caching; speculative decoding on linear attention unsolved
+    demonstrates: counter-evidence against unconditional hybrid adoption
+    limitations: first-party blog, no numbers released
+    license: n/a
+    confidence: medium
+    decisions: [ADR-002, ADR-012]
+  - id: glm45
+    title: GLM-4.5 / GLM-4 model cards
+    org: Zhipu AI
+    url: https://huggingface.co/zai-org/GLM-4.5
+    published: 2025-07
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 355B-A32B MoE, MTP, partial RoPE, strong tool use
+    demonstrates: MTP adoption pattern
+    limitations: no sub-1B variant documented
+    license: MIT / GLM licence ⚠️ varies by release
+    confidence: medium
+    decisions: [ADR-011]
+
+  # ---------------- NVIDIA / Ai2 / HF ----------------
+  - id: nemotron-nano2
+    title: NVIDIA Nemotron Nano 2 - An Accurate and Efficient Hybrid Mamba-Transformer Reasoning Model
+    org: NVIDIA
+    url: https://arxiv.org/abs/2508.14444
+    published: 2025-08
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 9B from 12B via Minitron prune+distill; 62 layers = 6 attn + 28 FFN + 28 Mamba-2; 20T tokens; FP8 recipe; 128K ctx on 22 GiB; 3–6× throughput vs Qwen3-8B
+    demonstrates: prune+distill is a legitimate path to a smaller strong model
+    hardware: NVIDIA; FP8 used
+    limitations: FP8 training unavailable on MI210
+    license: NVIDIA Open Model Licence (not OSI)
+    confidence: high
+    decisions: [ADR-001, ADR-002]
+  - id: olmo3
+    title: OLMo 3
+    org: Allen Institute for AI
+    url: https://arxiv.org/abs/2512.13961
+    published: 2025-12-15
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 7B/32B fully open incl. Dolma 3 (5.9T) and all checkpoints; 65,536 ctx; OLMo-core/Dolma/OLMES/open-instruct stack; Apache-2.0
+    demonstrates: a small team can run an open, documented pretraining recipe end to end
+    hardware: not stated in detail
+    limitations: 7B minimum
+    license: Apache-2.0
+    confidence: high
+    decisions: [ADR-001, ADR-006]
+  - id: smollm3-blog
+    title: SmolLM3 - a small, mighty, transparent model
+    org: Hugging Face
+    url: https://huggingface.co/blog/smollm3
+    published: 2025-07-08
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 3B; GQA+NoPE 3:1; 11.2T tokens staged; 64K→128K YaRN; 6 languages; hybrid thinking; APO; nanotron+datatrove+lighteval+TRL; 384 H100
+    demonstrates: reference recipe for a 3B open model at our scale of ambition
+    hardware: 384×H100 bf16
+    limitations: 384 H100 ≫ our 4 MI210
+    license: Apache-2.0
+    confidence: high
+    decisions: [ADR-001, ADR-005, ADR-007]
+  - id: smollm3-card
+    title: SmolLM3-3B model card
+    org: Hugging Face
+    url: https://huggingface.co/HuggingFaceTB/SmolLM3-3B
+    published: 2025-07
+    accessed: 2026-11-11
+    evidence: primary
+    claims: benchmark table (no-think MMLU-Pro 58.4 think / GPQA 35.7; think AIME25 36.7); GQA ablation at 3B/100B matches MHA with smaller KV
+    demonstrates: GQA is free at this scale
+    limitations: author-reported
+    license: Apache-2.0
+    confidence: high
+    decisions: [ADR-003]
+
+  # ---------------- BitNet / small-model training ----------------
+  - id: bitnet158
+    title: BitNet b1.58 2B4T Technical Report
+    org: Microsoft Research
+    url: https://arxiv.org/abs/2504.12285
+    published: 2025-04-16
+    accessed: 2026-11-11
+    evidence: primary
+    claims: native ternary W1.58A8 trained from scratch on 4T tokens; ReLU²; SubLN; 0.4 GB non-embedding memory; 29 ms/token CPU decode; 0.028 J/token; avg 54.19 vs Qwen2.5-1.5B 55.23
+    demonstrates: ternary training reaches int4-PTQ quality at 40% of the memory
+    hardware: CPU/GPU kernels, no MI210 numbers
+    limitations: no optimised gfx90a ternary GEMM; requires from-scratch training
+    license: MIT (code); weights ⚠️ verify
+    confidence: high
+    decisions: [ADR-002, ADR-009]
+  - id: minicpm
+    title: MiniCPM - Unveiling the Potential of Small Language Models with Scalable Training Strategies
+    org: OpenBMB / Tsinghua
+    url: https://arxiv.org/abs/2404.06395
+    published: 2024-04-12
+    accessed: 2026-11-11
+    evidence: primary
+    claims: WSD schedule; much higher compute-optimal data:model ratio than Chinchilla; model wind tunnel; 1.2B/2.4B non-embedding
+    demonstrates: overtrained small models are the correct target, and WSD is how to get there
+    limitations: Chinese/English focus
+    license: Apache-2.0
+    confidence: high
+    decisions: [ADR-005]
+  - id: wsd-river-valley
+    title: On the Empirical Complexity of Reasoning and Planning in LLMs (river-valley / WSD-S)
+    org: Wen et al.
+    url: https://arxiv.org/abs/2410.05192
+    published: 2024-10-07 (ICLR 2025)
+    accessed: 2026-11-11
+    evidence: primary
+    claims: stable phase moves along a river valley with oscillation; decay removes it; WSD-S beats WSD and cyclic-cosine for multi-budget checkpointing at 0.1B–1.2B
+    demonstrates: a resumable schedule is better, not merely more convenient
+    limitations: ≤1.2B
+    license: arXiv default
+    confidence: high
+    decisions: [ADR-005]
+  - id: cooldown-shape
+    title: Small Language Models are the Future of Agentic AI? / cooldown-shape study
+    org: Dremov, Hägele, Kosson, Jaggi
+    url: https://arxiv.org/abs/2508.01483
+    published: 2025-08 (TMLR 2025)
+    accessed: 2026-11-11
+    evidence: primary
+    claims: cooldown shape is a bias-variance trade-off; higher AdamW β2 during cooldown consistently helps
+    demonstrates: decay-phase hyperparameters are a real lever
+    limitations: small scale
+    license: arXiv default
+    confidence: medium
+    decisions: [ADR-005]
+  - id: muon
+    title: Muon is Scalable for LLM Training
+    org: Moonshot AI / Tsinghua
+    url: https://arxiv.org/abs/2502.16982
+    published: 2025-02-24
+    accessed: 2026-11-11
+    evidence: primary
+    claims: weight decay + per-parameter update scale make Muon scale; ~52% of AdamW FLOPs for equal loss (1.92× sample efficiency) up to 1.5B dense; distributed ZeRO-1 implementation; pretrain and finetune must match
+    demonstrates: the only optimizer with a credible efficiency claim in our size range
+    hardware: NVIDIA clusters
+    limitations: no ROCm validation published; commitment to a single optimizer
+    license: MIT (code)
+    confidence: high
+    decisions: [ADR-005]
+
+  # ---------------- Data ----------------
+  - id: nemotron-cc
+    title: Nemotron-CC - Towards a Truly General-Purpose LLM Training Corpus
+    org: NVIDIA
+    url: https://arxiv.org/abs/2412.02595
+    published: 2024-12-03 (ACL 2025)
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 8B/1T-token comparison: Nemotron-CC-HQ MMLU 59.0, DCLM 53.4, Nemotron-CC 53.0, FineWeb-Edu 42.9; 6.3T total with 1.9T synthetic
+    demonstrates: synthetic rephrasing recovers signal lost to aggressive filtering
+    limitations: English; licence restricts redistribution
+    license: NVIDIA Open Data Licence ⚠️
+    confidence: high
+    decisions: [ADR-006]
+  - id: gneissweb
+    title: GneissWeb - A Large Dataset of High Quality Data
+    org: IBM Research
+    url: https://arxiv.org/abs/2502.14907
+    published: 2025-02-20
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 1.4B/350B comparison; high-signal avg DCLM 61.36 > FineWeb-Edu 58.44 > RefineWeb 57.77 > FW-Edu-Score-2 57.36 > Dolma 54.18
+    demonstrates: independent confirmation that DCLM leads on quality-per-token
+    limitations: small-scale judge model
+    license: Apache-2.0 (dataset)
+    confidence: high
+    decisions: [ADR-006]
+  - id: fineweb
+    title: The FineWeb Datasets - Decanting the Web for the Finest Text Data at Scale
+    org: Hugging Face
+    url: https://arxiv.org/abs/2406.17557
+    published: 2024-06-25
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 15T-token English crawl; MinHash dedup configuration; FineWeb-Edu classifier
+    demonstrates: the reference pipeline for web-scale text cleanup
+    limitations: English only
+    license: ODC-By
+    confidence: high
+    decisions: [ADR-006]
+  - id: dclm
+    title: DataComp-LM - Searching for the Next Generation of Training Sets for Language Models
+    org: DataComp / UW
+    url: https://www.datacomp.ai/dclm/
+    published: 2024-06
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 3.8T pool / 1.0T unique baseline; model-based quality filtering outperforms heuristic filtering
+    demonstrates: quality classifier beats rules
+    limitations: fixed evaluation suite
+    license: CC-BY-4.0
+    confidence: high
+    decisions: [ADR-006]
+  - id: dolma3
+    title: Dolma 3 corpus documentation
+    org: Allen Institute for AI
+    url: https://huggingface.co/datasets/allenai/dolma3
+    published: 2025-11
+    accessed: 2026-11-11
+    evidence: dataset-card
+    claims: 5.9T tokens, fully documented sources and licences, used to train OLMo 3
+    demonstrates: a documented mixture is reproducible
+    limitations: English-heavy
+    license: ODC-By
+    confidence: high
+    decisions: [ADR-006]
+  - id: culturax
+    title: CulturaX - A Cleaned, Enormous, and Multilingual Dataset
+    org: Nguyen et al.
+    url: https://arxiv.org/abs/2309.09400
+    published: 2023-09-18
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 6.3T tokens, 167 languages, cleaned with the CCNet pipeline
+    demonstrates: best openly available Spanish source at scale
+    limitations: older crawl
+    license: CC-BY-4.0 (mixed)
+    confidence: high
+    decisions: [ADR-006]
+
+  # ---------------- Tokenization ----------------
+  - id: vocab-study
+    title: Optimizing Tokenizer Vocabulary Size for Multilingual LLMs
+    org: (multilingual tokenizer study)
+    url: https://arxiv.org/abs/2508.06533
+    published: 2025-08
+    accessed: 2026-11-11
+    evidence: primary
+    claims: 128K was the most balanced of 32K/64K/128K/256K; 256K doubles the embedding matrix for marginal gain
+    demonstrates: vocabulary size has a real cost curve
+    limitations: model sizes above ours
+    license: arXiv default
+    confidence: medium
+    decisions: [ADR-007]
+  - id: vocab-scaling
+    title: Scaling Laws with Vocabulary - Training Language Models with Infinite Vocabulary
+    org: NeurIPS 2024
+    url: https://arxiv.org/abs/2407.13623
+    published: 2024-07 (NeurIPS 2024)
+    accessed: 2026-11-11
+    evidence: primary
+    claims: optimal vocabulary grows with model size; most LLMs are under-vocabularised; N_v/N_v0 = (N_nv/N_nv0)^γ
+    demonstrates: the trade is size-dependent, not monotone
+    limitations: large models
+    license: arXiv default
+    confidence: medium
+    decisions: [ADR-007]
+
+  # ---------------- Inference / speculation ----------------
+  - id: eagle3
+    title: EAGLE-3 - Scaling up Inference Acceleration of Large Language Models via Training-Time Test
+    org: SafeAI Lab / Peking University
+    url: https://arxiv.org/abs/2503.01840
+    published: 2025-03-03 (NeurIPS 2025)
+    accessed: 2026-11-11
+    evidence: primary
+    claims: up to 6.5× speedup, ~1.4× over EAGLE-2; 1.38× at batch 64 in SGLang; multi-layer feature fusion; supported on AMD ROCm; used by DeepSeek MTP
+    demonstrates: the reference point for draft-model speculation
+    hardware: NVIDIA primary, ROCm listed
+    limitations: needs a trained draft model
+    license: Apache-2.0 (code)
+    confidence: high
+    decisions: [ADR-011]
+  - id: specdec-math
+    title: Fast Inference from Transformers via Speculative Decoding (acceptance formula)
+    org: Leviathan et al.
+    url: https://arxiv.org/abs/2211.17192
+    published: 2022-11-17
+    accessed: 2026-11-11
+    evidence: primary
+    claims: exact sampling preserved; expected accepted tokens (1−α^(γ+1))/(1−α)
+    demonstrates: the closed form we use in the cost model
+    limitations: assumes i.i.d. acceptance
+    license: arXiv default
+    confidence: high
+    decisions: [ADR-011]
+
+  # ---------------- ROCm / hardware ----------------
+  - id: rocm-compat
+    title: ROCm 7.2.2 Compatibility Matrix
+    org: AMD
+    url: https://rocm.docs.amd.com/en/docs-7.2.2/compatibility/compatibility-matrix.html
+    published: 2026
+    accessed: 2026-11-11
+    evidence: vendor-doc
+    claims: MI210 = gfx90a (CDNA2); validated PyTorch builds per ROCm release; ROCm 7.2.2 supported OS list
+    demonstrates: which framework versions are officially supported on our GPU
+    limitations: vendor support ≠ optimised kernels for every op
+    license: n/a
+    confidence: high
+    decisions: [ADR-004]
+  - id: acarus39
+    title: ACARUS hardware inventory (docs/39-hardware-actual.md)
+    org: Istar AI (own measurement)
+    url: S:/Proyectos/IstarDeploy-ACARUS/docs/39-hardware-actual.md
+    published: 2026
+    accessed: 2026-11-11
+    evidence: benchmark
+    claims: MI210 64 GiB / ~1.3 TB/s / 181 TFLOPS bf16; 8 NUMA domains; 504 GB /dev/shm; ROCm 7.2.2 + 6.4.3; no P2P between the two GPUs
+    demonstrates: the real constraints every estimate must respect
+    hardware: amdgpu-hpc-0x
+    limitations: snapshot; node states change
+    license: internal
+    confidence: high
+    decisions: [ADR-004, ADR-009, ADR-012]
+  - id: acarus21
+    title: Multi-GPU experiment (docs/21-experimento-multi-gpu.md, job 2111540)
+    org: Istar AI (own measurement)
+    url: S:/Proyectos/IstarDeploy-ACARUS/docs/21-experimento-multi-gpu.md
+    published: 2026
+    accessed: 2026-11-11
+    evidence: benchmark
+    claims: 54.48 tok/s single GPU vs 62.20 tok/s dual GPU = +2.2%; PCIe-bound; no P2P
+    demonstrates: tensor parallelism is not a speed lever on this node
+    hardware: 2×MI210, same node
+    limitations: single model, single configuration
+    license: internal
+    confidence: high
+    decisions: [ADR-009, ADR-012]
+  - id: acarus38
+    title: Model bake-off and setup (docs/38-bakeoff-mejor-modelo-y-setup.md)
+    org: Istar AI (own measurement)
+    url: S:/Proyectos/IstarDeploy-ACARUS/docs/38-bakeoff-mejor-modelo-y-setup.md
+    published: 2026
+    accessed: 2026-11-11
+    evidence: benchmark
+    claims: 3.68 → 28.69 tok/s when weights served from tmpfs instead of Lustre (×7.8)
+    demonstrates: IO locality dominates when the filesystem is the bottleneck
+    hardware: MI210 + Lustre
+    limitations: inference only; must not be generalised to training
+    license: internal
+    confidence: high
+    decisions: [ADR-012]
+
+  # ---------------- Tools ----------------
+  - id: flash-linear-attention
+    title: flash-linear-attention (FLA) library
+    org: Songlin Yang et al.
+    url: https://github.com/fla-org/flash-linear-attention
+    published: 2024–2026
+    accessed: 2026-11-11
+    evidence: code
+    claims: Triton kernels for Gated DeltaNet, KDA (`fla/ops/kda`), Mamba-2, RWKV-7; chunkwise algorithms
+    demonstrates: linear attention is implementable without writing CUDA/HIP
+    limitations: gfx90a not validated by us; Triton-on-ROCm maturity varies per op
+    license: MIT
+    confidence: medium
+    decisions: [ADR-003]
+  - id: vllm
+    title: vLLM
+    org: vLLM project
+    url: https://github.com/vllm-project/vllm
+    published: continuous
+    accessed: 2026-11-11
+    evidence: code
+    claims: PagedAttention; CUDA graphs; ROCm backend; day-0 support for Qwen3.5 and V3.2 sparse attention
+    demonstrates: the realistic serving path on ROCm
+    limitations: small-model batch-1 latency is not its design centre
+    license: Apache-2.0
+    confidence: high
+    decisions: [ADR-010]
+  - id: llamacpp
+    title: llama.cpp
+    org: ggml-org
+    url: https://github.com/ggml-org/llama.cpp
+    published: continuous
+    accessed: 2026-11-11
+    evidence: code
+    claims: HIP backend; GGUF quantization (Q4_K_M etc.); graph-based execution with low per-token overhead
+    demonstrates: the fastest practical path to 500 tok/s at 300M
+    limitations: per-arch HIP build required; no training
+    license: MIT
+    confidence: high
+    decisions: [ADR-010, ADR-012]
+  - id: lm-eval-harness
+    title: EleutherAI lm-evaluation-harness
+    org: EleutherAI
+    url: https://github.com/EleutherAI/lm-evaluation-harness
+    published: continuous
+    accessed: 2026-11-11
+    evidence: code
+    claims: standard task registry, few-shot configs, reproducible task versions
+    demonstrates: the evaluation substrate
+    limitations: contamination is the user's problem
+    license: MIT
+    confidence: high
+    decisions: [ADR-010]
+  - id: olmo-core
+    title: OLMo-core
+    org: Allen Institute for AI
+    url: https://github.com/allenai/OLMo-core
+    published: 2025
+    accessed: 2026-11-11
+    evidence: code
+    claims: reference pretraining stack (FSDP, checkpoints, WSD-style schedules)
+    demonstrates: a readable, correct training loop to borrow patterns from
+    limitations: CUDA-centric; ROCm unverified
+    license: Apache-2.0
+    confidence: medium
+    decisions: [ADR-004, ADR-009]
+  - id: nanotron
+    title: nanotron
+    org: Hugging Face
+    url: https://github.com/huggingface/nanotron
+    published: 2024–2025
+    accessed: 2026-11-11
+    evidence: code
+    claims: 3D-parallel training used for SmolLM3
+    demonstrates: what a serious small-model training stack looks like
+    limitations: heavy; CUDA-first
+    license: Apache-2.0
+    confidence: medium
+    decisions: [ADR-009]
+  - id: aiter
+    title: AITER (AI Tensor Engine for ROCm)
+    org: AMD
+    url: https://github.com/ROCm/aiter
+    published: 2025–2026
+    accessed: 2026-11-11
+    evidence: code
+    claims: fused MoE, attention and norm kernels tuned for CDNA3/CDNA4 (MI300/MI325)
+    demonstrates: the ecosystem's optimisation effort targets newer silicon
+    limitations: **gfx90a support is not the design target**; must be checked op by op ⚠️
+    license: MIT
+    confidence: medium
+    decisions: [ADR-004]
+
+  # ---------------- Evaluation references ----------------
+  - id: ifeval
+    title: Instruction-Following Evaluation for Large Language Models (IFEval)
+    org: Google Research
+    url: https://arxiv.org/abs/2311.07911
+    published: 2023-11-14
+    accessed: 2026-11-11
+    evidence: primary
+    claims: programmatically verifiable instruction constraints
+    demonstrates: a metric that cannot be gamed by style
+    limitations: narrow constraint set
+    license: arXiv default
+    confidence: high
+    decisions: [ADR-010]
+  - id: ruler
+    title: RULER - What's the Real Context Size of Your Long-Context Language Models?
+    org: NVIDIA / Princeton
+    url: https://arxiv.org/abs/2404.06654
+    published: 2024-04-10
+    accessed: 2026-11-11
+    evidence: primary
+    claims: effective context is far below claimed context for most models
+    demonstrates: never claim a context length without RULER
+    limitations: synthetic task family
+    license: arXiv default
+    confidence: high
+    decisions: [ADR-010]
