@@ -246,7 +246,7 @@ Inventario inicial de esta pasada (antes de commitear): staged vacío; único tr
 | scratch | `MCPs/Istar-Control/tests/_diag_dialog_visibility.py`, `_dino_*.py` (6) | Scripts de diagnóstico ad-hoc con prefijo `_` (no los recoge pytest); no forman unidad de tests coherente. |
 | excluido deliberado | `IstarKit/MANIFEST.json` (tracked, modificado sin stagear) | Sin cambio en esta pasada (ver fila en «Pendientes con owner» y D6); fragmento no regenerado. |
 
-Nota operativa: D5 («commit de base limpia — pendiente») queda ejecutado en lo material por esta pasada bajo autorización expresa del usuario; su texto se conserva como registro. La verificación integral posterior y la CI del push se anotan en «Base consolidada» al cerrar la tarea.
+Nota operativa: D5 («commit de base limpia — pendiente») queda ejecutado en lo material por esta pasada bajo autorización expresa del usuario; su texto se conserva como registro. Verificación de cierre de esta pasada: `scripts/verify.ps1 -Full` exit 0, 159 s, 21 checks / 0 failed (base intacta, sin cambio de conteos); CI del push `a24772a..f319fb8`: run `48460830568` success, 5/5 jobs (`istarformat`, `istarkit`, `istaroc`, `istar-control`, `istar-control-panel`).
 
 ## Cómo mantener este fichero
 
