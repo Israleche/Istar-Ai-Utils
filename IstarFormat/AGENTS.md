@@ -72,6 +72,7 @@ Encyclopedias have per-section indexes (`§1`, `§2`…); read the matching sect
 ### Anti-slop principles
 
 Apply these whenever generating, editing, or reviewing any UI, page, deck, or user-facing copy inside IstarFormat, unless the task explicitly instructs otherwise; do not apply them to backend, data, infrastructure, or test-only work (code-comment cleanup excepted). Canonical skill: `../Skills/antislop/SKILL.md` (hub). Mode: resolve `during` (apply while generating) vs `after` (numbered audit, fix only approved items) by explicit session choice, else saved global preference, else ask.
+- **Meta-skill router:** `/istarformat` (`../Skills/istarformat/SKILL.md`) loads this whole framework (web, design, agents, checker) as a distilled router; this file remains the canonical source and wins on any conflict.
 
 - **Filter, not style guide:** `DESIGN.md`/brand direction gives identity; anti-slop rejects generic AI patterns and requires liveliness without inventing direction (sterility is also a failure).
 - **Purpose test:** every technique (gradient, glass, glow, shadow, radius, icon, typeface, background pattern, badge, arrow, animation, card layout) needs a one-line written reason naming a hierarchy, identity, or readability goal; "looks AI" or "looks safe" means remove or rework it.

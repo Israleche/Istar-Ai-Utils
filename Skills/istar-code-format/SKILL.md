@@ -8,6 +8,7 @@ description: Use IstarFormat as the source for Istar code format, PowerShell TUI
 `IstarFormat/` is the source of truth for Istar's format and working
 references. Do not substitute a summary, historical copy, or invented rules
 for its current documentation.
+Disambiguation: for the full-framework router (web, design, tokens, agents, checker) use `/istarformat` (`Skills/istarformat/SKILL.md`); this skill covers code format and TUI only.
 
 ## Locate and read
 
