@@ -130,6 +130,15 @@ components:
 
 IstarCloud's design language is a calm, pastel control center: flat surfaces, generous radii, soft diffused shadows, and one interactive accent. The dark theme is the base; the light theme is a designed counterpart, not an inversion. The system is documented for people in `WEB-DESIGN-SYSTEM.md` and executed in `tokens.css`; this file is the agent-readable contract between them. Scope: this contract is IstarCloud only; the Design Lab tokens live in their own [`tokens.css`](Proyectos-Web-de-Ejemplo/Istar-Design-Lab/tokens.css) and are not synchronized from here.
 
+Anti-slop filter: this system gives direction; the anti-slop principles in
+[AGENTS.md](AGENTS.md) (§3, "Anti-slop principles") filter it. Every visual or
+copy technique needs a one-line purpose; no AI-default clusters, no fabricated
+content; liveliness (dials, focal point, identity motif) is required, not
+assumed. Canonical skill: `../Skills/antislop/SKILL.md` (hub root), including
+its PASS/FAIL Delivery Gate with concrete evidence. Apply to any IstarCloud
+surface generated or reviewed from this contract, unless the task explicitly
+instructs otherwise.
+
 ## Colors
 
 - `accent` is the single interactive accent. On the light theme it is `light.accent`. Semantic colors (`success`, `warn`, `danger`, `info`) carry meaning and are always paired with text or an icon: color is never the only signal.

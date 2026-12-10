@@ -69,6 +69,19 @@ Encyclopedias have per-section indexes (`§1`, `§2`…); read the matching sect
 - **Dependencies:** never add one without verifying it exists in the target project.
 - **Secrets:** never commit keys, tokens, or `.env`.
 
+### Anti-slop principles
+
+Apply these whenever generating, editing, or reviewing any UI, page, deck, or user-facing copy inside IstarFormat, unless the task explicitly instructs otherwise; do not apply them to backend, data, infrastructure, or test-only work (code-comment cleanup excepted). Canonical skill: `../Skills/antislop/SKILL.md` (hub). Mode: resolve `during` (apply while generating) vs `after` (numbered audit, fix only approved items) by explicit session choice, else saved global preference, else ask.
+
+- **Filter, not style guide:** `DESIGN.md`/brand direction gives identity; anti-slop rejects generic AI patterns and requires liveliness without inventing direction (sterility is also a failure).
+- **Purpose test:** every technique (gradient, glass, glow, shadow, radius, icon, typeface, background pattern, badge, arrow, animation, card layout) needs a one-line written reason naming a hierarchy, identity, or readability goal; "looks AI" or "looks safe" means remove or rework it.
+- **No AI-default clusters:** blue-purple gradients, glass/glow/shadow everywhere, pill-shaped everything, identical feature cards, bento/fake-terminal/"How It Works in 3 steps"/"Trusted By" templates, uniform section rhythm, generic icons or typefaces chosen by default.
+- **Specific copy:** name the real action and benefit; no generic CTAs ("Get Started", "Learn More"), no marketing buzzwords ("AI Powered", "Revolutionary", "Seamless"), no em dashes in agent-written copy (use commas, periods, colons, parentheses).
+- **Real content only:** no fabricated statistics, testimonials, trust/compliance claims, logos, avatars, features, or nav destinations; use honest labeled placeholders (`[REAL DATA]`, "Coming soon") or omit the section.
+- **Works, accessible, complete:** every interactive element has real behavior or is removed; empty/loading/error states exist; WCAG AA contrast, keyboard operation with visible focus, 44px targets, no mobile overflow, all shipped themes work.
+- **Liveliness with intent:** declare a Design Read and ENERGY/RHYTHM/MOTION dials from the design direction before generating; one focal point per screen, structural whitespace, one deliberate accent, one identity motif; typography and layout chosen for brand character, sections driven by actual content.
+- **Swap test and gate:** if swapping logo and product name leaves the design feeling the same, it is too generic: start over. Before delivering, run the Delivery Gate and report PASS/FAIL per applicable rule with concrete evidence (full report for a new page/screen, scoped report for a bounded edit); fix any FAIL and re-run, never ship a FAIL.
+
 ## 4. Minimum verification before saying "done"
 
 - V1 syntax: `.ps1` must parse (`Parser.ParseFile` with zero errors), `.md` with valid frontmatter.

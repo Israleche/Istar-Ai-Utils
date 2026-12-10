@@ -11,7 +11,7 @@ best-practices.
 
 ## Docs
 
-- [AGENTS.md](AGENTS.md): Agent contract — file map, task routing, priority rules. Read first.
+- [AGENTS.md](AGENTS.md): Agent contract — file map, task routing, priority rules, anti-slop principles. Read first.
 - [README.md](README.md): Human index + recommended flow.
 - [CHANGELOG.md](CHANGELOG.md): Repo history (what changed between versions).
 - [Code Format Standards.md](Code%20Format%20Standards.md): Mandatory formatting rules. Read before writing any code.
