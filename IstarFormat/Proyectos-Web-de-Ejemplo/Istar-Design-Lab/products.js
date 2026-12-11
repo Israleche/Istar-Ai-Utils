@@ -595,7 +595,7 @@ export function mountCloud(container, context) {
         }
         const latencies = services.filter(({ latency }) => latency !== null).map(({ latency }) => latency);
         const meanLatency = Math.round(latencies.reduce((sum, value) => sum + value, 0) / latencies.length);
-        const delta = service.latency === null ? '—' : `${service.latency - meanLatency > 0 ? '+' : ''}${service.latency - meanLatency} ms`;
+        const delta = service.latency === null ? '–' : `${service.latency - meanLatency > 0 ? '+' : ''}${service.latency - meanLatency} ms`;
         const headingWrap = document.createElement('div');
         headingWrap.className = 'cloud-detail-heading';
         const mark = document.createElement('span');

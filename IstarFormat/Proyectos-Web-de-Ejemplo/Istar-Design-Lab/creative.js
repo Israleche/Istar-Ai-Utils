@@ -259,7 +259,7 @@ function atlasField(host, motionAllowed, { interactive = false, rows = null, onA
 export function mountHome(host, context) {
     host.innerHTML = `
         <section class="atlas" aria-labelledby="home-title">
-            <div class="atlas-edition"><span>ISTAR / DESIGN LAB</span><span>IDENTIDAD EN EXPLORACIÓN · 01—07</span><span>CLAW · CLOUD · CATÁLOGO</span><span>7 SUPERFICIES · 3 DIRECCIONES</span></div>
+            <div class="atlas-edition"><span>ISTAR / DESIGN LAB</span><span>IDENTIDAD EN EXPLORACIÓN · 01–07</span><span>CLAW · CLOUD · CATÁLOGO</span><span>7 SUPERFICIES · 3 DIRECCIONES</span></div>
             <div class="atlas-art-frame" aria-hidden="true">
                 <div class="atlas-art-meta"><span>CAMPO DE RESPUESTA</span><span>FIG. 01</span></div>
                 <span class="atlas-art-word">pulso</span>
@@ -285,7 +285,7 @@ export function mountHome(host, context) {
             <span class="atlas-plus" aria-hidden="true">+</span>
         </div>
         <section class="story-intro story-section" aria-labelledby="story-title">
-            <div class="story-index"><span>01 / UNA IDENTIDAD, MUCHAS FORMAS</span><span>ISTAR — SISTEMA VIVO</span></div>
+            <div class="story-index"><span>01 / UNA IDENTIDAD, MUCHAS FORMAS</span><span>ISTAR / SISTEMA VIVO</span></div>
             <div class="story-heading"><h2 id="story-title">Lo complejo puede sentirse <em>natural.</em></h2><p>Una familia de experiencias conectadas por la claridad, el detalle y el movimiento. Cada producto tiene su propio carácter; todos hablan el mismo lenguaje.</p></div>
             <div class="story-signal" aria-hidden="true"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 100 H165 C235 100 240 30 315 30 S400 170 475 170 S555 58 620 58 S715 100 1000 100"/><path class="signal-accent" d="M0 100 H165 C235 100 240 30 315 30 S400 170 475 170 S555 58 620 58 S715 100 1000 100"/></svg><span>INTERACCIÓN / CONTINUIDAD / RESPUESTA</span></div>
         </section>

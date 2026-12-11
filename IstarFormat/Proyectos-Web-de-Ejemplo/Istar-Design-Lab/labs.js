@@ -33,7 +33,7 @@ export function mountComponents(container, context) {
                 <button type="button" data-catalog-jump="catalog-flow"><small>04</small> Flujo completo</button>
             </nav>
             <section class="specimen" aria-labelledby="specimen-title">
-                <div class="specimen-intro"><div><p class="specimen-eyebrow">SISTEMA / COMPONENTES</p><h2 id="specimen-title"><span class="word-pill">Una</span> <span class="word-pill word-pill-alt">interfaz,</span> muchos gestos.</h2><p>Prueba acciones, navegación y estados antes de combinarlos en un producto.</p></div><div class="specimen-intro-index"><span>01 — 03</span><nav class="specimen-intro-jumps" aria-label="Atajos del espécimen"><button type="button" data-catalog-jump="catalog-icons">Iconos</button><button type="button" data-catalog-jump="catalog-type">Tipo</button><button type="button" data-catalog-jump="catalog-flow">Flujo</button></nav></div></div>
+                <div class="specimen-intro"><div><p class="specimen-eyebrow">SISTEMA / COMPONENTES</p><h2 id="specimen-title"><span class="word-pill">Una</span> <span class="word-pill word-pill-alt">interfaz,</span> muchos gestos.</h2><p>Prueba acciones, navegación y estados antes de combinarlos en un producto.</p></div><div class="specimen-intro-index"><span>01–03</span><nav class="specimen-intro-jumps" aria-label="Atajos del espécimen"><button type="button" data-catalog-jump="catalog-icons">Iconos</button><button type="button" data-catalog-jump="catalog-type">Tipo</button><button type="button" data-catalog-jump="catalog-flow">Flujo</button></nav></div></div>
                 <div class="specimen-layout" id="catalog-actions" tabindex="-1">
                     <div class="specimen-tabs" role="group" aria-label="Ejemplos de componentes">
                         <button type="button" data-specimen="actions" aria-pressed="true"><span>01</span> Acciones ${icon('arrow')}</button>
@@ -118,6 +118,7 @@ export function mountComponents(container, context) {
                         <div><dt>Densidad elegida</dt><dd><strong data-flow-density>Equilibrada</strong></dd></div>
                         <div><dt>Último movimiento</dt><dd><strong data-flow-last>Ejemplo de sesión</strong></dd></div>
                     </dl>
+                    <p class="flow-density-caption">Vista previa de la densidad elegida</p>
                     <div class="flow-density-preview" data-density-preview="1" aria-hidden="true"><i></i><i></i><i></i></div>
                     <p class="lab-message" role="status"></p>
                 </section>
@@ -932,12 +933,12 @@ export function mountMaterials(container, context) {
         refraction.disabled = !active;
         bezelInput.disabled = !active;
         lightInput.disabled = !lightOn;
-        outputs.refraction.value = active ? `${refractionScale} px` : '—';
-        outputs.bezel.value = active ? `${bezelScale} px` : '—';
-        outputs.light.value = lightOn ? `${lightScale} %` : '—';
-        meta.refraction.textContent = active ? `${refractionScale} px` : '—';
-        meta.bezel.textContent = active ? `${bezelScale} px` : '—';
-        meta.focus.textContent = active ? 'n = 1.5' : '—';
+        outputs.refraction.value = active ? `${refractionScale} px` : '–';
+        outputs.bezel.value = active ? `${bezelScale} px` : '–';
+        outputs.light.value = lightOn ? `${lightScale} %` : '–';
+        meta.refraction.textContent = active ? `${refractionScale} px` : '–';
+        meta.bezel.textContent = active ? `${bezelScale} px` : '–';
+        meta.focus.textContent = active ? 'n = 1.5' : '–';
         const item = copy[selected];
         const shown = comparing ? copy.glass : item;
         heading.textContent = shown.name;

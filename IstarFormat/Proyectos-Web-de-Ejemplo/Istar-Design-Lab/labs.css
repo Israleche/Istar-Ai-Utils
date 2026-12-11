@@ -704,7 +704,8 @@ html[data-glass="solid"] .lab-material, html[data-glass="solid"] .lab-material-b
 .flow-register-summary dt { display: block; color: var(--muted); font: 600 .62rem var(--font-data); letter-spacing: .1em; text-transform: uppercase; }
 .flow-register-summary dd { margin: 0; }
 .flow-register-summary strong { display: block; margin-top: 5px; font-size: .95rem; overflow-wrap: normal; hyphens: auto; }
-.flow-density-preview { display: grid; gap: 12px; margin-top: 22px; padding: 16px; border: 1px solid var(--line); background: var(--surface); }
+.flow-density-caption { margin: 22px 0 0; color: var(--muted); font: 600 .62rem var(--font-data); letter-spacing: .1em; text-transform: uppercase; }
+.flow-density-preview { display: grid; gap: 12px; margin-top: 10px; padding: 16px; border: 1px solid var(--line); background: var(--surface); }
 .flow-density-preview i { display: block; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 32%, var(--raised)); }
 .flow-density-preview[data-density-preview="0"] { gap: 5px; }
 .flow-density-preview[data-density-preview="0"] i { height: 8px; }
