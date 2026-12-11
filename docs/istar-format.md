@@ -1,6 +1,6 @@
 # IstarFormat en Istar-Ai-Utils
 
-`IstarFormat/` es la copia canónica dentro del hub (353 archivos, 29,9 MB, 20 skills). El 2026-11-30 se consolidaron las dos copias que convivían: el snapshot vendored del 20 de noviembre y el árbol de trabajo `Istar-Format/` (25–29 de noviembre, con `.git` propio y sin remoto). El historial de este último se importó con `git subtree` bajo el prefijo `IstarFormat/` y el repo anidado ya no existe. Del snapshot se conservó `Frontend/` (IstarClaw) y se descartaron sus 14 archivos obsoletos de tests/fixtures de `ui-ux-pro-max`, que la rama nueva eliminó.
+`IstarFormat/` es la copia canónica dentro del hub (201 archivos trackeados; las 20 skills congeladas están archivadas en `Archive/IstarFormat-Skills-frozen-2026/`). El 2026-11-30 se consolidaron las dos copias que convivían: el snapshot vendored del 20 de noviembre y el árbol de trabajo `Istar-Format/` (25–29 de noviembre, con `.git` propio y sin remoto). El historial de este último se importó con `git subtree` bajo el prefijo `IstarFormat/` y el repo anidado ya no existe. Del snapshot se conservó `Frontend/` (IstarClaw) y se descartaron sus 14 archivos obsoletos de tests/fixtures de `ui-ux-pro-max`, que la rama nueva eliminó.
 
 ## Qué contiene
 
@@ -15,7 +15,7 @@
 | Recursos web | `Web/README.md`, `Web/LOCAL-RESOURCES.md`, `Web/MCP-TOOLS.md` | Referencias locales, procedencia y flujo MCP/navegador |
 | Ejemplos web | `Proyectos-Web-de-Ejemplo/` | HTML estático y snapshots con licencia de Vite, Astro y blog-agent |
 | Frontend | `Frontend/README.md`, `Frontend/docs/WEB-DESIGN-SYSTEM.md` | Tokens IstarCloud vigentes en `Frontend/web/shared/tokens.css` (contrato: `DESIGN.md`); documento v2.1 lavanda histórico/superseded |
-| Verificación | `Test-RepoDocs.ps1` | 330 comprobaciones de docs, BOM, parseo PS1, anclas, skills y enlaces |
+| Verificación | `Test-RepoDocs.ps1` | 495 comprobaciones de docs, BOM, parseo PS1, anclas, skills y enlaces |
 
 ## Contrato que hereda el suite
 
@@ -52,4 +52,4 @@ para frontends nuevos.
 - `IstarKit/MANIFEST.json` registra `format.path`, `format.verification` y `format.skill`; el test de contrato comprueba que los archivos existen.
 - `IstarKit/test/manifest.test.js` valida la incorporación; el adapter OpenCode no incluye IstarFormat en el fragmento generado: su registro vive en `MANIFEST` (`format.*`) y en los `AGENTS.md`.
 
-Verificación realizada: `powershell -File IstarFormat/Test-RepoDocs.ps1` → 330 pass / 0 fail, `exit=0`; `node Frontend/scripts/sync-web-assets.mjs --check` → "Shared web assets are synchronized."; los contract checks de IstarKit pasan.
+Verificación realizada: `powershell -File IstarFormat/Test-RepoDocs.ps1` → 495 pass / 0 fail, `exit=0`; `node Frontend/scripts/sync-web-assets.mjs --check` → "Shared web assets are synchronized."; los contract checks de IstarKit pasan.

@@ -1,12 +1,12 @@
 # Skills suite
 
-State verified on 2026-11-30.
+State verified on 2026-11-30; hub curated count (35) re-verified 2026-12-10 against `Skills/` on disk and `validate-skills.ps1`.
 
 ## Where skills live
 
 | Root | Count | Role |
 |---|---:|---|
-| `S:\Proyectos\Istar AI Utils\Skills` | 33 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root |
+| `S:\Proyectos\Istar AI Utils\Skills` | 35 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root |
 | `C:\Users\Isra\.config\opencode\skills` | 48 | Installed global skills |
 | `C:\Users\Isra\.agents\skills` | 49 | Installed agent skills (Anthropic, Strix, office, research) |
 | `S:\Proyectos\Istar AI Utils\Archive\IstarFormat-Skills-frozen-2026` | 20 | Frozen distribution with its own `Test-RepoDocs.ps1` check; not part of the curated set (moved 2026-12-09) |
@@ -17,7 +17,7 @@ A runtime `/api/skill` query for the repository root returned 33 directory skill
 
 ## What changed
 
-The set groups workflows into 33 entries by job. Source material is copied into owner `references/` directories, but complete preservation, license compliance and functional equivalence have not been verified across all resources. The local `Skills.legacy-20261130` backup remains in place.
+The set groups workflows into 35 entries by job. Source material is copied into owner `references/` directories, but complete preservation, license compliance and functional equivalence have not been verified across all resources. The local `Skills.legacy-20261130` backup remains in place.
 
 | Owner | Sources merged |
 |---|---|
@@ -46,7 +46,7 @@ The set groups workflows into 33 entries by job. Source material is copied into 
 | `istar-ops` | `istar-ops`, `istar-agent-roles` |
 | `istar-code-format` | `istar-code-format`, `istar-code-format-portable` |
 
-The remaining nine are single-source skills: `tui-testing`, `gda`, `slurm-hpc`, `android-modding`, `webapp-testing`, `latex-academic`, `prompt-engineering`, `code-review`, `claude-api`.
+The remaining eleven are single-source skills: `tui-testing`, `gda`, `slurm-hpc`, `android-modding`, `webapp-testing`, `latex-academic`, `prompt-engineering`, `code-review`, `claude-api`, `antislop`, `istarformat`.
 
 The full table is in `Skills/README.md`.
 

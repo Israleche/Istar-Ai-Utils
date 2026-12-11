@@ -44,6 +44,7 @@ The root `README.md` is also registered as the flat ID `README` but has no descr
 | `istar-ops` | Models, MCP map, agents, runtime | `istar-ops`, `istar-agent-roles` |
 | `istar-code-format` | House format and portable project format | `istar-code-format`, `istar-code-format-portable` |
 | `istarformat` | IstarFormat meta-skill router (`/istarformat`): web, design, tokens, PS1/TUI, agents, checker | `IstarFormat/AGENTS.md` + distilled references |
+| `antislop` | Anti-slop rules for UI generation/review and user-facing copy: purpose test, during/after modes, Delivery Gate | `antislop` (canonical copy tracked in hub) |
 | `tui-testing` | Headless PowerShell TUI assertions | `tui-testing` |
 | `gda` | Godot CLI and live runtime | `gda` |
 | `slurm-hpc` | ACARUS SLURM jobs | `slurm-hpc` |

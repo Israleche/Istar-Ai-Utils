@@ -109,7 +109,7 @@ them), and `.mcpb` desktop extensions (`isDesktopExtensionEnabled` defaults to
 ## Skills
 
 Claude Code in the Code tab reads `~/.claude/skills`. A directory junction
-points it at the curated set, so the 33 skills stay canonical in this repo:
+points it at the curated set, so the 35 skills stay canonical in this repo:
 
 ```powershell
 New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills" `
@@ -182,9 +182,9 @@ the agent setup lives here.
 | Surface | Path | Content |
 |---|---|---|
 | Instructions | `~/.claude/CLAUDE.md` | Scope, verification levels V1-V6, git rules, tool-name mapping (read→Read, bash→Bash, task→Task), paths, model routing, memory |
-| Agents | `~/.claude/agents/*.md` | 33 subagents ported from `~/.codex/agents/*.toml` |
+| Agents | `~/.claude/agents/*.md` | 35 subagents ported from `~/.codex/agents/*.toml` |
 | Commands | `~/.claude/commands/*.md` | 18 slash commands ported from `S:\Sync\opencode\config\command` |
-| Skills | `~/.claude/skills` | Junction → `S:\Proyectos\Istar AI Utils\Skills` (33 skills) |
+| Skills | `~/.claude/skills` | Junction → `S:\Proyectos\Istar AI Utils\Skills` (35 skills) |
 | Settings | `~/.claude/settings.json` | Status line, `includeCoAuthoredBy: false`, permission allow/deny, plugins, marketplaces |
 | Status line | `~/.claude/statusline.js` | `dir │ branch │ model │ cost` from the JSON Claude Code pipes on stdin |
 | MCP | `~/.claude.json` (`mcpServers`) | context7, sequential-thinking, memory, fetch + `plugin:playwright:playwright` |
@@ -242,7 +242,7 @@ globally, conflicts with CLAUDE.md), LSPs for languages not used here, and the
 ```powershell
 claude plugin list                      # 14 enabled, scope user
 claude mcp list                         # 5 connected
-(Get-ChildItem ~/.claude/agents).Count  # 33
+(Get-ChildItem ~/.claude/agents).Count  # 35
 (Get-ChildItem ~/.claude/commands).Count # 18
 '{"cwd":"S:\\Proyectos\\Istar AI Utils","model":{"display_name":"Claude Fable 5.2"}}' |
   node ~/.claude/statusline.js
@@ -261,7 +261,7 @@ The **Personalización** panel and the **Code** tab do not share a skill store.
 | Personalización → Skills | account-synced plugin at `%LOCALAPPDATA%\Claude-3p\local-agent-mode-sessions\skills-plugin\<org>\<account>\skills` | the 10 bundled skills (docx, pdf, pdf-reading, pptx, xlsx, frontend-design, consolidate-memory, explain-usage, setup-claude, setup-cowork); 6 enabled in the sync log |
 | Personalización → Conectores | `managedMcpServers` in the 3P profile | context7, fetch, memory, sequential-thinking, all `Local admin` |
 | Personalización → Plugins | local plugin reader | `[LocalPluginsReader] Found 0 local plugins` |
-| Code tab | `~/.claude` | 33 skills, 33 agents, 18 commands, 14 plugins, 5 MCP servers |
+| Code tab | `~/.claude` | 35 skills, 35 agents, 18 commands, 14 plugins, 5 MCP servers |
 
 Adding a skill folder plus a `manifest.json` entry to the synced plugin does not
 work: the sync deletes it (`Delta: 0 to download, 1 to remove`, then
