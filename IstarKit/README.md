@@ -59,24 +59,41 @@ The generator's `schema OK` output inside these fixtures is not schema evidence.
 With those environment variables cleared, the checks do not request network
 access or install dependencies.
 
-To additionally require a real schema/validator check, supply an independently
-obtained, versioned and verified schema and compatible validator in a separate
-directory, not a live configuration directory:
+To additionally require a real schema/validator check, use the pinned schemas
+vendored in `test/schemas/` (provenance, source URLs, download date and
+SHA-256 pins in `test/schemas/README.md`) plus the pinned AJV tooling in this
+directory's `package.json`/`package-lock.json` (`ajv 8.20.0`,
+`ajv-formats 3.0.1`; `node_modules/` is gitignored and test-only — the
+generator does not depend on this `package.json` to run):
 
 ```powershell
-$env:ISTARKIT_TEST_SCHEMA_DIR = 'C:\path\to\isolated-schema-fixture'
+npm ci --prefix IstarKit   # once, installs the pinned AJV tooling
+$env:ISTARKIT_TEST_SCHEMA_DIR = (Join-Path $PWD 'IstarKit/test/schemas')
+$env:NODE_PATH = (Join-Path $PWD 'IstarKit/node_modules')
 node IstarKit/test/generator-regression.synthetic.test.js --require-schema
-Remove-Item Env:ISTARKIT_TEST_SCHEMA_DIR
+Remove-Item Env:ISTARKIT_TEST_SCHEMA_DIR, Env:NODE_PATH
 ```
 
-The directory must contain `opencode-schema.json`, `model-schema.json`,
-`node_modules/ajv/dist/2020.js`, and `node_modules/ajv-formats/`. Missing or
-unloadable files fail the check; `--require-schema` also fails if the variable
-is unset. Supplying the variable without the flag also enables this check.
-These files and their provenance/version are not bundled or authenticated by
-the test: a passing result covers the supplied files and synthetic case only,
-not a particular OpenCode release, live configuration, or deployment. Do not
-use validator stubs to claim official schema compatibility.
+A passing run prints `supplied schema and AJV regression checks passed`. With
+`--require-schema`, an unset `ISTARKIT_TEST_SCHEMA_DIR`, missing schema files,
+or missing/unloadable AJV fail the check. Supplying the variable without the
+flag also enables this check. `scripts/verify.ps1 -Only istarkit` sets this up
+automatically when the local deps are present (verify installs nothing; CI
+runs `npm ci --prefix IstarKit` before the verify step, so the CI gate is the
+real pinned check). Without local deps, verify and the test fall back to the
+simulated validator with an explicit `official schema and AJV not tested`
+message — that fallback is not schema evidence.
+
+An external isolated fixture directory is still supported: a directory
+containing `opencode-schema.json`, `model-schema.json`,
+`node_modules/ajv/dist/2020.js`, and `node_modules/ajv-formats/` (the test
+prefers that layout when present, otherwise `IstarKit/node_modules`).
+
+Limitation: the pinned public schemas are not a guarantee about the schema
+bundled with any particular locally installed OpenCode version: a passing
+result covers the vendored files, the pinned AJV and the synthetic cases
+only, not a live configuration or deployment. Do not use validator stubs to
+claim official schema compatibility.
 
 Redaction covers recognized fields and URL forms, not arbitrary secrets.
 Review inputs and output before sharing or applying them. Synthetic assertions

@@ -45,6 +45,15 @@
                             does not run live IstarKit contract tests.
                             Tests the worktree generate.js (not the staged
                             blob) and is not part of default/hub/-Full.
+                            When the pinned deps are installed locally
+                            (IstarKit/node_modules from `npm ci --prefix
+                            IstarKit`, plus the vendored schemas in
+                            IstarKit/test/schemas/) the generator regression
+                            also runs against the real pinned schemas/AJV;
+                            CI installs the pin before this level, so the
+                            CI gate is real. Without local deps it falls
+                            back to the simulated validator with an explicit
+                            message. Verify never installs anything.
       -Only istar-control   MCPs/Istar-Control compileall + ruff +
                             pytest (CI `istar-control` compile/lint/tests
                             steps; compileall already runs locally and
@@ -186,6 +195,14 @@ $checkKernel = {
 }
 $checkManifest = { node IstarKit/test/manifest.test.js }
 $checkIstarKitSynthetic = {
+    # Pinned real-schema gate: when IstarKit/node_modules (ajv/ajv-formats,
+    # `npm ci --prefix IstarKit`) is present, ISTARKIT_TEST_SCHEMA_DIR points
+    # at the vendored IstarKit/test/schemas/ and IstarKit/node_modules is
+    # prepended to NODE_PATH, so the generator regression validates against
+    # the real pinned schemas/AJV (CI installs the pin first). Verify itself
+    # installs nothing and needs no network. Without local deps the env vars
+    # stay cleared and the test falls back to its simulated validator with
+    # an explicit "official schema and AJV not tested" message.
     $names = @('ISTARKIT_TEST_SCHEMA_DIR', 'NODE_PATH', 'NODE_OPTIONS')
     $saved = @{}
     foreach ($name in $names) {
@@ -193,10 +210,27 @@ $checkIstarKitSynthetic = {
         [Environment]::SetEnvironmentVariable($name, $null, 'Process')
     }
     try {
-        foreach ($test in @('safety.synthetic.test.js', 'generator-regression.synthetic.test.js')) {
-            node (Join-Path $root "IstarKit/test/$test")
-            if ($LASTEXITCODE -ne 0) { throw "synthetic test failed: $test" }
+        node (Join-Path $root 'IstarKit/test/safety.synthetic.test.js')
+        if ($LASTEXITCODE -ne 0) { throw 'synthetic test failed: safety.synthetic.test.js' }
+        $schemaDir = Join-Path $root 'IstarKit/test/schemas'
+        $pinnedNodeModules = Join-Path $root 'IstarKit/node_modules'
+        $depsPresent = (Test-Path -LiteralPath (Join-Path $pinnedNodeModules 'ajv/dist/2020.js') -PathType Leaf) -and
+            (Test-Path -LiteralPath (Join-Path $pinnedNodeModules 'ajv-formats/package.json') -PathType Leaf) -and
+            (Test-Path -LiteralPath (Join-Path $schemaDir 'opencode-schema.json') -PathType Leaf) -and
+            (Test-Path -LiteralPath (Join-Path $schemaDir 'model-schema.json') -PathType Leaf)
+        if ($depsPresent) {
+            [Environment]::SetEnvironmentVariable('ISTARKIT_TEST_SCHEMA_DIR', $schemaDir, 'Process')
+            $nodePathValue = $pinnedNodeModules
+            if ($saved['NODE_PATH']) {
+                $nodePathValue = $pinnedNodeModules + [IO.Path]::PathSeparator + $saved['NODE_PATH']
+            }
+            [Environment]::SetEnvironmentVariable('NODE_PATH', $nodePathValue, 'Process')
+            Write-Host ("    IstarKit pinned schema gate: schemas={0} ajv={1}" -f $schemaDir, $pinnedNodeModules)
+        } else {
+            Write-Host '    IstarKit pinned schema/AJV deps not installed locally (run: npm ci --prefix IstarKit); falling back to simulated validator'
         }
+        node (Join-Path $root 'IstarKit/test/generator-regression.synthetic.test.js')
+        if ($LASTEXITCODE -ne 0) { throw 'synthetic test failed: generator-regression.synthetic.test.js' }
     } finally {
         foreach ($name in $names) {
             [Environment]::SetEnvironmentVariable($name, $saved[$name], 'Process')

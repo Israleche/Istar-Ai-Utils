@@ -48,9 +48,16 @@ try {
   } } }))
   const previous = "previous output must remain byte-identical\n"
   put(output, previous)
-  const run = () => spawnSync(process.execPath, [path.join(adapter, "generate.js")], {
-    env: { ...process.env, ISTAR_OC_CONFIG: config }, encoding: "utf8",
-  })
+  // Simulated runs must not inherit NODE_PATH: a real AJV reachable via
+  // NODE_PATH would be loaded by generate.js before the configRoot stub
+  // and make the simulated-invalid case pass. Real-schema runs keep it.
+  const run = (inheritNodePath = false) => {
+    const env = { ...process.env, ISTAR_OC_CONFIG: config }
+    if (!inheritNodePath) delete env.NODE_PATH
+    return spawnSync(process.execPath, [path.join(adapter, "generate.js")], {
+      env, encoding: "utf8",
+    })
+  }
   const invalid = run()
   assert.notStrictEqual(invalid.status, 0)
   assert.ok(!`${invalid.stdout}${invalid.stderr}`.includes(secret), "validation logs leaked input")
@@ -85,14 +92,23 @@ try {
 
   const real = process.env.ISTARKIT_TEST_SCHEMA_DIR
   if (real) {
+    // Prior isolated-fixture layout: schemas + node_modules in one directory.
+    // Repo pin layout: schemas in IstarKit/test/schemas/, AJV in
+    // IstarKit/node_modules (installed by `npm ci --prefix IstarKit`).
+    const ajvBase = fs.existsSync(path.join(real, "node_modules", "ajv"))
+      ? path.join(real, "node_modules", "ajv", "dist", "2020")
+      : path.join(__dirname, "..", "node_modules", "ajv", "dist", "2020")
+    const formatsBase = fs.existsSync(path.join(real, "node_modules", "ajv-formats"))
+      ? path.join(real, "node_modules", "ajv-formats")
+      : path.join(__dirname, "..", "node_modules", "ajv-formats")
     put(path.join(config, "node_modules", "ajv", "dist", "2020.js"),
-      `module.exports = require(${JSON.stringify(path.join(real, "node_modules", "ajv", "dist", "2020"))})`)
+      `module.exports = require(${JSON.stringify(ajvBase)})`)
     put(path.join(config, "node_modules", "ajv-formats", "index.js"),
-      `module.exports = require(${JSON.stringify(path.join(real, "node_modules", "ajv-formats"))})`)
+      `module.exports = require(${JSON.stringify(formatsBase)})`)
     put(schema, fs.readFileSync(path.join(real, "opencode-schema.json")))
     put(path.join(config, "scripts", "schema", "model-schema.json"),
       fs.readFileSync(path.join(real, "model-schema.json")))
-    const official = run()
+    const official = run(true)
     assert.strictEqual(official.status, 0, official.stderr)
     const before = fs.readFileSync(output, "utf8")
     assert.ok(!before.includes(secret))
@@ -100,7 +116,7 @@ try {
     const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"))
     manifest.settings = { model: 123 }
     put(manifestFile, JSON.stringify(manifest))
-    const rejected = run()
+    const rejected = run(true)
     assert.notStrictEqual(rejected.status, 0)
     assert.strictEqual(fs.readFileSync(output, "utf8"), before)
     console.log("supplied schema and AJV regression checks passed (provenance not verified)")

@@ -1,0 +1,25 @@
+# Pinned official schemas (IstarKit synthetic gate)
+
+Vendored copies used by `generator-regression.synthetic.test.js` when
+`ISTARKIT_TEST_SCHEMA_DIR` points at this directory. They are public JSON
+schemas downloaded from their official sources; do not edit by hand —
+re-download and update the hashes below instead.
+
+| File | Source URL | Downloaded | SHA-256 |
+|---|---|---|---|
+| `opencode-schema.json` | https://opencode.ai/config.json | 2026-12-11 | `F6322EB0AA7D60293A191B9FF174BF6AC727D5DCE6A0EF30E533E81DA5714F91` |
+| `model-schema.json` | https://models.dev/model-schema.json | 2026-12-11 | `F532B63383F652A3E6F10AA8925EDB0D72B6320C033C33F26704AA321B2C91E6` |
+
+Notes:
+
+- The OpenCode schema hash above matches the pin recorded on 2026-12-10.
+  The model schema hash differs from the 2026-12-10 pin
+  (`C6F3C7DFD206213354A36C16E044D479D51EE0E20788843C08C8CFC03DCD00A0`):
+  the upstream file changed, so this file is the 2026-12-11 download and
+  the hash above is its pin.
+- Validator pins (test tooling only, see `../../package.json`):
+  `ajv 8.20.0`, `ajv-formats 3.0.1`, installed with
+  `npm ci --prefix IstarKit`.
+- Limitation: a pinned public schema is not a guarantee about the schema
+  bundled with any locally installed OpenCode version. A passing gate
+  covers these vendored files and the synthetic cases only.
