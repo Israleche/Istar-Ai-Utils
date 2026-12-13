@@ -12,7 +12,22 @@ const normalizeDriftValue = (value) => {
   }
   return value
 }
-const normalizeServerForDrift = (definition) => normalizeDriftValue(definition || {})
+// OAuth equivalence (checked 2026-12-13): pinned schema
+// IstarKit/test/schemas/opencode-schema.json:1684-1696 types `oauth` as
+// McpOAuthConfig | false ("Set to false to disable OAuth auto-detection"),
+// and McpOAuthConfig (:1631-1658) has no required properties, so {} sets no
+// overrides. Docs https://opencode.ai/docs/mcp-servers/ : "OAuth is enabled
+// for remote servers unless oauth is false" — absent and {} both mean
+// enabled with no overrides, so they collapse; false (disabled) and
+// non-empty objects stay distinct.
+const normalizeServerForDrift = (definition) => {
+  const normalized = normalizeDriftValue(definition || {})
+  const oauth = normalized.oauth
+  if (oauth !== null && typeof oauth === "object" && !Array.isArray(oauth) && Object.keys(oauth).length === 0) {
+    delete normalized.oauth
+  }
+  return normalized
+}
 module.exports = { normalizeDriftValue, normalizeServerForDrift }
 
 function main() {

@@ -80,8 +80,14 @@ assert.ok(!same({ cwd: "C:/Users/A/project" }, { cwd: "D:/Users/A/project" }))
 assert.ok(!same({ timeout: 100 }, { timeout: 200 }))
 assert.ok(!same({}, { timeout: 100 }))
 assert.ok(!same({}, { oauth: false }))
-assert.ok(!same({}, { oauth: {} }))
+// Deliberate change (2026-12-13): absent oauth and {} collapse — pinned
+// schema McpOAuthConfig has no required properties and official docs say
+// OAuth is enabled unless oauth is false, so both mean enabled with no
+// overrides. false (disabled) and non-empty objects stay distinct.
+assert.ok(same({}, { oauth: {} }))
 assert.ok(!same({ oauth: false }, { oauth: {} }))
+assert.ok(!same({}, { oauth: { scope: "fixture" } }))
+assert.ok(!same({ oauth: false }, { oauth: { scope: "fixture" } }))
 assert.ok(!same({ cwd: "S:/old/project" }, { cwd: "S:/new/project" }))
 assert.ok(same({ b: 1, a: "fixture" }, { a: "fixture", b: 1 }))
 assert.ok(!same({ argument: "a\\b" }, { argument: "a/b" }))
