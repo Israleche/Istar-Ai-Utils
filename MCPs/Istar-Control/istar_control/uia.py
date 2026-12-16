@@ -8,6 +8,7 @@ password controls are not read. Foreground checks cannot eliminate races.
 from __future__ import annotations
 
 import ctypes
+import inspect
 import sys
 import threading
 from ctypes import wintypes
@@ -16,6 +17,9 @@ from dataclasses import dataclass
 
 class UIAError(RuntimeError):
     """UI Automation could not safely complete the requested operation."""
+
+
+_UIA_STOPPED_MESSAGE = "UI Automation stopped: control was stopped or the grant was revoked"
 
 
 @dataclass(frozen=True)
@@ -166,21 +170,53 @@ def _walk(backend, root, limit, depth):
     return found, truncated
 
 
-def _require_active(is_active, hwnd) -> None:
+def _require_active(is_active, hwnd, deadline_expired=None) -> None:
     """Abort (fail-closed) when the injected stop predicate says inactive.
 
     The predicate is ``is_active(hwnd) -> bool`` built from the guard: it
     turns False when control is stopped or the grant is revoked/expired.
     A predicate that raises counts as inactive.
+
+    ``deadline_expired`` is the per-call ``threading.Event`` created by
+    ``_run`` and set by the calling thread when its ``done.wait(timeout)``
+    expires and the worker is abandoned. Once set, the abandoned worker
+    must desist even if the predicate is still active: the caller already
+    received a timeout error, so acting afterwards could duplicate the
+    action (for example a second Toggle). Both conditions must pass: the
+    predicate is consulted as before and the deadline in addition, and
+    either failure raises the same stopped error.
     """
-    if is_active is None:
-        return
+    if is_active is not None:
+        try:
+            active = is_active(hwnd)
+        except Exception:
+            active = False
+        if not active:
+            raise UIAError(_UIA_STOPPED_MESSAGE)
+    if deadline_expired is not None and deadline_expired.is_set():
+        raise UIAError(_UIA_STOPPED_MESSAGE)
+
+
+def _call_operation(operation, backend, deadline_expired):
+    """Invoke ``operation`` with the backend and the deadline token.
+
+    Operations defined in this module accept ``(backend, deadline_expired)``
+    (the deadline defaults to None so a plain ``operation(backend)`` call
+    still works). A legacy one-argument operation is called with just the
+    backend.
+    """
     try:
-        active = is_active(hwnd)
-    except Exception:
-        active = False
-    if not active:
-        raise UIAError("UI Automation stopped: control was stopped or the grant was revoked")
+        params = list(inspect.signature(operation).parameters.values())
+    except (TypeError, ValueError):
+        return operation(backend, deadline_expired)
+    positional = [
+        p
+        for p in params
+        if p.kind in (inspect.Parameter.POSITIONAL_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+    ]
+    if len(positional) >= 2 or any(p.kind is inspect.Parameter.VAR_POSITIONAL for p in params):
+        return operation(backend, deadline_expired)
+    return operation(backend)
 
 
 def _run(operation, timeout: float = 10.0, *, is_active=None, hwnd=None):
@@ -189,7 +225,11 @@ def _run(operation, timeout: float = 10.0, *, is_active=None, hwnd=None):
     # worker thread may continue in the background after the timeout. An
     # abandoned worker rechecks the stop predicate before starting and (in the
     # operation closures) immediately before Invoke/SetValue/Toggle, so it
-    # desists instead of acting after the timeout or a control_stop.
+    # desists instead of acting after a control_stop. The per-call deadline
+    # token below closes the remaining window: when done.wait(timeout)
+    # expires the calling thread sets it, and an abandoned worker that wakes
+    # with the grant still live consults it at those same points and desists
+    # with the stopped error instead of acting after the caller timed out.
     if sys.platform != "win32":
         raise UIAError("Windows is required")
     try:
@@ -200,6 +240,11 @@ def _run(operation, timeout: float = 10.0, *, is_active=None, hwnd=None):
     except ImportError:
         raise UIAError("UI Automation requires the optional comtypes package") from None
 
+    # Deadline token for this call only: created here, set by the calling
+    # thread if done.wait(timeout) below expires, consulted by the worker
+    # (in _require_active) before the operation and before each action.
+    deadline_expired = threading.Event()
+
     def worker():
         initialized = False
         try:
@@ -207,8 +252,8 @@ def _run(operation, timeout: float = 10.0, *, is_active=None, hwnd=None):
             initialized = True
             backend = _WindowsBackend()
             try:
-                _require_active(is_active, hwnd)
-                return operation(backend)
+                _require_active(is_active, hwnd, deadline_expired)
+                return _call_operation(operation, backend, deadline_expired)
             finally:
                 del backend
         except UIAError:
@@ -235,6 +280,7 @@ def _run(operation, timeout: float = 10.0, *, is_active=None, hwnd=None):
     thread = threading.Thread(target=run, name="istar-uia", daemon=True)
     thread.start()
     if not done.wait(timeout):
+        deadline_expired.set()
         raise UIAError("UI Automation operation timed out; the provider may be stuck") from None
     if "error" in box:
         raise box["error"]
@@ -260,8 +306,8 @@ def observe(
     _validate(target, None, limit, depth)
     _check_timeout(timeout)
 
-    def operation(backend):
-        _require_active(is_active, target.hwnd)
+    def operation(backend, deadline_expired=None):
+        _require_active(is_active, target.hwnd, deadline_expired)
         backend.check(target)
         nodes, truncated = _walk(backend, backend.root(target), limit, depth)
         backend.check(target)
@@ -303,13 +349,13 @@ def invoke(
     _validate(target, selector, limit, depth)
     _check_timeout(timeout)
 
-    def operation(backend):
-        _require_active(is_active, target.hwnd)
+    def operation(backend, deadline_expired=None):
+        _require_active(is_active, target.hwnd, deadline_expired)
         element, info = _single_match(backend, target, selector, limit, depth)
         if not info["enabled"]:
             raise UIAError("element is disabled")
         backend.check(target, foreground=True)
-        _require_active(is_active, target.hwnd)
+        _require_active(is_active, target.hwnd, deadline_expired)
         backend.invoke(element)
 
     return _run(operation, timeout, is_active=is_active, hwnd=target.hwnd)
@@ -337,13 +383,13 @@ def set_value(
     if len(value) > 4096:
         raise ValueError("value must contain at most 4096 characters")
 
-    def operation(backend):
-        _require_active(is_active, target.hwnd)
+    def operation(backend, deadline_expired=None):
+        _require_active(is_active, target.hwnd, deadline_expired)
         element, info = _single_match(backend, target, selector, limit, depth)
         if not info["enabled"]:
             raise UIAError("element is disabled")
         backend.check(target, foreground=True)
-        _require_active(is_active, target.hwnd)
+        _require_active(is_active, target.hwnd, deadline_expired)
         backend.set_value(element, value)
 
     return _run(operation, timeout, is_active=is_active, hwnd=target.hwnd)
@@ -362,13 +408,13 @@ def toggle(
     _validate(target, selector, limit, depth)
     _check_timeout(timeout)
 
-    def operation(backend):
-        _require_active(is_active, target.hwnd)
+    def operation(backend, deadline_expired=None):
+        _require_active(is_active, target.hwnd, deadline_expired)
         element, info = _single_match(backend, target, selector, limit, depth)
         if not info["enabled"]:
             raise UIAError("element is disabled")
         backend.check(target, foreground=True)
-        _require_active(is_active, target.hwnd)
+        _require_active(is_active, target.hwnd, deadline_expired)
         backend.toggle(element)
 
     return _run(operation, timeout, is_active=is_active, hwnd=target.hwnd)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -61,12 +62,26 @@ def status_path() -> Path:
     return root / "opencode" / "istar-control" / "status.json"
 
 
+# C0/C1 controls (including ESC) and bidirectional controls: a crafted
+# status file must not be able to steer a terminal or disguise its text.
+_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\u200e\u200f\u2028\u2029]")
+# Per-field caps for text read back from the status file, coherent with what
+# publish() writes (allowlisted action/operation names stay well under 32).
+_TEXT_LIMITS = {
+    "server": 64,
+    "action": 32,
+    "state": 32,
+    "title": MAX_TITLE,
+    "operation": 32,
+}
+
+
 def _text(value: str | None, limit: int) -> str | None:
     if value is None:
         return None
     if not isinstance(value, str):
         raise ValueError("text fields must be strings")
-    cleaned = " ".join(value.split())
+    cleaned = " ".join(_CONTROL_RE.sub("", value).split())
     return cleaned[:limit] or None
 
 
@@ -138,6 +153,12 @@ def read_status() -> dict:
         raise BridgeError("Control status file is not valid JSON") from None
     if not isinstance(data, dict):
         raise BridgeError("Control status file is not a JSON object")
+    for field, value in list(data.items()):
+        if isinstance(value, str):
+            # Known fields get their publish-coherent cap; any other string
+            # field is bounded by MAX_DETAIL so a crafted file cannot smuggle
+            # oversized or control-laden text to control_status consumers.
+            data[field] = _text(value, _TEXT_LIMITS.get(field, MAX_DETAIL))
     return data
 
 

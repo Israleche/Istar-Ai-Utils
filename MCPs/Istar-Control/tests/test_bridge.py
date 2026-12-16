@@ -52,6 +52,35 @@ def test_title_is_trimmed_and_bounded():
     assert len(bridge.read_status()["title"]) == bridge.MAX_TITLE
 
 
+def test_read_status_sanitizes_controls_bidi_and_caps_on_read():
+    # A crafted status file (bypassing publish) must not smuggle ESC or
+    # bidirectional controls, or oversized text, to status consumers.
+    bridge.status_path().write_text(
+        json.dumps(
+            {
+                "server": "Istar-Control\x1b[31m",
+                "state": "active",
+                "action": "click",
+                "operation": "press",
+                "title": "A\x1bB\u202e" + "y" * 250 + "\u200f  spaced\u2066 tail",
+                "extra": "z" * 500,
+            }
+        ),
+        encoding="utf-8",
+    )
+    status = bridge.read_status()
+    title = status["title"]
+    assert len(title) == bridge.MAX_TITLE
+    assert title.startswith("AB")
+    assert "\x1b" not in title
+    assert "\u202e" not in title
+    assert "\u200f" not in title
+    assert "\u2066" not in title
+    assert "  " not in title
+    assert "\x1b" not in status["server"]
+    assert len(status["extra"]) == bridge.MAX_DETAIL
+
+
 def test_invalid_json_is_reported():
     bridge.status_path().write_text("{not json", encoding="utf-8")
     with pytest.raises(bridge.BridgeError):
@@ -83,6 +112,4 @@ def test_clear_removes_the_file():
 def test_default_path_follows_xdg_data_home(monkeypatch, tmp_path):
     monkeypatch.delenv("ISTAR_CONTROL_STATUS_PATH", raising=False)
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
-    assert (
-        bridge.status_path() == tmp_path / "opencode" / "istar-control" / "status.json"
-    )
+    assert bridge.status_path() == tmp_path / "opencode" / "istar-control" / "status.json"

@@ -169,6 +169,7 @@ async def control_status() -> dict:
         "minute_limit": snapshot["minute_limit"],
         "auto_approve": snapshot["auto_approve"],
         "audit_path": snapshot["audit_path"],
+        "audit_errors": snapshot["audit_errors"],
     }
 
 

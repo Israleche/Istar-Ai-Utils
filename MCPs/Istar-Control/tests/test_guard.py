@@ -2,6 +2,7 @@
 
 import json
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -279,3 +280,55 @@ def test_snapshot_reports_state(monkeypatch):
     assert snap["grants"][0]["hwnd"] == 123
     assert snap["grants"][0]["title"] == "Istar SM63 (DEBUG)"
     assert snap["session_actions"] >= 1
+    assert snap["audit_errors"] == 0
+
+
+def test_audit_concurrent_calls_keep_lines_intact(monkeypatch):
+    fake_window(monkeypatch)
+    g = auto_guard()
+    path = Path(os.environ["ISTAR_CONTROL_DATA_DIR"]) / "audit.jsonl"
+    n_threads, per_thread = 8, 25
+    barrier = threading.Barrier(n_threads)
+    failures = []
+
+    def worker(tid):
+        try:
+            barrier.wait(timeout=10)
+            for i in range(per_thread):
+                g.audit(f"act-{tid}-{i}", 123, "completed")
+        except Exception as exc:  # surfaced by the assertion below
+            failures.append(exc)
+
+    threads = [threading.Thread(target=worker, args=(tid,)) for tid in range(n_threads)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+    assert not failures
+    assert not any(thread.is_alive() for thread in threads)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == n_threads * per_thread
+    records = [json.loads(line) for line in lines]  # every line intact JSON
+    expected = {f"act-{tid}-{i}" for tid in range(n_threads) for i in range(per_thread)}
+    assert {record["action"] for record in records} == expected
+    assert g.snapshot()["audit_errors"] == 0
+
+
+def test_audit_oserror_is_counted_and_not_raised(monkeypatch):
+    fake_window(monkeypatch)
+    g = auto_guard()
+    assert g.snapshot()["audit_errors"] == 0
+    original_open = Path.open
+
+    def failing_open(self, *args, **kwargs):
+        if self.name == "audit.jsonl":
+            raise OSError("forced audit failure")
+        return original_open(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", failing_open)
+    record = g.audit("action", 123, "completed")  # must not propagate
+    assert record["state"] == "completed"
+    g.audit("action", 123, "completed")
+    assert g.snapshot()["audit_errors"] == 2
+    path = Path(os.environ["ISTAR_CONTROL_DATA_DIR"]) / "audit.jsonl"
+    assert not path.exists()

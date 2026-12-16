@@ -100,6 +100,11 @@ class Guard:
         self._minute_limit = actions_per_minute
         self._grants: dict[int, Grant] = {}
         self._lock = threading.RLock()
+        # Dedicated audit lock: audit() is called both under _lock (check)
+        # and without it (request/revoke/...), so mkdir+rotate+append must
+        # be serialized by a lock of its own to keep lines intact.
+        self._audit_lock = threading.Lock()
+        self._audit_errors = 0
         self._stopped = False
         self._session_id = uuid.uuid4().hex[:16]
         self._auto_approve = os.environ.get("ISTAR_CONTROL_AUTO_APPROVE") == "1"
@@ -427,14 +432,19 @@ class Guard:
             elif isinstance(value, (int, float)) and math.isfinite(value):
                 record[key] = value
         path = audit_path()
-        try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            self._rotate(path)
-            with path.open("a", encoding="utf-8") as handle:
-                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
-        except OSError:
-            # Auditing must never break control; it is reported through status.
-            pass
+        # Serialize mkdir+rotate+append as one unit: callers reach audit()
+        # both under _lock and without it, so _lock alone cannot keep
+        # concurrent lines from interleaving or racing the rotation.
+        with self._audit_lock:
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                self._rotate(path)
+                with path.open("a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+            except OSError:
+                # Auditing must never break control; it is reported through
+                # status (snapshot()["audit_errors"]).
+                self._audit_errors += 1
         return record
 
     def _rotate(self, path):
@@ -446,6 +456,10 @@ class Guard:
 
     def snapshot(self) -> dict:
         with self._lock:
+            # Lock order _lock -> _audit_lock matches check()->audit();
+            # audit() on its own only ever takes _audit_lock.
+            with self._audit_lock:
+                audit_errors = self._audit_errors
             now = time.time()
             return {
                 "stopped": self._stopped,
@@ -465,6 +479,7 @@ class Guard:
                     for g in self._grants.values()
                 ],
                 "audit_path": str(audit_path()),
+                "audit_errors": audit_errors,
             }
 
 
