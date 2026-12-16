@@ -1,6 +1,6 @@
 /* Generate independent static deployments from the same theme and token source.
  * --check verifies drift without writing. No dependencies or network access. */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -36,12 +36,49 @@ const outputs = {
   "../Proyectos-Web-de-Ejemplo/IstarCloud-Design-System/tokens.css": read("web/shared/tokens.css"),
 };
 let drift = false;
+// Writes are atomic per file (temp in the same directory + rename), but that
+// is not whole-wave atomicity: a failure mid-loop can still leave earlier
+// files regenerated. The preflight prevents the common case by failing
+// BEFORE anything is written when a destination directory is missing or a
+// destination path already exists as a directory.
+if (!check) {
+  for (const file of Object.keys(outputs)) {
+    const dest = resolve(root, file);
+    const dir = dirname(dest);
+    let dirStat;
+    try { dirStat = statSync(dir); }
+    catch (error) {
+      if (error.code === "ENOENT") throw new Error(`Missing destination directory for ${file}: ${dir}`);
+      throw error;
+    }
+    if (!dirStat.isDirectory()) throw new Error(`Destination directory is not a directory for ${file}: ${dir}`);
+    if (existsSync(dest) && statSync(dest).isDirectory()) throw new Error(`Destination is a directory: ${dest}`);
+  }
+}
 for (const [file, source] of Object.entries(outputs)) {
   const expected = toLf(source);
-  let actual; try { actual = toLf(read(file)); } catch { actual = ""; }
+  let actual;
+  try { actual = toLf(read(file)); }
+  catch (error) {
+    // A missing destination is drift (or a create on write); any other read
+    // error (e.g. the destination is a directory) must fail loudly.
+    if (error.code === "ENOENT") actual = "";
+    else throw error;
+  }
   if (actual === expected) continue;
   if (check) { console.error(`Out of sync: ${file}`); drift = true; }
-  else { writeFileSync(resolve(root, file), expected); console.log(`Generated ${file}`); }
+  else {
+    const dest = resolve(root, file);
+    const temp = `${dest}.tmp-${process.pid}`;
+    try {
+      writeFileSync(temp, expected);
+      renameSync(temp, dest);
+    } catch (error) {
+      try { if (existsSync(temp)) unlinkSync(temp); } catch { /* best-effort temp cleanup */ }
+      throw error;
+    }
+    console.log(`Generated ${file}`);
+  }
 }
 if (drift) process.exitCode = 1;
 else console.log(check ? "Shared web assets are synchronized." : "Web assets synchronized.");

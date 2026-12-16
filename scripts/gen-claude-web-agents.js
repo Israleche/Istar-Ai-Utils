@@ -57,3 +57,4 @@ for (const a of AGENTS) {
   }
 }
 console.log(checkOnly ? `--check: ${wrote} would change, ${same} in sync, ${missing} missing-dirs.` : `Done: ${wrote} written, ${same} in sync, ${missing} missing-dirs.`)
+if (checkOnly && (wrote > 0 || missing > 0)) process.exitCode = 1

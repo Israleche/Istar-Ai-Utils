@@ -86,15 +86,32 @@ def yaml_desc(text: str) -> str:
     return " ".join(str(text).split()).replace(":", " -")
 
 
-def port_agents(dry: bool) -> list[str]:
+# The name lands in YAML frontmatter and in the output file name, so it must
+# be a plain slug: no separators, whitespace, newlines or traversal.
+NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+
+def is_valid_name(name: object) -> bool:
+    return isinstance(name, str) and NAME_RE.fullmatch(name) is not None
+
+
+def port_agents(dry: bool) -> tuple[list[str], list[str]]:
     perms = oc_permissions()
     out = CLAUDE / "agents"
     out.mkdir(parents=True, exist_ok=True)
     written = []
+    skipped = []
     for f in sorted(CODEX_AGENTS.glob("*.toml")):
         with open(f, "rb") as fh:
             data = tomllib.load(fh)
         name = data.get("name") or f.stem
+        if not is_valid_name(name):
+            print(
+                f"warning: skipping agent with invalid name {name!r} ({f})",
+                file=sys.stderr,
+            )
+            skipped.append(str(name))
+            continue
         deny_edit, deny_shell = perms.get(name, (False, False))
         tools = (
             READ_ONLY
@@ -113,7 +130,7 @@ def port_agents(dry: bool) -> list[str]:
         if not dry:
             (out / f"{name}.md").write_text("\n".join(lines), encoding="utf-8")
         written.append(name)
-    return written
+    return written, skipped
 
 
 def port_commands(dry: bool) -> list[str]:
@@ -144,10 +161,15 @@ def main() -> int:
     args = ap.parse_args()
     if not CODEX_AGENTS.is_dir():
         sys.exit(f"missing source: {CODEX_AGENTS}")
-    agents = port_agents(args.dry_run)
+    agents, skipped_agents = port_agents(args.dry_run)
     commands = port_commands(args.dry_run) if OC_COMMANDS.is_dir() else []
     verb = "would write" if args.dry_run else "wrote"
     print(f"{verb} {len(agents)} agents -> {CLAUDE / 'agents'}")
+    if skipped_agents:
+        print(
+            f"skipped {len(skipped_agents)} agent(s) with invalid names",
+            file=sys.stderr,
+        )
     print(f"{verb} {len(commands)} commands -> {CLAUDE / 'commands'}")
     return 0
 

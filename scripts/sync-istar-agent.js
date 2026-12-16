@@ -103,6 +103,7 @@ if (require.main === module) {
     console.log(`[updated] ${t.file}`); changed++
   }
   console.log(checkOnly ? `\n--check: ${changed} would change, ${missing} optional-missing.` : `\nDone: ${changed} updated, ${missing} optional-missing.`)
+  if (checkOnly && (changed > 0 || missing > 0)) process.exitCode = 1
 }
 
 module.exports = { loadBody, replaceBody, replaceToml, BODY, CANONICAL_AGENT }
