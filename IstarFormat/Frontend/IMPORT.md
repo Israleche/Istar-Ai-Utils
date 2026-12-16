@@ -55,5 +55,8 @@ snapshot and is not synced.
 3. Run `node scripts/sync-web-assets.mjs` (write mode) from `Frontend/`, then
    `node scripts/sync-web-assets.mjs --check`.
 4. Run `pwsh -NoProfile -File Test-RepoDocs.ps1` from the `IstarFormat/` root;
-   its §17 check requires every hex in `DESIGN.md` to appear in
-   `web/shared/tokens.css`.
+   its §17 checks require every hex in `DESIGN.md` to appear in
+   `web/shared/tokens.css`, and the Lab identity primitives to match the
+   shared accent by variable: Lab `--sage-200` equals shared `:root --accent`
+   (dark) and Lab `--sage-800` equals shared `html.light --accent` (light),
+   with values read from the CSS files themselves.
