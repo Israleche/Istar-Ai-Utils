@@ -41,8 +41,15 @@
                             pytest`); in CI that venv does not exist, so it
                             SKIPs there exactly as before.
       -Only istaroc         Plugins/IstarOC typecheck + tests (CI `istaroc`).
-      -Only istarkit        Isolated synthetic generator regression tests;
-                            does not run live IstarKit contract tests.
+      -Only istarkit        Isolated synthetic generator regression tests,
+                            plus the IstarKit adapter tests
+                            (`IstarKit/adapters/*/test/*.test.js` via
+                            `node --test`, inside this same check after the
+                            synthetics; the contract check in
+                            default/hub/-Full runs them after
+                            manifest.test.js). Still 1 check; totals at
+                            every level are unchanged. Does not run live
+                            IstarKit contract tests.
                             Tests the worktree generate.js (not the staged
                             blob) and is not part of default/hub/-Full.
                             When the pinned deps are installed locally
@@ -75,6 +82,12 @@
                             and FreeAI role separation
                             (`npm --prefix Tools/FreeAI-Reference run
                             validate:roles`, from the hub root).
+                            Each check is an explicit SKIP counting as
+                            PASS (like tui-testing above) when its nested
+                            repo is absent from this checkout
+                            (`Editors/Istar-Aider-Installer/` resp.
+                            `Tools/FreeAI-Reference/`); when present, it
+                            runs exactly as described.
                             Deliberately excluded: FreeAI
                             `validate:security` (Atomic Edit Integrity:
                             flags any change in the nested repo as
@@ -102,6 +115,11 @@
                             pytest, tui-testing pytest (21 checks). The Agents
                             portability scan enters -Full via the legacy
                             default; neuron does not (standalone, above).
+
+    The Agents kernel sync check also gates the Istar agent BODY
+    single-source rule read-only via node: `scripts/sync-istar-agent.js`
+    `loadBody()` must reproduce exactly the body extracted from
+    `Agents/agents/istar.md` and embed no copy of it.
 
     Agents portability scan scope: distribution files only
     (`Agents/agents/*.md` and `Agents/skills/**/SKILL.md`).
@@ -192,8 +210,62 @@ $checkKernel = {
         throw "Agents kernel copies diverge (agents/istar-code.md SHA256 $sourceHash != istar-code.md SHA256 $copyHash) - run: pwsh -File Agents/scripts/sync-kernel.ps1"
     }
     Write-Host ("    Agents kernel copies match (SHA256 {0})" -f $sourceHash)
+    # BODY single-source gate (read-only, node): scripts/sync-istar-agent.js
+    # must load the Istar agent body from Agents/agents/istar.md, not carry
+    # an embedded copy. Independently re-extracts the expected body
+    # (post-frontmatter, CRLF->LF, separator blank lines stripped, exactly
+    # one trailing newline) and compares it byte-for-byte with the loader's
+    # output, then checks the longest body line never appears in the sync
+    # script source. node is already guaranteed at this level (the
+    # IstarKit contract check beside this one runs under node).
+    $bodyGateScript = @'
+const fs = require("fs")
+const path = require("path")
+const root = process.argv[1]
+if (!root) { console.error("BODY gate: hub root argument missing"); process.exit(1) }
+const agentPath = path.join(root, "Agents", "agents", "istar.md")
+const syncPath = path.join(root, "scripts", "sync-istar-agent.js")
+const lines = fs.readFileSync(agentPath, "utf8").split(/\r?\n/)
+if (lines[0] !== "---") { console.error("BODY gate: Agents/agents/istar.md has no frontmatter"); process.exit(1) }
+let close = -1
+for (let i = 1; i < lines.length; i++) if (lines[i] === "---") { close = i; break }
+if (close === -1) { console.error("BODY gate: Agents/agents/istar.md frontmatter is not closed"); process.exit(1) }
+const expected = lines.slice(close + 1).join("\n").replace(/^\n+/, "").replace(/\n+$/, "") + "\n"
+if (!expected.trim()) { console.error("BODY gate: Agents/agents/istar.md body is empty"); process.exit(1) }
+const mod = require(syncPath)
+if (typeof mod.loadBody !== "function") { console.error("BODY gate: sync-istar-agent.js does not export loadBody()"); process.exit(1) }
+if (mod.loadBody() !== expected) { console.error("BODY gate: loadBody() output diverges from the body extracted from Agents/agents/istar.md"); process.exit(1) }
+const distinctive = expected.split("\n").filter((l) => l.trim().length > 0).reduce((a, b) => (b.length > a.length ? b : a), "")
+if (distinctive.length < 80) { console.error("BODY gate: no distinctive long body line found in Agents/agents/istar.md"); process.exit(1) }
+if (fs.readFileSync(syncPath, "utf8").includes(distinctive)) { console.error("BODY gate: sync-istar-agent.js embeds a copy of the istar.md body instead of loading it"); process.exit(1) }
+console.log("    Istar agent BODY loads from Agents/agents/istar.md (no embedded copy in sync-istar-agent.js)")
+'@
+    node -e $bodyGateScript -- $root
+    if ($LASTEXITCODE -ne 0) { throw 'Istar agent BODY gate failed: scripts/sync-istar-agent.js must load its body from Agents/agents/istar.md via loadBody() and embed no copy of it' }
 }
-$checkManifest = { node IstarKit/test/manifest.test.js }
+# Adapter tests (IstarKit/adapters/*/test/*.test.js): each test regenerates
+# its adapter dist/ before asserting, so a stale gitignored dist/ cannot
+# pose as coverage. Runs inside the existing synthetic (-Only istarkit) and
+# contract (default/hub/-Full) checks after their current tests; no new
+# check is added and totals stay unchanged.
+$checkAdapterTests = {
+    $adaptersRoot = Join-Path $root 'IstarKit/adapters'
+    $adapterTests = @(Get-ChildItem -LiteralPath $adaptersRoot -Directory -ErrorAction Stop | ForEach-Object {
+            $testDir = Join-Path $_.FullName 'test'
+            if (Test-Path -LiteralPath $testDir -PathType Container) {
+                Get-ChildItem -LiteralPath $testDir -Filter '*.test.js' -File
+            }
+        } | Sort-Object FullName | ForEach-Object { $_.FullName })
+    if ($adapterTests.Count -eq 0) { throw "no adapter tests found under $adaptersRoot (expected IstarKit/adapters/*/test/*.test.js)" }
+    Write-Host ("    Running {0} IstarKit adapter test file(s) via node --test" -f $adapterTests.Count)
+    node --test @adapterTests
+    if ($LASTEXITCODE -ne 0) { throw "IstarKit adapter tests failed (exit $LASTEXITCODE)" }
+}
+$checkManifest = {
+    node IstarKit/test/manifest.test.js
+    if ($LASTEXITCODE -ne 0) { throw 'IstarKit contract tests failed: manifest.test.js' }
+    & $checkAdapterTests
+}
 $checkIstarKitSynthetic = {
     # Pinned real-schema gate: when IstarKit/node_modules (ajv/ajv-formats,
     # `npm ci --prefix IstarKit`) is present, ISTARKIT_TEST_SCHEMA_DIR points
@@ -231,6 +303,7 @@ $checkIstarKitSynthetic = {
         }
         node (Join-Path $root 'IstarKit/test/generator-regression.synthetic.test.js')
         if ($LASTEXITCODE -ne 0) { throw 'synthetic test failed: generator-regression.synthetic.test.js' }
+        & $checkAdapterTests
     } finally {
         foreach ($name in $names) {
             [Environment]::SetEnvironmentVariable($name, $saved[$name], 'Process')
@@ -245,38 +318,100 @@ $checkIstarFormatLegacy = {
 # -Only istarformat: same script under pwsh, exactly as CI runs it.
 $checkIstarFormatPwsh = { pwsh -NoProfile -File IstarFormat/Test-RepoDocs.ps1 }
 $checkParse = {
-    $files = Get-ChildItem -LiteralPath $root -Recurse -Filter '*.ps1' -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -notmatch '[\\/](node_modules|\.git|\.venv|Archive)[\\/]' }
+    # Enumeration/read errors fail the check instead of silently
+    # shrinking the sweep: a file that cannot be listed or read must
+    # never look like a file that parsed fine.
+    $sweepErrors = [System.Collections.Generic.List[string]]::new()
+    try {
+        $files = @(Get-ChildItem -LiteralPath $root -Recurse -Filter '*.ps1' -ErrorAction Stop |
+            Where-Object { $_.FullName -notmatch '[\\/](node_modules|\.git|\.venv|Archive)[\\/]' })
+    } catch {
+        $sweepErrors.Add($_.Exception.Message)
+        $files = @()
+    }
     foreach ($file in $files) {
         $tokens = $null
         $errors = $null
-        [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+        try {
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+        } catch {
+            $sweepErrors.Add("$($file.FullName): $($_.Exception.Message)")
+            continue
+        }
         if ($errors.Count -gt 0) { throw "parse error in $($file.FullName): $($errors[0].Message)" }
+    }
+    if ($sweepErrors.Count -gt 0) {
+        throw ("parse sweep enumeration/read errors: " + ($sweepErrors -join '; '))
     }
     Write-Host ("    {0} PowerShell files parse" -f $files.Count)
 }
 $checkSecret = {
     # Reports file names only: a match is never printed, so no secret
-    # value can leak into the log.
+    # value can leak into the log. Enumeration/read errors fail the
+    # check instead of silently shrinking the sweep.
     $patterns = 'sk-[A-Za-z0-9]{20,}|nvapi-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
-    # Documented fake fixture in the IstarOC tests: never a real credential.
-    $knownFake = 'sk-abcdefghijklmnopqrstuvwxyz'
-    $scopes = @('Skills', 'Agents', 'Plugins', 'MCPs', 'IstarKit', 'Editors', 'docs', 'IstarFormat', 'Tools', 'scripts')
-    $hits = foreach ($scope in $scopes) {
+    # Documented fake fixtures, never real credentials: the IstarOC
+    # test fake and the published AWS documentation example key (used
+    # as a synthetic sentinel in IstarKit/test/safety.synthetic.test.js).
+    $knownFakes = @('sk-abcdefghijklmnopqrstuvwxyz', 'AKIAIOSFODNN7EXAMPLE')
+    $scopes = @('Skills', 'Agents', 'Plugins', 'MCPs', 'IstarKit', 'Editors', 'docs', 'IstarFormat', 'Tools', 'scripts', '.github', 'Research')
+    $extensions = '.md', '.json', '.ts', '.tsx', '.js', '.py', '.ps1', '.toml', '.yml', '.yaml', '.txt', '.sh', '.jsx', '.mjs', '.cjs', '.xml', '.ini'
+    $targets = @()
+    foreach ($scope in $scopes) {
         $target = Join-Path $root $scope
         if (-not (Test-Path -LiteralPath $target)) { continue }
-        Get-ChildItem -LiteralPath $target -Recurse -File -ErrorAction SilentlyContinue |
-            Where-Object {
-                $_.FullName -notmatch '[\\/](node_modules|\.git|\.venv|Archive|dist)[\\/]' -and
-                $_.Name -notmatch 'env' -and $_.Extension -in '.md', '.json', '.ts', '.tsx', '.js', '.py', '.ps1', '.toml', '.yml', '.yaml'
-            } |
-            Select-String -Pattern $patterns -ErrorAction SilentlyContinue |
-            Where-Object { $_.Line -notmatch [regex]::Escape($knownFake) } |
-            ForEach-Object { $_.Path }
+        $targets += , @{ Path = $target; Recurse = $true; Label = $scope }
+    }
+    # Root files (non-recursive) were a blind spot before this sweep
+    # covered only named subdirectories.
+    $targets += , @{ Path = $root; Recurse = $false; Label = 'root' }
+    $sweepErrors = [System.Collections.Generic.List[string]]::new()
+    $files = [System.Collections.Generic.List[object]]::new()
+    foreach ($target in $targets) {
+        try {
+            if ($target['Recurse']) {
+                $items = @(Get-ChildItem -LiteralPath $target['Path'] -Recurse -File -ErrorAction Stop)
+            } else {
+                $items = @(Get-ChildItem -LiteralPath $target['Path'] -File -ErrorAction Stop)
+            }
+        } catch {
+            $sweepErrors.Add("$($target['Label']): $($_.Exception.Message)")
+            continue
+        }
+        foreach ($item in $items) {
+            if ($item.FullName -match '[\\/](node_modules|\.git|\.venv|Archive|dist)[\\/]') { continue }
+            # Real env files only: .env, .env.* (including the legitimate
+            # tracked .env.example), .envrc and *.env. A name merely
+            # containing "env" (e.g. verify_env.sh, *-environments.md)
+            # is scanned like any other file.
+            if ($item.Name -match '^(\.env(\..+)?|\.envrc)$' -or $item.Name -match '\.env$') { continue }
+            if ($item.Extension -notin $extensions) { continue }
+            $files.Add($item)
+        }
+    }
+    $hits = [System.Collections.Generic.List[string]]::new()
+    foreach ($file in $files) {
+        try {
+            $matches = @(Select-String -LiteralPath $file.FullName -Pattern $patterns -ErrorAction Stop)
+        } catch {
+            $sweepErrors.Add("$($file.FullName): $($_.Exception.Message)")
+            continue
+        }
+        foreach ($match in $matches) {
+            $isKnownFake = $false
+            foreach ($knownFake in $knownFakes) {
+                if ($match.Line -match [regex]::Escape($knownFake)) { $isKnownFake = $true; break }
+            }
+            if ($isKnownFake) { continue }
+            $hits.Add($match.Path)
+        }
+    }
+    if ($sweepErrors.Count -gt 0) {
+        throw ("secret sweep enumeration/read errors: " + ($sweepErrors -join '; '))
     }
     $hits = @($hits | Sort-Object -Unique)
     if ($hits.Count -gt 0) { throw ("possible secret in: " + ($hits -join ', ')) }
-    Write-Host '    no secret-like patterns outside env files'
+    Write-Host ("    no secret-like patterns found in scanned scopes ({0} files)" -f $files.Count)
 }
 $checkAgentsPortability = {
     # Distribution files only: Agents/AGENTS.md is deliberately excluded
@@ -423,7 +558,11 @@ $checkAiderSyntax = {
     # as the kernel-sync check above).
     $aiderTest = Join-Path $root 'Editors/Istar-Aider-Installer/test_syntax.ps1'
     if (-not (Test-Path -LiteralPath $aiderTest -PathType Leaf)) {
-        throw "missing Aider syntax test $aiderTest"
+        # Nested repo absent from this checkout: explicit SKIP that
+        # counts as PASS (same convention as tui-testing), never silence.
+        Write-Host '    SKIP: nested repo not present in this checkout (Editors/Istar-Aider-Installer/ missing)'
+        $global:LASTEXITCODE = 0
+        return
     }
     $output = & pwsh -NoProfile -File $aiderTest 2>&1 | ForEach-Object { "$_" }
     $text = $output -join "`n"
@@ -443,6 +582,13 @@ $checkFreeAIRoles = {
     # role configs/matrix. `validate:security` (dirty-worktree failure by
     # design) and `validate`/`generate:comparison` (write reports) are
     # deliberately excluded - see the header of this script.
+    if (-not (Test-Path -LiteralPath (Join-Path $root 'Tools/FreeAI-Reference') -PathType Container)) {
+        # Nested repo absent from this checkout: explicit SKIP that
+        # counts as PASS (same convention as tui-testing), never silence.
+        Write-Host '    SKIP: nested repo not present in this checkout (Tools/FreeAI-Reference/ missing)'
+        $global:LASTEXITCODE = 0
+        return
+    }
     Push-Location $root
     try { npm --prefix Tools/FreeAI-Reference run validate:roles } finally { Pop-Location }
 }
