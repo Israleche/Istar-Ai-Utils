@@ -17,7 +17,7 @@ from helpers import safe_extract
 def _load_schema(schema_path: str):
     with open(schema_path, "rb") as xsd_file:
         xsd_doc = lxml.etree.parse(
-            xsd_file, parser=lxml.etree.XMLParser(), base_url=schema_path
+            xsd_file, parser=lxml.etree.XMLParser(no_network=True), base_url=schema_path
         )
     return lxml.etree.XMLSchema(xsd_doc)
 
@@ -783,7 +783,7 @@ class BaseSchemaValidator:
         try:
             schema = _load_schema(str(schema_path))
 
-            with open(xml_file, "r") as f:
+            with open(xml_file, "rb") as f:
                 xml_doc = lxml.etree.parse(f)
 
             xml_doc, _ = self._remove_template_tags_from_text_nodes(xml_doc)

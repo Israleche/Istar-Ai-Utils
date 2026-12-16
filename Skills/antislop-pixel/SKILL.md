@@ -27,7 +27,7 @@ Do not use it to redesign an existing site in place. A reference build replaces 
 
 - **Redesign route:** point it at the same reference, ask for `design.md`, confirm the measured direction with the user, then rebuild the existing page with that direction.
 - **No reference and no `DESIGN.md` or `design.md`:** stop. Do not invent a reference.
-- **With `antislop-ui`:** antislop-ui needs direction, and this skill supplies a measured one when the user provides a reference. It runs only when the user provides a reference and agrees to it. If the user declines, antislop-ui continues without it and labels the result a draft without direction under R-37.
+- **With `antislop-ui` (optional upstream skill — not installed in this hub):** antislop-ui needs direction, and this skill supplies a measured one when the user provides a reference. It runs only when the user provides a reference and agrees to it. If the user declines, antislop-ui continues without it and labels the result a draft without direction under R-37.
 
 ---
 
