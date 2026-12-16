@@ -454,6 +454,179 @@ Test-Check 'tokens: DESIGN.md hexes present in shared tokens.css' {
     $true
 }.GetNewClosure()
 
+# Lab identity primitives vs shared accent (Lab README token mapping rows
+# --sage-200/--sage-800). The Lab hex set is NOT a subset of shared tokens.css
+# (separate universes by design), so only the two sage<->accent identity pairs
+# are gated, by variable name within its CSS block. Values are read from the
+# CSS files themselves, never hardcoded here:
+#   Lab :root --sage-200 == shared :root --accent       (dark identity)
+#   Lab :root --sage-800 == shared html.light --accent  (light identity)
+$labTokensFile = Join-Path $RepoRoot (Join-Path 'Proyectos-Web-de-Ejemplo\Istar-Design-Lab' 'tokens.css')
+Test-Check 'tokens: Lab sage primitives match shared accent (dark/light)' {
+    $labCss = Get-Content -LiteralPath $labTokensFile -Raw -Encoding UTF8
+    $sharedCss = Get-Content -LiteralPath $sharedTokensFile -Raw -Encoding UTF8
+    $labRoot = [regex]::Match($labCss, '(?s):root\s*\{(?<body>.*?)\n\}')
+    $sharedRoot = [regex]::Match($sharedCss, '(?s):root\s*\{(?<body>.*?)\n\}')
+    $sharedLight = [regex]::Match($sharedCss, '(?s)html\.light\s*\{(?<body>.*?)\n\}')
+    if (-not ($labRoot.Success -and $sharedRoot.Success -and $sharedLight.Success)) {
+        throw 'CSS block not found (:root / html.light)'
+    }
+    $identityPairs = @(
+        @{ Label = 'dark'; LabVar = '--sage-200'; LabBody = $labRoot.Groups['body'].Value; SharedVar = '--accent'; SharedBody = $sharedRoot.Groups['body'].Value },
+        @{ Label = 'light'; LabVar = '--sage-800'; LabBody = $labRoot.Groups['body'].Value; SharedVar = '--accent'; SharedBody = $sharedLight.Groups['body'].Value }
+    )
+    foreach ($pair in $identityPairs) {
+        $labMatch = [regex]::Match($pair.LabBody, [regex]::Escape($pair.LabVar) + '\s*:\s*(#[0-9a-fA-F]{6})(?![0-9a-fA-F])')
+        $sharedMatch = [regex]::Match($pair.SharedBody, [regex]::Escape($pair.SharedVar) + '\s*:\s*(#[0-9a-fA-F]{6})(?![0-9a-fA-F])')
+        if (-not ($labMatch.Success -and $sharedMatch.Success)) {
+            throw ("identity pair not found ($($pair.Label)): Lab $($pair.LabVar) / shared $($pair.SharedVar)")
+        }
+        $labHex = $labMatch.Groups[1].Value.ToLowerInvariant()
+        $sharedHex = $sharedMatch.Groups[1].Value.ToLowerInvariant()
+        if ($labHex -ne $sharedHex) {
+            throw ("identity mismatch ($($pair.Label)): Lab $($pair.LabVar) $labHex != shared $($pair.SharedVar) $sharedHex")
+        }
+    }
+    $true
+}.GetNewClosure()
+
+# --- 18. Verbatim PS1 blocks stay identical across examples ------------------
+# Anchors are function/variable names, never line numbers. Normalization
+# before hashing: CRLF/CR -> LF and trailing whitespace trimmed per line;
+# nothing else (content must match byte for byte after that).
+# Helpers: the contiguous Write-Step/Write-Ok/Write-Warn/Write-Err/Write-Info
+# block (from "function Write-Step" to the closing brace of Write-Info) is
+# identical in Mini-Tui-Starter.ps1, Istar-Pack.ps1 and Spicetify_Manager.ps1.
+# ECO note (real state): the DECLARED ECO blocks are not whole-block identical
+# to Istar-Ecosystem.ps1 -- Mini carries a read-only subset
+# (Update-PaletteFromEcosystem, no Get/Set) and Pack resolves against
+# $Script:Themes with its own $NoPersist guard in Set-IstarEcosystemTheme.
+# So this gate covers the sub-blocks actually copied verbatim:
+#   * $Script:IstarEcosystemAliases hashtable (Ecosystem == Mini == Pack)
+#   * Get-IstarEcosystemTheme function (Ecosystem == Pack; absent in Mini)
+#   * $IstarEcosystemDir/File/Default trio (Ecosystem == Pack; Mini differs)
+# Failure messages name files and 8-char SHA-256 prefixes only, never content.
+function Get-NormalizedLines {
+    [CmdletBinding()] param([Parameter(Mandatory)][string]$Path)
+    $raw = Get-Content -LiteralPath $Path -Raw -Encoding UTF8
+    $raw = ($raw -replace "`r`n", "`n") -replace "`r", "`n"
+    return @($raw -split "`n" | ForEach-Object { $_.TrimEnd() })
+}
+
+function Find-AnchorLine {
+    [CmdletBinding()] param(
+        [AllowEmptyString()][Parameter(Mandatory)][string[]]$Lines,
+        [Parameter(Mandatory)][string]$Pattern,
+        [int]$From = 0
+    )
+    for ($i = $From; $i -lt $Lines.Count; $i++) {
+        if ($Lines[$i] -match $Pattern) { return $i }
+    }
+    return -1
+}
+
+function Get-BlockHash {
+    [CmdletBinding()] param(
+        [AllowEmptyString()][Parameter(Mandatory)][string[]]$Lines,
+        [Parameter(Mandatory)][int]$Start,
+        [Parameter(Mandatory)][int]$End
+    )
+    $text = ($Lines[$Start..$End] -join "`n")
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $hashBytes = $sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($text))
+    } finally {
+        $sha.Dispose()
+    }
+    return ([System.BitConverter]::ToString($hashBytes) -replace '-', '').ToLowerInvariant()
+}
+
+$ps1ExamplesDir = Join-Path $RepoRoot 'Proyectos-PS1-de-Ejemplo'
+$miniPs1 = Join-Path $ps1ExamplesDir 'Mini-Tui-Starter.ps1'
+$packPs1 = Join-Path $ps1ExamplesDir 'Istar-Pack.ps1'
+$spicetifyPs1 = Join-Path $ps1ExamplesDir 'Spicetify_Manager.ps1'
+$ecosystemPs1 = Join-Path $ps1ExamplesDir 'Istar-Ecosystem.ps1'
+
+Test-Check 'parity: Write-Step..Write-Info helpers identical (Mini/Pack/Spicetify)' {
+    $helperFiles = @(
+        @{ Name = 'Mini-Tui-Starter.ps1'; Path = $miniPs1 },
+        @{ Name = 'Istar-Pack.ps1'; Path = $packPs1 },
+        @{ Name = 'Spicetify_Manager.ps1'; Path = $spicetifyPs1 }
+    )
+    $infos = @()
+    foreach ($entry in $helperFiles) {
+        $lines = @(Get-NormalizedLines -Path $entry.Path)
+        $start = Find-AnchorLine -Lines $lines -Pattern '^function Write-Step\b'
+        $infoStart = -1
+        if ($start -ge 0) { $infoStart = Find-AnchorLine -Lines $lines -Pattern '^function Write-Info\b' -From $start }
+        $end = -1
+        if ($infoStart -ge 0) { $end = Find-AnchorLine -Lines $lines -Pattern '^\}' -From $infoStart }
+        if ($start -lt 0 -or $infoStart -lt 0 -or $end -lt 0) {
+            throw ("helpers anchors not found in $($entry.Name)")
+        }
+        $infos += [PSCustomObject]@{ Name = $entry.Name; Hash = (Get-BlockHash -Lines $lines -Start $start -End $end) }
+    }
+    if (@($infos.Hash | Select-Object -Unique).Count -gt 1) {
+        $detail = ($infos | ForEach-Object { "$($_.Name)=$($_.Hash.Substring(0, 8))" }) -join ', '
+        throw ("Write-Step..Write-Info helpers drift: $detail")
+    }
+    $true
+}.GetNewClosure()
+
+Test-Check 'parity: ECO verbatim sub-blocks match Istar-Ecosystem.ps1' {
+    # Aliases hashtable: Ecosystem == Mini == Pack.
+    $aliasInfos = @()
+    $aliasFiles = @(
+        @{ Name = 'Istar-Ecosystem.ps1'; Path = $ecosystemPs1 },
+        @{ Name = 'Mini-Tui-Starter.ps1'; Path = $miniPs1 },
+        @{ Name = 'Istar-Pack.ps1'; Path = $packPs1 }
+    )
+    foreach ($entry in $aliasFiles) {
+        $lines = @(Get-NormalizedLines -Path $entry.Path)
+        $start = Find-AnchorLine -Lines $lines -Pattern '^\$Script:IstarEcosystemAliases\s*=\s*@\{'
+        $end = -1
+        if ($start -ge 0) { $end = Find-AnchorLine -Lines $lines -Pattern '^\}' -From $start }
+        if ($start -lt 0 -or $end -lt 0) { throw ("ECO aliases anchors not found in $($entry.Name)") }
+        $aliasInfos += [PSCustomObject]@{ Name = $entry.Name; Hash = (Get-BlockHash -Lines $lines -Start $start -End $end) }
+    }
+    if (@($aliasInfos.Hash | Select-Object -Unique).Count -gt 1) {
+        $detail = ($aliasInfos | ForEach-Object { "$($_.Name)=$($_.Hash.Substring(0, 8))" }) -join ', '
+        throw ("ECO aliases drift: $detail")
+    }
+    # Get-IstarEcosystemTheme + paths trio: Ecosystem == Pack (Mini subset lacks both).
+    $packLines = @(Get-NormalizedLines -Path $packPs1)
+    $ecoLines = @(Get-NormalizedLines -Path $ecosystemPs1)
+    $getPacked = Find-AnchorLine -Lines $packLines -Pattern '^function Get-IstarEcosystemTheme\b'
+    $getEco = Find-AnchorLine -Lines $ecoLines -Pattern '^function Get-IstarEcosystemTheme\b'
+    $getPackEnd = -1
+    $getEcoEnd = -1
+    if ($getPacked -ge 0) { $getPackEnd = Find-AnchorLine -Lines $packLines -Pattern '^\}' -From $getPacked }
+    if ($getEco -ge 0) { $getEcoEnd = Find-AnchorLine -Lines $ecoLines -Pattern '^\}' -From $getEco }
+    if ($getPacked -lt 0 -or $getPackEnd -lt 0 -or $getEco -lt 0 -or $getEcoEnd -lt 0) {
+        throw 'ECO Get-IstarEcosystemTheme anchors not found (Pack/Ecosystem)'
+    }
+    $getPackHash = Get-BlockHash -Lines $packLines -Start $getPacked -End $getPackEnd
+    $getEcoHash = Get-BlockHash -Lines $ecoLines -Start $getEco -End $getEcoEnd
+    if ($getPackHash -ne $getEcoHash) {
+        throw ("ECO Get-IstarEcosystemTheme drift: Istar-Ecosystem.ps1=$($getEcoHash.Substring(0, 8)), Istar-Pack.ps1=$($getPackHash.Substring(0, 8))")
+    }
+    $trioPacked = Find-AnchorLine -Lines $packLines -Pattern '^\$Script:IstarEcosystemDir\s*='
+    $trioEco = Find-AnchorLine -Lines $ecoLines -Pattern '^\$Script:IstarEcosystemDir\s*='
+    if ($trioPacked -lt 0 -or $trioEco -lt 0 -or
+        $packLines[$trioPacked + 1] -notmatch '^\$Script:IstarEcosystemFile\s*=' -or
+        $packLines[$trioPacked + 2] -notmatch '^\$Script:IstarEcosystemDefault\s*=' -or
+        $ecoLines[$trioEco + 1] -notmatch '^\$Script:IstarEcosystemFile\s*=' -or
+        $ecoLines[$trioEco + 2] -notmatch '^\$Script:IstarEcosystemDefault\s*=') {
+        throw 'ECO paths trio anchors not found (Pack/Ecosystem)'
+    }
+    $trioPackHash = Get-BlockHash -Lines $packLines -Start $trioPacked -End ($trioPacked + 2)
+    $trioEcoHash = Get-BlockHash -Lines $ecoLines -Start $trioEco -End ($trioEco + 2)
+    if ($trioPackHash -ne $trioEcoHash) {
+        throw ("ECO paths trio drift: Istar-Ecosystem.ps1=$($trioEcoHash.Substring(0, 8)), Istar-Pack.ps1=$($trioPackHash.Substring(0, 8))")
+    }
+    $true
+}.GetNewClosure()
+
 # --- Summary ---------------------------------------------------------------
 Write-Host ''
 Write-Host ("  Passed: $($Script:Passed)  Failed: $($Script:Failed)") -ForegroundColor White
