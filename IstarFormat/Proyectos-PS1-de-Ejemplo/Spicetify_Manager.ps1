@@ -2107,10 +2107,27 @@ function Install-SpotifyDesktop {
     } catch { Write-Verbose 'Mejor esfuerzo: el host no ofrece esta capacidad.' }
 
     $spinner = New-Spinner 'Downloading Spotify Desktop...'
-    $installer = Join-Path $env:TEMP 'SpotifySetup.exe'
+    # Official-installer exception (see IstarFormat/AGENTS.md): downloads the official Spotify Desktop installer; it is executed only after the Authenticode validation below.
+    Write-Warning "About to execute remote code from the official Spotify installer URL: $Script:SpotifyInstallerUrl"
+    $installer = Join-Path $env:TEMP ('SpotifySetup_' + [guid]::NewGuid().ToString('N') + '.exe')
     try { Invoke-WebRequest -UseBasicParsing -Uri $Script:SpotifyInstallerUrl -OutFile $installer -ErrorAction Stop }
     catch { Write-Err $_.Exception.Message; return $false }
     Complete-Spinner $spinner -FinalMessage 'Downloaded' -Success
+
+    try {
+        $installerFile = Get-Item -LiteralPath $installer -ErrorAction Stop
+        if ($installerFile.Length -le 0) { throw 'downloaded installer is empty' }
+        $signature = Get-AuthenticodeSignature -LiteralPath $installer -ErrorAction Stop
+    } catch {
+        Write-Err ("Spotify Desktop installer validation failed: " + $_.Exception.Message + ". Aborting install.")
+        return $false
+    }
+    $signer = ''
+    if ($signature.SignerCertificate) { $signer = $signature.SignerCertificate.Subject }
+    if ([string]$signature.Status -ne 'Valid' -or $signer -notmatch 'Spotify') {
+        Write-Err "Spotify Desktop installer Authenticode validation failed (Status: $($signature.Status), Signer: $signer). Aborting install."
+        return $false
+    }
 
     Write-Step 'Installing Spotify Desktop (this may take a while)...'
     try {

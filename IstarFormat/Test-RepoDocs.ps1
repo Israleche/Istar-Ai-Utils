@@ -190,7 +190,7 @@ Test-Check 'web: sections contiguous' {
 # name, so every tui-testing test failed while this self-check stayed green) ---
 $codeFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -File |
     Where-Object {
-        $_.Extension -in '.py', '.ps1', '.cjs', '.js', '.html', '.css' -and
+        $_.Extension -in '.py', '.ps1', '.cjs', '.js', '.html', '.css', '.ts', '.tsx', '.mjs', '.psm1', '.psd1' -and
         $_.Name -ne 'Test-RepoDocs.ps1' -and
         $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]' -and
         $_.FullName -notmatch '[\\/](node_modules|__pycache__|\.pytest_cache|\.venv)[\\/]'
@@ -199,7 +199,7 @@ $codeFiles = Get-ChildItem -LiteralPath $RepoRoot -Recurse -File |
 # sweep it too so coverage is not lost.
 $codeFiles += Get-ChildItem -LiteralPath $SkillsFrozenRoot -Recurse -File |
     Where-Object {
-        $_.Extension -in '.py', '.ps1', '.cjs', '.js', '.html', '.css' -and
+        $_.Extension -in '.py', '.ps1', '.cjs', '.js', '.html', '.css', '.ts', '.tsx', '.mjs', '.psm1', '.psd1' -and
         $_.FullName -notmatch '[\\/]\.(git|omo)[\\/]' -and
         $_.FullName -notmatch '[\\/](node_modules|__pycache__|\.pytest_cache|\.venv)[\\/]'
     }
@@ -346,14 +346,22 @@ Test-Check 'abc: every glyph has 6 rows and visible art' {
 # .ps1 only: prose (.md) may mention the forbidden pattern without failing.
 # This script is excluded: it contains the forbidden pattern literal below.
 # Scanned on the full file content (not per line) so a multi-line
-# "catch {" followed by an empty "}" is also caught. A catch carrying a
-# comment (e.g. "catch { # probe ... }") still passes: the pattern requires
-# only whitespace between the braces.
-$securityPs1 = $ps1Files | Where-Object { $_.Name -ne 'Test-RepoDocs.ps1' }
+# "catch {" followed by an empty "}" is also caught. Typed catches
+# (e.g. "catch [System.IO.IOException] { }") are matched too. A catch
+# carrying a comment (e.g. "catch { # probe ... }") still passes: the
+# pattern requires only whitespace between the braces.
+# This script's own exemption is by its exact path relative to this
+# repo root (same calculation as section 16 below), never by basename:
+# a same-named .ps1 elsewhere must not self-exempt.
+$repoRelPrefix = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/') +
+    [System.IO.Path]::DirectorySeparatorChar
+$securityPs1 = $ps1Files | Where-Object {
+    $_.FullName.Substring($repoRelPrefix.Length).Replace('\', '/') -ne 'Test-RepoDocs.ps1'
+}
 foreach ($f in $securityPs1) {
     Test-Check ("no-empty-catch: " + $f.Name) {
         $content = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8
-        $catchMatch = [regex]::Match($content, '(?s)catch\s*\{\s*\}')
+        $catchMatch = [regex]::Match($content, '(?s)catch(?:\s*\[[^\]]*\])*\s*\{\s*\}')
         -not $catchMatch.Success
     }.GetNewClosure()
 }
@@ -386,8 +394,7 @@ $exceptionByFile = @{
     'Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1'        = @($officialInstallerMarker, $localInitMarker)
     'Proyectos-PS1-de-Ejemplo/Agent-Tui.ps1'         = @($localCommandRunnerMarker)
 }
-$repoRelPrefix = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd('\', '/') +
-    [System.IO.Path]::DirectorySeparatorChar
+# $repoRelPrefix is defined in section 15 above (same calculation).
 $remoteExecPattern = '(Invoke-Expression|\biex\b|\[scriptblock\]::Create\s*\()'
 foreach ($f in $securityPs1) {
     $relPath = $f.FullName.Substring($repoRelPrefix.Length).Replace('\', '/')
