@@ -257,6 +257,25 @@ $checkAdapterTests = {
             }
         } | Sort-Object FullName | ForEach-Object { $_.FullName })
     if ($adapterTests.Count -eq 0) { throw "no adapter tests found under $adaptersRoot (expected IstarKit/adapters/*/test/*.test.js)" }
+    # Inverse adapter<->test gate, inside this same check (no new check,
+    # totals unchanged): every adapter directory carrying a generate.js
+    # must own at least one test/*.test.js (same glob as collected above),
+    # except the documented unique exception 'opencode', which is covered
+    # by the synthetic tests instead of an adapter test file.
+    $adaptersWithoutTests = @()
+    foreach ($adapterDir in @(Get-ChildItem -LiteralPath $adaptersRoot -Directory -ErrorAction Stop)) {
+        if ($adapterDir.Name -eq 'opencode') { continue }
+        if (-not (Test-Path -LiteralPath (Join-Path $adapterDir.FullName 'generate.js') -PathType Leaf)) { continue }
+        $adapterTestDir = Join-Path $adapterDir.FullName 'test'
+        $ownTests = @()
+        if (Test-Path -LiteralPath $adapterTestDir -PathType Container) {
+            $ownTests = @(Get-ChildItem -LiteralPath $adapterTestDir -Filter '*.test.js' -File -ErrorAction Stop)
+        }
+        if ($ownTests.Count -eq 0) { $adaptersWithoutTests += $adapterDir.Name }
+    }
+    if ($adaptersWithoutTests.Count -gt 0) {
+        throw ("adapter(s) with generate.js but no test/*.test.js (only exception: opencode, covered by synthetics): " + ($adaptersWithoutTests -join ', '))
+    }
     Write-Host ("    Running {0} IstarKit adapter test file(s) via node --test" -f $adapterTests.Count)
     node --test @adapterTests
     if ($LASTEXITCODE -ne 0) { throw "IstarKit adapter tests failed (exit $LASTEXITCODE)" }
@@ -409,6 +428,11 @@ $checkSecret = {
     if ($sweepErrors.Count -gt 0) {
         throw ("secret sweep enumeration/read errors: " + ($sweepErrors -join '; '))
     }
+    # Fail-closed floor on the TOTAL scanned (per-scope skip above for a
+    # missing scope stays): 0 files scanned means the sweep never ran.
+    if ($files.Count -eq 0) {
+        throw "secret sweep scanned 0 files (fail-closed floor; expected >0 files across scopes: $($scopes -join ', '), root)"
+    }
     $hits = @($hits | Sort-Object -Unique)
     if ($hits.Count -gt 0) { throw ("possible secret in: " + ($hits -join ', ')) }
     Write-Host ("    no secret-like patterns found in scanned scopes ({0} files)" -f $files.Count)
@@ -418,19 +442,38 @@ $checkAgentsPortability = {
     # (it documents the prohibited literals itself). Hits are reported as
     # path:line; the offending line is included so the hit can be fixed
     # in the owning file (this check never edits distribution files).
+    # Fail-closed floor (same pattern as the parse/secret sweeps): enumera-
+    # tion/read errors and a zero-file scan FAIL instead of passing as
+    # "0 files free". Baseline on this machine: 21 distribution files.
     $distributionFiles = @()
+    $sweepErrors = [System.Collections.Generic.List[string]]::new()
     $agentsDir = Join-Path $root 'Agents/agents'
-    if (Test-Path -LiteralPath $agentsDir) {
-        $distributionFiles += @(Get-ChildItem -LiteralPath $agentsDir -Filter '*.md' -File -ErrorAction SilentlyContinue)
+    try {
+        $distributionFiles += @(Get-ChildItem -LiteralPath $agentsDir -Filter '*.md' -File -ErrorAction Stop)
+    } catch {
+        $sweepErrors.Add("Agents/agents: $($_.Exception.Message)")
     }
     $agentsSkillsDir = Join-Path $root 'Agents/skills'
-    if (Test-Path -LiteralPath $agentsSkillsDir) {
-        $distributionFiles += @(Get-ChildItem -LiteralPath $agentsSkillsDir -Recurse -Filter 'SKILL.md' -File -ErrorAction SilentlyContinue)
+    try {
+        $distributionFiles += @(Get-ChildItem -LiteralPath $agentsSkillsDir -Recurse -Filter 'SKILL.md' -File -ErrorAction Stop)
+    } catch {
+        $sweepErrors.Add("Agents/skills: $($_.Exception.Message)")
     }
     $patterns = 'S:\\|S:/|C:\\Users|C:/Users'
-    $hits = @($distributionFiles | Select-String -Pattern $patterns -ErrorAction SilentlyContinue |
-        ForEach-Object { '{0}:{1}: {2}' -f $_.Path, $_.LineNumber, $_.Line.Trim() })
+    $hits = @()
+    try {
+        $hits = @($distributionFiles | Select-String -Pattern $patterns -ErrorAction Stop |
+            ForEach-Object { '{0}:{1}: {2}' -f $_.Path, $_.LineNumber, $_.Line.Trim() })
+    } catch {
+        $sweepErrors.Add($_.Exception.Message)
+    }
+    if ($sweepErrors.Count -gt 0) {
+        throw ("Agents portability scan enumeration/read errors: " + ($sweepErrors -join '; '))
+    }
     if ($hits.Count -gt 0) { throw ("machine-specific path literal in Agents distribution files: " + ($hits -join '; ')) }
+    if ($distributionFiles.Count -eq 0) {
+        throw "Agents portability scan found 0 distribution files (fail-closed floor; expected Agents/agents/*.md and Agents/skills/**/SKILL.md)"
+    }
     Write-Host ("    {0} Agents distribution files free of machine-specific path literals" -f $distributionFiles.Count)
 }
 $checkIstarOCTypecheck = { npm --prefix Plugins/IstarOC run typecheck }
@@ -635,6 +678,11 @@ try {
         Invoke-Check 'PowerShell parse sweep' $checkParse
         Invoke-Check 'Secret pattern sweep' $checkSecret
         Invoke-Check 'Agents portability scan' $checkAgentsPortability
+    } elseif ($Only -ne '') {
+        # Fail-closed dispatch: a future ValidateSet value added without a
+        # branch above must fail here instead of silently running the
+        # legacy default. '' (unset) falls through to the legacy else.
+        throw "Unknown verify -Only level '$Only' (no dispatch branch)"
     } else {
         # Legacy default, unchanged: same checks, same order as before.
         Invoke-Check 'Agents kernel sync' $checkKernel
