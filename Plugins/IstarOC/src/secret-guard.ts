@@ -8,7 +8,20 @@ const LITERAL_PATTERNS: RegExp[] = [
   /["']?api[_-]?key["']?\s*[:=]\s*(?!["'{])[^\s,;{}\]#]+#[^\s,;{}\]]+/i,
   /["']?api[_-]?key["']?\s*[:=]\s*["'][^"'{}]{12,}["']/i,
   /["']?api[_-]?key["']?\s*[:=]\s*(?!["'{])[^\s,;{}\]#]{12,}/i,
+  // Broad sensitive assignments (password/token/client_secret and kin):
+  // same three shapes as api_key above. The (?!["'{]) lookaheads and the
+  // placeholder stripping in scanLiteralSecrets keep {env:...}/{file:...}
+  // references exempt; a bare word such as "token" without an assignment
+  // does not match.
+  /["']?(?:password|passwd|pwd|passphrase|client[_-]?secret|access[_-]?token|refresh[_-]?token|token)["']?\s*[:=]\s*(?!["'{])[^\s,;{}\]#]+#[^\s,;{}\]]+/i,
+  /["']?(?:password|passwd|pwd|passphrase|client[_-]?secret|access[_-]?token|refresh[_-]?token|token)["']?\s*[:=]\s*["'][^"'{}]{8,}["']/i,
+  /["']?(?:password|passwd|pwd|passphrase|client[_-]?secret|access[_-]?token|refresh[_-]?token|token)["']?\s*[:=]\s*(?!["'{])[^\s,;{}\]#]{8,}/i,
+  // URL userinfo credentials: scheme://user:pass@ (placeholder userinfo
+  // cannot match: "{" is excluded from both parts).
+  /[A-Za-z][A-Za-z0-9+.-]*:\/\/(?!\{(?:env|file):)[^\s\/:@{}]+:[^\s\/@{}]+@/,
   /Bearer\s+(?!\{)[A-Za-z0-9._-]{8,}/,
+  /Basic\s+(?!\{)[A-Za-z0-9+/=_-]{8,}/,
+  /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/,
   /sk-[A-Za-z0-9]{16,}/,
   /ghp_[A-Za-z0-9]{20,}/,
   /BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY/,

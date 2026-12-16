@@ -87,6 +87,34 @@ test("secret guard ignores substitution strings and flags literals", () => {
   assert.deepEqual(checkGitignore("node_modules/\n", ".gitignore").map((f) => f.severity), ["warn"])
 })
 
+test("secret guard covers password/token/userinfo/basic/jwt forms and spares prose and placeholders", () => {
+  const forms: Array<[string, string]> = [
+    ["password=synthetic-password-value1", "synthetic-password-value1"],
+    ["token: synthetic-token-value-123", "synthetic-token-value-123"],
+    ['"client_secret": "synthetic-client-secret-1"', "synthetic-client-secret-1"],
+    ["access_token=synthetic-access-value-9", "synthetic-access-value-9"],
+    ["postgres://user:synthetic-pass-value@db.example.test/app", "synthetic-pass-value"],
+    ["Authorization: Basic c3ludGV0aWMtYmFzaWMtdmFsdWU=", "c3ludGV0aWMtYmFzaWMtdmFsdWU="],
+    [
+      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzeW50aGV0aWMifQ.signaturepart123",
+      "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzeW50aGV0aWMifQ.signaturepart123",
+    ],
+  ]
+  for (const [line, value] of forms) {
+    assert.equal(scanLiteralSecrets(line, "config").length, 1, `expected one finding for: ${line}`)
+    assert.ok(!redactSecrets(line).includes(value), `redaction leaked value in: ${line}`)
+  }
+  // Negative controls: the word alone without an assignment, and exact
+  // {env:...}/{file:...} placeholders, must not be flagged or rewritten.
+  assert.deepEqual(scanLiteralSecrets("the token bucket refills over time", "config"), [])
+  assert.deepEqual(scanLiteralSecrets("passwords are hashed with a strong KDF", "config"), [])
+  const placeholders =
+    'url=https://{env:U}:{env:P}@example.test password="{env:DB_PASS}" Authorization: Basic {env:BASIC} token={env:API_TOKEN}'
+  assert.deepEqual(scanLiteralSecrets(placeholders, "config.json"), [])
+  assert.ok(redactSecrets(placeholders).includes("{env:DB_PASS}"))
+  assert.ok(redactSecrets(placeholders).includes("{env:API_TOKEN}"))
+})
+
 test("inventory normalizes topics and renders the requested section", () => {
   assert.equal(normalizeTopic("MCP"), "mcp")
   assert.equal(normalizeTopic("unknown"), "all")
