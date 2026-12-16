@@ -2,7 +2,7 @@
 
 Curated, deduplicated skill set for this hub. It is the canonical source registered by the root `opencode.json` through `"skills": ["./Skills"]`.
 
-The machine also has installed skills under `~/.config/opencode/skills` and `~/.agents/skills`; those remain discoverable independently. This directory groups workflows into 35 top-level entries. Source material is copied under `references/`, but completeness, licensing, and runtime equivalence have not been established for every resource. `Skills.legacy-20261130` is retained as a local backup, not a replacement for source licenses.
+The machine also has installed skills under `~/.config/opencode/skills` and `~/.agents/skills`; those remain discoverable independently. This directory groups workflows into 37 top-level entries. Source material is copied under `references/`, but completeness, licensing, and runtime equivalence have not been established for every resource. `Skills.legacy-20261130` is retained as a local backup, not a replacement for source licenses.
 
 OpenCode stops discovery below each directory containing `SKILL.md`, so nested reference files are not additional skills. Explicit paths are resolved from the active working directory; `./Skills` is therefore valid when the working directory is this repository root. Global skills with different IDs remain available, and matching IDs are overridden by this explicit source.
 The root `README.md` is also registered as the flat ID `README` but has no description and is not advertised to the model.
@@ -45,6 +45,8 @@ The root `README.md` is also registered as the flat ID `README` but has no descr
 | `istar-code-format` | House format and portable project format | `istar-code-format`, `istar-code-format-portable` |
 | `istarformat` | IstarFormat meta-skill router (`/istarformat`): web, design, tokens, PS1/TUI, agents, checker | `IstarFormat/AGENTS.md` + distilled references |
 | `antislop` | Anti-slop rules for UI generation/review and user-facing copy: purpose test, during/after modes, Delivery Gate | `antislop` (canonical copy tracked in hub) |
+| `antislop-human` | Accessibility companion to `antislop`: contrast checker (CLI+MCP), keyboard/focus/states, WCAG 2.2 refs | `antislop-human` (miqdadbadjuber/anti-slop @823aa67) |
+| `antislop-pixel` | 1:1 pixel reproduction and measured `design.md` extraction from screenshots, links, recordings; Python measure/freeze/gate pipeline | `antislop-pixel` (miqdadbadjuber/anti-slop @823aa67) |
 | `tui-testing` | Headless PowerShell TUI assertions | `tui-testing` |
 | `gda` | Godot CLI and live runtime | `gda` |
 | `slurm-hpc` | ACARUS SLURM jobs | `slurm-hpc` |
