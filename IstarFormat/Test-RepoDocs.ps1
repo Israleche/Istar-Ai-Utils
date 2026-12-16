@@ -91,6 +91,44 @@ foreach ($rel in $required) {
     Test-Check "exists: $rel" { Test-Path -LiteralPath $full }.GetNewClosure()
 }
 
+# --- 1b. Every path entry in llms.txt exists on disk -----------------------
+# llms.txt routes are derived from the file itself at runtime (no hard-
+# coded list). Only the two real path-entry shapes are extracted, con-
+# servatively: markdown link targets on bullet lines ("- [x](path):")
+# and a leading backtick path token on bullet lines ("- `path`:").
+# URLs/schemes, anchors, absolute paths, <> conceptual routes, $vars,
+# tokens with spaces (prose commands) and bare words are ignored, as is
+# any prose mention that is not one of those bullet entries. Resolved
+# under this repo root (IstarFormat/); ../Archive/... style targets
+# resolve through Join-Path the same way. Failures list missing routes
+# only (public path names, never file content).
+$llmsFile = Join-Path $RepoRoot 'llms.txt'
+Test-Check 'llms: every llms.txt path entry exists on disk' {
+    if (-not (Test-Path -LiteralPath $llmsFile -PathType Leaf)) { throw 'llms.txt not found' }
+    $pathEntries = [System.Collections.Generic.List[string]]::new()
+    foreach ($line in @(Get-Content -LiteralPath $llmsFile -Encoding UTF8)) {
+        $entry = $null
+        if ($line -match '^\s*-\s+\[[^\]]*\]\(([^)\s]+)\)') { $entry = $Matches[1] }
+        elseif ($line -match '^\s*-\s+`([^`]+)`\s*:') { $entry = $Matches[1] }
+        if (-not $entry) { continue }
+        if ($entry -match '^(#|/|[a-zA-Z][a-zA-Z0-9+.-]*:)') { continue }
+        if ($entry -match '[<>$]') { continue }
+        if ($entry -match '\s') { continue }
+        if (($entry -notmatch '/') -and ($entry -notmatch '\.')) { continue }
+        $pathEntries.Add($entry)
+    }
+    if ($pathEntries.Count -eq 0) { throw 'no path entries extracted from llms.txt (fail-closed floor)' }
+    $missing = @()
+    foreach ($pathEntry in @($pathEntries | Sort-Object -Unique)) {
+        $full = Join-Path $RepoRoot ([System.Uri]::UnescapeDataString($pathEntry))
+        if (-not (Test-Path -LiteralPath $full)) { $missing += $pathEntry }
+    }
+    if ($missing.Count -gt 0) {
+        throw ("llms.txt path entries missing on disk: " + ($missing -join ', '))
+    }
+    $true
+}.GetNewClosure()
+
 # --- 2. Frontmatter (first line ---) on entry docs ------------------------
 $frontmatter = @(
     'README.md', 'CHANGELOG.md', 'Code Format Standards.md',
@@ -140,6 +178,12 @@ $ps1Files = Get-ChildItem -LiteralPath $RepoRoot -Filter '*.ps1' -Recurse |
         $_.FullName -notmatch '[\\/]\.git[\\/]' -and
         $_.FullName -notmatch '[\\/](node_modules|__pycache__|\.pytest_cache|\.venv)[\\/]'
     }
+# Fail-closed floor for the shared .ps1 list feeding sections 5/15/16:
+# an empty enumeration must FAIL here instead of silently shrinking
+# every per-file check below to zero.
+Test-Check 'ps1: at least one .ps1 file found (fail-closed floor)' {
+    @($ps1Files).Count -ge 1
+}.GetNewClosure()
 foreach ($f in $ps1Files) {
     $tokens = $null; $errs = $null
     [void][System.Management.Automation.Language.Parser]::ParseFile(
@@ -444,6 +488,9 @@ Test-Check 'tokens: DESIGN.md hexes present in shared tokens.css' {
     $sharedContent = (Get-Content -LiteralPath $sharedTokensFile -Raw -Encoding UTF8).ToLowerInvariant()
     $hexes = @([regex]::Matches($designContent, '#[0-9a-fA-F]{6}(?![0-9a-fA-F])') |
         ForEach-Object { $_.Value.ToLowerInvariant() } | Sort-Object -Unique)
+    if ($hexes.Count -eq 0) {
+        throw 'DESIGN.md hex set is empty (fail-closed floor: no hex colours extracted)'
+    }
     $missing = @($hexes | Where-Object {
         $hexPattern = '(?i)(?<![0-9a-fA-F])' + [regex]::Escape($_) + '(?![0-9a-fA-F])'
         $sharedContent -notmatch $hexPattern
@@ -623,6 +670,49 @@ Test-Check 'parity: ECO verbatim sub-blocks match Istar-Ecosystem.ps1' {
     $trioEcoHash = Get-BlockHash -Lines $ecoLines -Start $trioEco -End ($trioEco + 2)
     if ($trioPackHash -ne $trioEcoHash) {
         throw ("ECO paths trio drift: Istar-Ecosystem.ps1=$($trioEcoHash.Substring(0, 8)), Istar-Pack.ps1=$($trioPackHash.Substring(0, 8))")
+    }
+    $true
+}.GetNewClosure()
+
+# --- 19. Lab serve/check parity: own JS served == own JS checked ----------
+# Real Lab structure (adapted to it, Lab not redesigned): serve.js builds
+# its whitelist as a Map of [name, mime] entries. Two .js keys in that
+# Map (gsap.min.js, ScrollTrigger.min.js) are backed by node_modules/
+# gsap/dist/ via the "name === '...'" remap in serve.js, so they are
+# vendored files, not own JS. package.json scripts.check syntax-checks
+# the six served own files plus serve.js itself (the server bootstrap,
+# not a served asset). Gate: served own JS == checked JS minus serve.js,
+# and serve.js must be present in scripts.check. Failures list file
+# names only.
+$labDir = Join-Path $RepoRoot 'Proyectos-Web-de-Ejemplo\Istar-Design-Lab'
+$labServeFile = Join-Path $labDir 'serve.js'
+$labPackageFile = Join-Path $labDir 'package.json'
+Test-Check 'lab: served own JS matches checked own JS (serve/check parity)' {
+    $serveContent = Get-Content -LiteralPath $labServeFile -Raw -Encoding UTF8
+    $mapMatch = [regex]::Match($serveContent, '(?s)new\s+Map\s*\(\s*\[(?<body>.*?)\]\s*\)')
+    if (-not $mapMatch.Success) { throw 'serve.js whitelist Map not found' }
+    $vendoredNames = @([regex]::Matches($serveContent, "name\s*===\s*'([^']+\.js)'") |
+        ForEach-Object { $_.Groups[1].Value })
+    $servedOwn = @([regex]::Matches($mapMatch.Groups['body'].Value, "'([A-Za-z0-9_.\-/]+\.js)'") |
+        ForEach-Object { [System.IO.Path]::GetFileName(($_.Groups[1].Value -replace '\\', '/')) } |
+        Where-Object { $_ -notin $vendoredNames } | Sort-Object -Unique)
+    $package = Get-Content -LiteralPath $labPackageFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    $checkCommand = $package.scripts.check
+    if (-not $checkCommand) { throw 'package.json scripts.check not found' }
+    $checkedAll = @([regex]::Matches($checkCommand, '([A-Za-z0-9_.\-/\\]+\.js)') |
+        ForEach-Object { [System.IO.Path]::GetFileName(($_.Groups[1].Value -replace '\\', '/')) } |
+        Sort-Object -Unique)
+    if ('serve.js' -notin $checkedAll) {
+        throw 'serve.js (server bootstrap) not present in package.json check'
+    }
+    $checkedOwn = @($checkedAll | Where-Object { $_ -ne 'serve.js' })
+    if ($servedOwn.Count -eq 0 -or $checkedOwn.Count -eq 0) {
+        throw 'served/checked own-JS set is empty (fail-closed floor)'
+    }
+    $onlyServed = @($servedOwn | Where-Object { $_ -notin $checkedOwn })
+    $onlyChecked = @($checkedOwn | Where-Object { $_ -notin $servedOwn })
+    if ($onlyServed.Count -gt 0 -or $onlyChecked.Count -gt 0) {
+        throw ("serve/check parity mismatch; served-not-checked: {0}; checked-not-served: {1}" -f ($onlyServed -join ', '), ($onlyChecked -join ', '))
     }
     $true
 }.GetNewClosure()
