@@ -64,10 +64,9 @@ jobs:
 
   istaroc:
     runs-on: ubuntu-latest
-    # Plugins/IstarOC is not tracked in this repo yet (local-only plugin),
-    # so a clean checkout has no working directory to install into. The
-    # presence guard keeps the job green (explicit SKIP) until the plugin
-    # is committed; the steps below then activate unchanged.
+    # Presence guard: if Plugins/IstarOC is absent, there is no working
+    # directory to install into, so the job stays green with an explicit
+    # SKIP; if it is present, the steps below activate unchanged.
     steps:
       - uses: actions/checkout@v4
 
@@ -79,7 +78,7 @@ jobs:
             'present=true' >> $env:GITHUB_OUTPUT
           } else {
             'present=false' >> $env:GITHUB_OUTPUT
-            Write-Host 'SKIP: Plugins/IstarOC not tracked in repo yet'
+            Write-Host 'SKIP: Plugins/IstarOC absent (presence guard)'
           }
 
       - uses: actions/setup-node@v4
