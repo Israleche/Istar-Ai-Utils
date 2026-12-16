@@ -501,6 +501,28 @@ Test-Check 'tokens: DESIGN.md hexes present in shared tokens.css' {
     $true
 }.GetNewClosure()
 
+# Starter palette subset: every hex literal in the HTML-Presentation-Starter
+# styles.css must appear (by value, regardless of variable name) in shared
+# tokens.css. Measured set is a strict subset of the shared palette.
+$starterStylesFile = Join-Path $RepoRoot 'Proyectos-Web-de-Ejemplo\HTML-Presentation-Starter\styles.css'
+Test-Check 'tokens: HTML-Presentation-Starter styles.css hexes present in shared tokens.css' {
+    $starterContent = Get-Content -LiteralPath $starterStylesFile -Raw -Encoding UTF8
+    $sharedContent = (Get-Content -LiteralPath $sharedTokensFile -Raw -Encoding UTF8).ToLowerInvariant()
+    $hexes = @([regex]::Matches($starterContent, '#[0-9a-fA-F]{6}(?![0-9a-fA-F])') |
+        ForEach-Object { $_.Value.ToLowerInvariant() } | Sort-Object -Unique)
+    if ($hexes.Count -eq 0) {
+        throw 'HTML-Presentation-Starter styles.css hex set is empty (fail-closed floor: no hex colours extracted)'
+    }
+    $missing = @($hexes | Where-Object {
+        $hexPattern = '(?i)(?<![0-9a-fA-F])' + [regex]::Escape($_) + '(?![0-9a-fA-F])'
+        $sharedContent -notmatch $hexPattern
+    })
+    if ($missing.Count -gt 0) {
+        throw ("missing in shared tokens.css: " + ($missing -join ', '))
+    }
+    $true
+}.GetNewClosure()
+
 # Lab identity primitives vs shared accent (Lab README token mapping rows
 # --sage-200/--sage-800). The Lab hex set is NOT a subset of shared tokens.css
 # (separate universes by design), so only the two sage<->accent identity pairs
