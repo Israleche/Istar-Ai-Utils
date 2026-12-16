@@ -8,6 +8,8 @@ const { execFileSync } = require("child_process")
 const kitDir = path.resolve(__dirname, "..", "..", "..")
 const manifest = JSON.parse(fs.readFileSync(path.join(kitDir, "MANIFEST.json"), "utf8"))
 const outPath = path.join(path.resolve(__dirname, ".."), "dist", "aider.json")
+// Regenerate dist/ from MANIFEST first: it is gitignored and may be stale.
+execFileSync(process.execPath, [path.join(path.resolve(__dirname, ".."), "generate.js")])
 const text = fs.readFileSync(outPath, "utf8")
 const out = JSON.parse(text)
 

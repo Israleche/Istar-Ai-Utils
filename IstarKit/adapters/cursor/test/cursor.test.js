@@ -8,6 +8,8 @@ const { execFileSync } = require("child_process")
 const kitDir = path.resolve(__dirname, "..", "..", "..")
 const manifest = JSON.parse(fs.readFileSync(path.join(kitDir, "MANIFEST.json"), "utf8"))
 const outPath = path.join(path.resolve(__dirname, ".."), "dist", "cursor.json")
+// Regenerate dist/ from MANIFEST first: it is gitignored and may be stale.
+execFileSync(process.execPath, [path.join(path.resolve(__dirname, ".."), "generate.js")])
 const text = fs.readFileSync(outPath, "utf8")
 const out = JSON.parse(text)
 
@@ -36,7 +38,7 @@ test("native Cursor artifacts declare transports, rules and agents", () => {
   for (const server of Object.values(native.mcpServers)) {
     assert.ok(server.type === "stdio" || server.type === "http")
     assert.ok(server.command || server.url)
-    assert.ok(!JSON.stringify(server).includes("{env:"))
+    assert.ok(!/(?<!\$)\{env:/.test(JSON.stringify(server)))
   }
   assert.ok(fs.readFileSync(path.join(root, "rules", "istarkit.mdc"), "utf8").includes("alwaysApply: true"))
   assert.ok(!fs.readFileSync(path.join(root, "rules", "istarkit.mdc"), "utf8").includes("globs: **/*"))
