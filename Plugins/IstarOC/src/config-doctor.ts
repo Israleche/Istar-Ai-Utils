@@ -1,4 +1,4 @@
-import { lineOf, scanLiteralSecrets } from "./secret-guard.ts"
+import { lineOf, redactSecrets, scanLiteralSecrets } from "./secret-guard.ts"
 
 export type Finding = {
   severity: "error" | "warn" | "info"
@@ -13,8 +13,11 @@ function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : []
 }
 
-export function inspectConfig(config: Json, raw: string, manifest: Json, label: string): Finding[] {
+export function inspectConfig(config: Json, raw: string, manifest: Json, label: string, loadError?: string): Finding[] {
   const findings: Finding[] = []
+  if (loadError) {
+    findings.push({ severity: "error", code: "config-load-error", location: label, message: `manifest/config could not be loaded: ${redactSecrets(loadError)}` })
+  }
   const models = (manifest.models ?? {}) as Json
   const dead = new Set(asArray(models.dead).map(String))
   const agents = (config.agents ?? {}) as Json

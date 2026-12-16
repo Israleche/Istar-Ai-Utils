@@ -13,6 +13,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { StdioClientTransport, getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { isAbsolute } from "node:path"
+import { redactSecrets, scanLiteralSecrets } from "./secret-guard.ts"
 
 export type GraphConfig = {
   command: string
@@ -116,6 +117,21 @@ export function formatToolText(result: unknown): string {
   return parts.join("\n")
 }
 
+/**
+ * Validate an entity `name`/`entityType` label before it reaches the graph
+ * server: a non-empty string of at most 200 characters, with no control
+ * characters and no literal-secret forms. Returns an error message, or null
+ * when the label is acceptable.
+ */
+export function graphLabelError(field: string, value: unknown): string | null {
+  if (typeof value !== "string") return `${field} must be a string`
+  if (!value.trim()) return `${field} must not be empty`
+  if (value.length > 200) return `${field} must be at most 200 characters`
+  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(value)) return `${field} must not contain control characters`
+  if (scanLiteralSecrets(value, field).length || redactSecrets(value) !== value) return `${field} must not contain secrets`
+  return null
+}
+
 /** Clamp any string to the module's output ceiling. */
 export function boundOutput(text: string, limit: number = MAX_GRAPH_OUTPUT): string {
   if (typeof text !== "string") return ""
@@ -140,7 +156,7 @@ export function summarizeSearchResult(result: unknown): string {
   try {
     data = JSON.parse(raw)
   } catch {
-    return boundOutput(raw)
+    return boundOutput(redactSecrets(raw))
   }
 
   const obj = data && typeof data === "object" ? (data as { entities?: unknown; relations?: unknown }) : {}
@@ -163,7 +179,7 @@ export function summarizeSearchResult(result: unknown): string {
   const lines = [`entities: ${entities.length}`, `relations: ${relations.length}`]
   if (names.length) lines.push(`names: ${names.join(", ")}`)
   if (links.length) lines.push(`links: ${links.join("; ")}`)
-  return boundOutput(lines.join("\n"))
+  return boundOutput(redactSecrets(lines.join("\n")))
 }
 
 /** Search the graph, degrading gracefully when `search_nodes` is unavailable. */
@@ -201,6 +217,6 @@ export async function graphCreateEntity(client: Client, name: string, entityType
 
 function assertToolSuccess(result: unknown): void {
   if (result && typeof result === "object" && (result as { isError?: unknown }).isError === true) {
-    throw new Error(`memory MCP tool failed: ${boundOutput(formatToolText(result))}`)
+    throw new Error(`memory MCP tool failed: ${boundOutput(redactSecrets(formatToolText(result)))}`)
   }
 }

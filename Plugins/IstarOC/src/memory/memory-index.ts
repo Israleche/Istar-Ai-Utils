@@ -415,26 +415,3 @@ function archiveMemoryLocked(topic: string): { archivePath: string; indexUpdated
     return { archivePath, indexUpdated }
   })
 }
-
-export async function appendMemory(topic: string, content: string): Promise<{ topicPath: string; indexUpdated: boolean }> {
-  assertTopic(topic)
-  return withMemoryLock(() => appendMemoryLocked(topic, content))
-}
-
-function appendMemoryLocked(topic: string, content: string): { topicPath: string; indexUpdated: boolean } {
-  const topicPath = `${PROJECT_MEMORY_DIR}/${topic}.md`
-  assertNotIndex(topicPath)
-  mkdirSync(dirname(topicPath), { recursive: true })
-  const body = content.trim().split("\n").map((line) => `- ${line.trim()}`).join("\n") + "\n"
-  const indexed = readIndex()
-  const normalized = normalizePath(topicPath)
-  return protectedMutation(topicPath, () => {
-    if (existsSync(topicPath)) appendFileSync(topicPath, `\n${body}`, "utf8")
-    else writeFileSync(topicPath, `# ${topic}\n\n${body}`, "utf8")
-    if (!indexed.includes(normalized)) {
-      writeIndex([...indexed, normalized])
-      return { topicPath, indexUpdated: true }
-    }
-    return { topicPath, indexUpdated: false }
-  })
-}

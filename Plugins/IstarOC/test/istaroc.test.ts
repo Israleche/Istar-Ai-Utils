@@ -69,6 +69,16 @@ test("config doctor reports ok for a clean config", () => {
   assert.deepEqual(findings.map((f) => f.code), ["ok"])
 })
 
+test("config doctor reports a load error instead of ok when manifest/config were not read", () => {
+  const findings = inspectConfig({}, "", {}, "config.json", "ENOENT: no such file or directory, open 'config.json'")
+  const load = findings.find((f) => f.code === "config-load-error")
+  assert.ok(load, "expected a config-load-error finding")
+  assert.equal(load.severity, "error")
+  assert.equal(load.location, "config.json")
+  assert.match(load.message, /ENOENT/)
+  assert.ok(!findings.some((f) => f.code === "ok"), "a failed load must not look like a healthy config")
+})
+
 test("secret guard ignores substitution strings and flags literals", () => {
   const safe = 'Authorization": "Bearer {file:C:/secrets/tavily.key}"\napiKey": "{env:TAVILY_KEY}"'
   assert.deepEqual(scanLiteralSecrets(safe, "config.json"), [])

@@ -9,7 +9,7 @@ import { networkSnapshot, systemSnapshot } from "./system-info.ts"
 import { IstarOC } from "./rpc.ts"
 import { archiveMemory, captureMemory, discardInbox, findDuplicate, formatDigest, formatStatus, isMemoryLockBusy, listInbox, promoteMemory, searchMemory, staleTopics } from "./memory/memory-index.ts"
 import { delegateAdvisor, formatContextBudget, formatMcpPresetStatus, formatMemoryLint, suggestMemory, suggestMemorySemantic, worktreeHelper } from "./p1.ts"
-import { connectGraph, defaultGraphConfig, graphAddObservation, graphCreateEntity, graphSearch, listGraphTools } from "./mcp-graph.ts"
+import { connectGraph, defaultGraphConfig, graphAddObservation, graphCreateEntity, graphLabelError, graphSearch, listGraphTools } from "./mcp-graph.ts"
 import { validateCapture, validatePromote } from "./memory/gates.ts"
 
 type Json = Record<string, any>
@@ -88,6 +88,7 @@ export default Plugin.define({
     let live: Json = {}
     let liveRaw = ""
     let gitignoreRaw = ""
+    let loadError: string | undefined
     let configLabel = "global opencode.json"
 
     try {
@@ -98,6 +99,7 @@ export default Plugin.define({
       gitignoreRaw = readFileSync(configLabel.replace(/opencode\.json$/, ".gitignore"), "utf8")
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
+      loadError = message
       console.error(`[istaroc] manifest/config unavailable: ${message}`)
     }
     const graphServer = live.mcp?.servers?.memory ?? live.mcp?.memory
@@ -150,7 +152,7 @@ export default Plugin.define({
         description: "Report deprecated config fields, dead model references, missing denies and literal secrets. Read-only.",
         input: { type: "object", properties: {}, additionalProperties: false },
         options: { namespace: "istaroc", codemode: true },
-        execute: async () => text(formatFindings(inspectConfig(live, liveRaw, manifest, configLabel))),
+        execute: async () => text(formatFindings(inspectConfig(live, liveRaw, manifest, configLabel, loadError))),
       })
 
       editor.add({
@@ -464,12 +466,15 @@ export default Plugin.define({
           if (options?.memoryWritesEnabled === false) return text("rejected: memory writes disabled by plugin options")
           const args = input as Json
           const why = String(args.why ?? "")
+          const entityType = args.entityType === undefined || args.entityType === null ? "fact" : args.entityType
+          const labelError = graphLabelError("name", args.name) ?? graphLabelError("entityType", entityType)
+          if (labelError) return text(`rejected: ${labelError}`)
           const gate = validateCapture("project", "graph-entity", String(args.content ?? ""), why)
           if (!gate.ok) return text(`rejected: ${gate.errors.join("; ")}`)
           return text(await withGraph(graphPath, async (client) => {
             const name = String(args.name ?? "")
             const content = String(args.content ?? "")
-            const type = String(args.entityType ?? "fact")
+            const type = String(entityType)
             const created = await graphCreateEntity(client, name, type, [])
             const added = await graphAddObservation(client, name, [`${content} (why: ${why})`])
             return `${created}\n${added}`

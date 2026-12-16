@@ -61,8 +61,3 @@ export function formatRuntimeContext(input: RuntimeInput): string {
 
   return lines.join("\n")
 }
-
-export function compact(value: unknown, max = 160): string {
-  const text = typeof value === "string" ? value : JSON.stringify(value ?? "")
-  return text.length > max ? `${text.slice(0, max)}…` : text
-}

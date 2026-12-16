@@ -12,6 +12,7 @@ import {
   formatToolText,
   graphAddObservation,
   graphCreateEntity,
+  graphLabelError,
   graphSearch,
   listGraphTools,
   summarizeSearchResult,
@@ -143,6 +144,41 @@ test("graphCreateEntity creates when available and skips when absent", async () 
 
   const { client: without } = clientWith({}, ["search_nodes"])
   await assert.rejects(graphCreateEntity(without, "Ada", "person", []), /unavailable/)
+})
+
+test("graphLabelError rejects empty, over-long, control and secret labels", () => {
+  assert.equal(graphLabelError("name", "Ada Lovelace"), null)
+  assert.equal(graphLabelError("entityType", "person"), null)
+  assert.match(graphLabelError("name", "") ?? "", /must not be empty/)
+  assert.match(graphLabelError("name", "   ") ?? "", /must not be empty/)
+  assert.match(graphLabelError("name", 42) ?? "", /must be a string/)
+  assert.match(graphLabelError("name", "x".repeat(201)) ?? "", /at most 200 characters/)
+  assert.match(graphLabelError("name", "bad\u0007name") ?? "", /control characters/)
+  assert.match(graphLabelError("name", "sk-abcdefghijklmnopqrstuvwxyz") ?? "", /must not contain secrets/)
+  assert.match(graphLabelError("entityType", "api_key=abcdefghijklmnop") ?? "", /must not contain secrets/)
+})
+
+test("summarizeSearchResult redacts secrets from names and raw text", () => {
+  const secret = "sk-abcdefghijklmnopqrstuvwxyz"
+  const payload = { entities: [{ name: `token ${secret}`, entityType: "person", observations: [] }], relations: [] }
+  const summary = summarizeSearchResult({ content: [{ type: "text", text: JSON.stringify(payload) }] })
+  assert.ok(!summary.includes(secret), "entity name secret leaked into the summary")
+  assert.match(summary, /\[REDACTED\]/)
+  const raw = summarizeSearchResult({ content: [{ type: "text", text: `Bearer ${secret}` }] })
+  assert.ok(!raw.includes(secret), "raw text secret leaked into the summary")
+  assert.match(raw, /\[REDACTED\]/)
+})
+
+test("graph tool failure redacts secrets in the error text", async () => {
+  const secret = "sk-abcdefghijklmnopqrstuvwxyz"
+  const failure = { isError: true, content: [{ type: "text", text: `denied for ${secret}` }] }
+  const { client } = clientWith({ search_nodes: failure })
+  await assert.rejects(graphSearch(client, "x"), (error: unknown) => {
+    assert.ok(error instanceof Error)
+    assert.ok(!error.message.includes(secret), "secret leaked into the tool-failure error")
+    assert.match(error.message, /\[REDACTED\]/)
+    return true
+  })
 })
 
 test("graph helpers bound oversized tool output", async () => {
