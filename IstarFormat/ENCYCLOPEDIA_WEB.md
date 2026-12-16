@@ -214,7 +214,7 @@ IstarClaw portal tokens (reuse as base, `ENCYCLOPEDIA_STACK.md` §4.3):
 
 ## 4 — Design tokens & theming (Tailwind v4 era)
 
-### 4.1 Three layers (Skills/design-system)
+### 4.1 Three layers (../Archive/IstarFormat-Skills-frozen-2026/design-system)
 
 ```
 primitive → semantic → component
@@ -276,12 +276,12 @@ so component styles do not need per-component color edits.
 
 ```
 1. DESIGN_STACKS.md → identify skill + stack
-2. Skills/README.md → confirm 1 skill (choice criteria)
-3. Skills/<skill>/SKILL.md → that skill's workflow (that file only)
+2. ../Archive/IstarFormat-Skills-frozen-2026/README.md → confirm 1 skill (choice criteria)
+3. ../Archive/IstarFormat-Skills-frozen-2026/<skill>/SKILL.md → that skill's workflow (that file only)
 4. data/*.csv single lookup → concrete value (never whole data/ in context)
 ```
 
-Local data before the web: `Skills/ui-ux-pro-max/data/` (79 styles, 192 palettes, 74 font pairings, 119 UX guidelines, 105+ icons, 17 motion presets, 25 chart types) + `Skills/design/references/design-routing.md`. External catalogs (21st.dev, KokonutUI, Skiper) only after local data fails.
+Local data before the web: `../Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/data/` (79 styles, 192 palettes, 74 font pairings, 119 UX guidelines, 105+ icons, 17 motion presets, 25 chart types) + `../Archive/IstarFormat-Skills-frozen-2026/design/references/design-routing.md`. External catalogs (21st.dev, KokonutUI, Skiper) only after local data fails.
 
 ---
 
@@ -927,9 +927,9 @@ not as an authority that overrides the target project's implementation:
 
 | Need | Local source |
 |---|---|
-| Select a design or implementation skill | `Skills/README.md` |
-| Search local styles, palettes, UX guidance, icons, and stack rules | `Skills/ui-ux-pro-max/data/` |
-| Review motion/component integration workflows | `Skills/` skills for GSAP, Lenis, Motion, Anime.js, Rive, Spline, and component sources |
+| Select a design or implementation skill | `../Archive/IstarFormat-Skills-frozen-2026/README.md` |
+| Search local styles, palettes, UX guidance, icons, and stack rules | `../Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/data/` |
+| Review motion/component integration workflows | `../Archive/IstarFormat-Skills-frozen-2026/` skills for GSAP, Lenis, Motion, Anime.js, Rive, Spline, and component sources |
 | Run a local static example | `Proyectos-Web-de-Ejemplo/README.md` |
 | Review local source projects, provenance, and reuse boundaries | `Web/LOCAL-RESOURCES.md` |
 | Use host-provided docs/search/browser tools | `Web/MCP-TOOLS.md` |

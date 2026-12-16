@@ -64,4 +64,4 @@ The root `README.md` is also registered as the flat ID `README` but has no descr
 3. If a new top-level skill is unavoidable, add it here, update `IstarKit/MANIFEST.json`, and run `./validate-skills.ps1`.
 4. Update `docs/skills-suite.md` if the set or the source roots change.
 
-`Archive/IstarFormat-Skills-frozen-2026/` is a frozen distribution with its own 20-skill test; it is not this set and must not be edited to match it.
+`Archive/IstarFormat-Skills-frozen-2026/` is a frozen distribution with its own 20-skill test; it is not this set and must not be edited to match it; consumed by verify/checker as test fixtures (see Archive/README.md).

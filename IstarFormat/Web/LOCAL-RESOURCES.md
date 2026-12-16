@@ -14,10 +14,10 @@ not a claim that every source project is safe or ready to publish.
 |---|---|---|---|
 | Web decision/UX encyclopedia | `ENCYCLOPEDIA_WEB.md` | 17 sections: rendering and stack decisions, frontend/toolchain, UX, frameworks, API/data/auth/security, deploy/operations, tests, and quality | Read by section. External APIs and versions still need current upstream verification. |
 | Quick web recipes | `Stack-Web.md` | Short frontend, backend, data, auth, deploy guidance | Companion, not a substitute for current docs. |
-| Design and stack index | `DESIGN_STACKS.md` | Skill routing and 22 stack-specific UI datasets | Local, searchable data lives in `Skills/ui-ux-pro-max/data/`. |
-| Design and UI skills | `Skills/` | 20 installed local skill folders: design intelligence, brand, design systems, implementation, motion, components, React performance, presentations | `Skills/README.md` is the selection index. |
-| HTML presentation reference | `Skills/slides/references/html-template.md` | HTML/CSS/JS slide structure and Chart.js patterns | The same template is mirrored at `Skills/design/references/slides-html-template.md`; both remain for their self-contained skills. |
-| Token starter | `Skills/design-system/templates/design-tokens-starter.json` | Primitive/semantic/component token model | A generator starter, not an IstarCloud theme. |
+| Design and stack index | `DESIGN_STACKS.md` | Skill routing and 22 stack-specific UI datasets | Local, searchable data lives in `../Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/data/`. |
+| Design and UI skills | `../Archive/IstarFormat-Skills-frozen-2026/` | 20 frozen local skill folders: design intelligence, brand, design systems, implementation, motion, components, React performance, presentations | `../Archive/IstarFormat-Skills-frozen-2026/README.md` is the selection index. |
+| HTML presentation reference | `../Archive/IstarFormat-Skills-frozen-2026/slides/references/html-template.md` | HTML/CSS/JS slide structure and Chart.js patterns | The same template is mirrored at `../Archive/IstarFormat-Skills-frozen-2026/design/references/slides-html-template.md`; both remain for their self-contained skills. |
+| Token starter | `../Archive/IstarFormat-Skills-frozen-2026/design-system/templates/design-tokens-starter.json` | Primitive/semantic/component token model | A generator starter, not an IstarCloud theme. |
 | Runnable/static examples | `Proyectos-Web-de-Ejemplo/` | Static tokens/components, accessible slide deck, Vite app, Astro blog, and agent-oriented blog generator | The first two need no install; the imported projects require dependencies. See each `ISTAR-README.md` and review third-party assets. |
 | Host tools | `Web/MCP-TOOLS.md` | Context7, web research, browser, and Playwright workflow | Host-provided only; no credentials or server configuration are included. |
 

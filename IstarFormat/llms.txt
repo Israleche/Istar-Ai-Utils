@@ -31,31 +31,31 @@ best-practices.
 - [Frontend/docs/WEB-DESIGN-SYSTEM.md](Frontend/docs/WEB-DESIGN-SYSTEM.md): Historical Istar web design system v2.1 record. Lavender v2.1 palette: superseded — the live normative palette is `DESIGN.md` + `Frontend/web/shared/tokens.css` (green).
 - [AUDITORIA-2026-12-03.md](AUDITORIA-2026-12-03.md): Audit 2026-12-03 (findings and corrections record).
 - [TUI_SURVEY.md](TUI_SURVEY.md): Professional TUI tooling survey with portable verdicts.
-- [Skills/README.md](Skills/README.md): Index of 20 local skills.
+- [../Archive/IstarFormat-Skills-frozen-2026/README.md](../Archive/IstarFormat-Skills-frozen-2026/README.md): Index of 20 local skills.
 - [Proyectos-PS1-de-Ejemplo/README.md](Proyectos-PS1-de-Ejemplo/README.md): PowerShell example scripts index.
 
 ## Skills
 
-- `Skills/ui-ux-pro-max/SKILL.md`: UI/UX intelligence, 79 styles, 192 palettes, 22 stacks (local CSV data).
-- `Skills/design/SKILL.md`: Brand, logo, CIP, icons, social photos.
-- `Skills/design-system/SKILL.md`: 3-layer tokens, component specs, slides.
-- `Skills/ui-styling/SKILL.md`: shadcn/ui + Tailwind + canvas.
-- `Skills/brand/SKILL.md`: Voice, visual identity, palette management.
-- `Skills/banner-design/SKILL.md`: Social/ads/web/print banner sizes and styles.
-- `Skills/slides/SKILL.md`: Strategic HTML presentations with Chart.js.
-- `Skills/tui-testing/SKILL.md`: Headless testing of interactive TUIs (ConPTY + pyte + pytest, Windows).
-- `Skills/21st-ui/SKILL.md`: 21st.dev component discovery and copy-in workflow.
-- `Skills/apple-design/SKILL.md`: Gesture-driven UI and fluid motion principles.
-- `Skills/animation-vocabulary/SKILL.md`: Motion-effect terminology and specification.
-- `Skills/animejs-integration/SKILL.md`: Anime.js integration patterns.
-- `Skills/gsap-integration/SKILL.md`: GSAP timelines, plugins, and scroll integration.
-- `Skills/kokonutui-components/SKILL.md`: KokonutUI component discovery.
-- `Skills/lenis-smooth-scroll/SKILL.md`: Lenis smooth-scroll patterns.
-- `Skills/motion-react-animations/SKILL.md`: Motion patterns for React and vanilla JS.
-- `Skills/rive-integration/SKILL.md`: Rive integration patterns.
-- `Skills/skiper-ui/SKILL.md`: Skiper UI component discovery.
-- `Skills/spline-integration/SKILL.md`: Spline 3D embed/runtime guidance.
-- `Skills/vercel-react-best-practices/SKILL.md`: React/Next.js performance guidance.
+- `../Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/SKILL.md`: UI/UX intelligence, 79 styles, 192 palettes, 22 stacks (local CSV data).
+- `../Archive/IstarFormat-Skills-frozen-2026/design/SKILL.md`: Brand, logo, CIP, icons, social photos.
+- `../Archive/IstarFormat-Skills-frozen-2026/design-system/SKILL.md`: 3-layer tokens, component specs, slides.
+- `../Archive/IstarFormat-Skills-frozen-2026/ui-styling/SKILL.md`: shadcn/ui + Tailwind + canvas.
+- `../Archive/IstarFormat-Skills-frozen-2026/brand/SKILL.md`: Voice, visual identity, palette management.
+- `../Archive/IstarFormat-Skills-frozen-2026/banner-design/SKILL.md`: Social/ads/web/print banner sizes and styles.
+- `../Archive/IstarFormat-Skills-frozen-2026/slides/SKILL.md`: Strategic HTML presentations with Chart.js.
+- `../Archive/IstarFormat-Skills-frozen-2026/tui-testing/SKILL.md`: Headless testing of interactive TUIs (ConPTY + pyte + pytest, Windows).
+- `../Archive/IstarFormat-Skills-frozen-2026/21st-ui/SKILL.md`: 21st.dev component discovery and copy-in workflow.
+- `../Archive/IstarFormat-Skills-frozen-2026/apple-design/SKILL.md`: Gesture-driven UI and fluid motion principles.
+- `../Archive/IstarFormat-Skills-frozen-2026/animation-vocabulary/SKILL.md`: Motion-effect terminology and specification.
+- `../Archive/IstarFormat-Skills-frozen-2026/animejs-integration/SKILL.md`: Anime.js integration patterns.
+- `../Archive/IstarFormat-Skills-frozen-2026/gsap-integration/SKILL.md`: GSAP timelines, plugins, and scroll integration.
+- `../Archive/IstarFormat-Skills-frozen-2026/kokonutui-components/SKILL.md`: KokonutUI component discovery.
+- `../Archive/IstarFormat-Skills-frozen-2026/lenis-smooth-scroll/SKILL.md`: Lenis smooth-scroll patterns.
+- `../Archive/IstarFormat-Skills-frozen-2026/motion-react-animations/SKILL.md`: Motion patterns for React and vanilla JS.
+- `../Archive/IstarFormat-Skills-frozen-2026/rive-integration/SKILL.md`: Rive integration patterns.
+- `../Archive/IstarFormat-Skills-frozen-2026/skiper-ui/SKILL.md`: Skiper UI component discovery.
+- `../Archive/IstarFormat-Skills-frozen-2026/spline-integration/SKILL.md`: Spline 3D embed/runtime guidance.
+- `../Archive/IstarFormat-Skills-frozen-2026/vercel-react-best-practices/SKILL.md`: React/Next.js performance guidance.
 
 ## Examples
 

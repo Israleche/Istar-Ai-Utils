@@ -51,7 +51,7 @@ When the web contradicts your memory on versions or APIs, **the web wins** (see 
 | New `.ps1` file | `Mini-Tui-Starter.ps1` (copy it whole) → `Code Format Standards.md` → `Istar-Pack.ps1` only for dual-mode menu, spinners, or themes | Full encyclopedias |
 | TUI / panel / progress bar | `ENCYCLOPEDIA_TUI.md` matching § + `ABECEDARIO_ASCII.txt` for banners | `ENCYCLOPEDIA_STACK.md` |
 | ASCII banner | `ABECEDARIO_ASCII.txt` (first 25 lines explain usage) | Everything else |
-| Design / UI / landing / dashboard | `Web/README.md` → `DESIGN_STACKS.md` → `../Archive/IstarFormat-Skills-frozen-2026/README.md` → 1 relevant archived skill | TUI, stack |
+| Design / UI / landing / dashboard | `Web/README.md` → `DESIGN_STACKS.md` → local data (snapshot): `../Archive/IstarFormat-Skills-frozen-2026/README.md`; live runtime skills (curated): `../Skills/` → 1 relevant skill | TUI, stack |
 | Web app / site / API (any web build) | `Web/README.md` → target product design system and relevant Design Lab examples → `ENCYCLOPEDIA_WEB.md` § matching type → `Stack-Web.md`; consult `Frontend/docs/WEB-DESIGN-SYSTEM.md` for its Cloud-specific contract | TUI docs first |
 | Copy/adapt a Design Lab pattern | Design Lab `README.md` "Mapa para agentes" → one surface card → the cited source file/function | `DESIGN.md`, unless the destination is IstarCloud |
 | Replicate backend/portal/infra | `Stack-IstarClaw.md` quick reference; verify against target repo's current `AGENTS.md` and code before copying | TUI, skills |
