@@ -61,7 +61,7 @@ Istar-Ai-Utils/
 - [`docs/istar-ai-ecosystem.md`](docs/istar-ai-ecosystem.md) — the portable V1 ecosystem: canonical `core/` sources and one adapter per AI app.
 - [`docs/istaroc-design.md`](docs/istaroc-design.md) — the proposed `IstarOC` utilities plugin, the OpenCode adapter's helper, absorbing the V1 runtime-context idea.
 - [`docs/istarclaw/`](docs/istarclaw/) — 49 reusable IstarClaw documentation files copied from IstarClaw (42 Markdown + 7 JSON), with `index-istarclaw.md` as its original index.
-- [`scripts/verify.ps1`](scripts/verify.ps1) — one command for the hub checks: IstarKit contract tests, skill validation, the IstarFormat self-check, a PowerShell parse sweep and a secret-pattern sweep (`-Full` adds the IstarOC and Istar-Control suites).
+- [`scripts/verify.ps1`](scripts/verify.ps1) — one command for the hub checks (7 checks by default; `-Full` runs 21). The header of `scripts/verify.ps1:9-104` is the single source for what each level (`-Only`/`-Full`) runs; do not re-enumerate the levels here.
 
 ## OpenCode configuration
 
@@ -72,6 +72,6 @@ Istar-Ai-Utils/
 - Every component keeps its own tests and documentation.
 - Public surfaces are English: tool descriptions, plugin copy, and READMEs.
 - Security-sensitive behaviour (physical input, capture, subprocess execution) is implemented in the component itself rather than delegated to shell commands.
-- CI runs four jobs on pushes to `main`/`master` and on pull requests: `istar-control` (ruff + pytest on Windows), `istar-control-panel` and `istaroc` (tsc + `node --test` on Ubuntu), and `istarformat` (repo-docs, skill validation, IstarKit contract and skill tests on Windows); see `.github/workflows/ci.yml`.
+- CI runs five jobs on pushes to `main`/`master` and on pull requests, each closing on `scripts/verify.ps1 -Only <level>`: `istarkit` (pinned IstarKit synthetic generator regressions on Ubuntu), `istar-control` (compileall, ruff + pytest on Windows), `istar-control-panel` and `istaroc` (tsc + `node --test` on Ubuntu), and `istarformat` (repo-docs self-check, skill validation, web assets sync, Design Lab check, Python lint and skill tests on Windows, deliberately without the IstarKit contract tests, which run only in the local default/`hub`/`-Full` levels); see `.github/workflows/ci.yml`.
 - Deduplicate by copying the canonical version and archiving the older one; do not delete history.
 - `istar-code.md` v6.1.0 under `Agents/` is the canonical kernel. Older v5/8-layer copies remain in `Editors/` and `Archive/` for reference.

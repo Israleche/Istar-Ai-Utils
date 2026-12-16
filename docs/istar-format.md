@@ -15,7 +15,7 @@
 | Recursos web | `Web/README.md`, `Web/LOCAL-RESOURCES.md`, `Web/MCP-TOOLS.md` | Referencias locales, procedencia y flujo MCP/navegador |
 | Ejemplos web | `Proyectos-Web-de-Ejemplo/` | HTML estático y snapshots con licencia de Vite, Astro y blog-agent |
 | Frontend | `Frontend/README.md`, `Frontend/docs/WEB-DESIGN-SYSTEM.md` | Tokens IstarCloud vigentes en `Frontend/web/shared/tokens.css` (contrato: `DESIGN.md`); documento v2.1 lavanda histórico/superseded |
-| Verificación | `Test-RepoDocs.ps1` | 495 comprobaciones de docs, BOM, parseo PS1, anclas, skills y enlaces |
+| Verificación | `Test-RepoDocs.ps1` | ≈490 comprobaciones en checkout limpio (varía con ficheros locales ignorados barridos por §10: `.opencode/`, `.astro/`, `.vscode/`), de docs, BOM, parseo PS1, anclas, skills y enlaces |
 
 ## Contrato que hereda el suite
 
@@ -52,4 +52,4 @@ para frontends nuevos.
 - `IstarKit/MANIFEST.json` registra `format.path`, `format.verification` y `format.skill`; el test de contrato comprueba que los archivos existen.
 - `IstarKit/test/manifest.test.js` valida la incorporación; el adapter OpenCode no incluye IstarFormat en el fragmento generado: su registro vive en `MANIFEST` (`format.*`) y en los `AGENTS.md`.
 
-Verificación realizada: `powershell -File IstarFormat/Test-RepoDocs.ps1` → 495 pass / 0 fail, `exit=0`; `node Frontend/scripts/sync-web-assets.mjs --check` → "Shared web assets are synchronized."; los contract checks de IstarKit pasan.
+Verificación realizada: corrida local 2026-12-15 en esta máquina: `powershell -File IstarFormat/Test-RepoDocs.ps1` → 495 pass / 0 fail (incluidos 5 ficheros locales no trackeados barridos por §10), `exit=0`; `node Frontend/scripts/sync-web-assets.mjs --check` → "Shared web assets are synchronized."; los contract checks de IstarKit pasan.
