@@ -236,6 +236,39 @@ def test_auto_approve_is_off_by_default(monkeypatch):
     assert g._auto_approve is False
 
 
+def test_is_active_tracks_grant_stop_revoke_and_expiry(monkeypatch):
+    fake_window(monkeypatch)
+    g = auto_guard()
+    assert g.is_active(123) is False  # no grant yet
+    g.request(123, ["input"])
+    assert g.is_active(123) is True
+    assert g.is_active(123, "input") is True
+    assert g.is_active(123, "capture") is False  # capability not granted
+    assert g.is_active(999) is False  # other window
+    g.revoke(123)
+    assert g.is_active(123) is False
+    g.request(123, ["input"])
+    assert g.is_active(123) is True
+    g.stop()
+    assert g.is_active(123) is False
+    g.resume()
+    assert g.is_active(123) is False  # stop revoked the grants; resume does not restore
+    g.request(123, ["input"])
+    g._grants[123].expires_at = time.time() - 1
+    assert g.is_active(123) is False  # expired
+
+
+def test_is_active_does_not_charge_budget(monkeypatch):
+    fake_window(monkeypatch)
+    g = auto_guard(session_actions=1)
+    g.request(123, ["input"])
+    for _ in range(5):
+        assert g.is_active(123, "input") is True
+    g.check(123, "input")  # the single budgeted action is still available
+    with pytest.raises(guard.GuardError):
+        g.check(123, "input")
+
+
 def test_snapshot_reports_state(monkeypatch):
     fake_window(monkeypatch)
     g = auto_guard()

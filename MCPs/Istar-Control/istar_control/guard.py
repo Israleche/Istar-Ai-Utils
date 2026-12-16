@@ -366,6 +366,32 @@ class Guard:
     def stopped(self) -> bool:
         return self._stopped
 
+    def is_active(self, hwnd: int, capability: str | None = None) -> bool:
+        """Lightweight in-flight poll: True only while authorization stands.
+
+        Unlike ``check`` this never charges the budget, never auto-grants and
+        never revalidates window identity; it reports whether a live,
+        unexpired grant still exists for ``hwnd`` (and includes ``capability``
+        when given) and the guard is not stopped. ``stop``/``revoke`` clear
+        grants, so a mid-action stop or revoke flips this to False. Identity
+        and foreground stay enforced by ``check`` and the caller's own
+        revalidation before each action.
+        """
+        if capability is not None and capability not in CAPABILITIES:
+            raise ValueError(f"unsupported capability: {capability}")
+        with self._lock:
+            if self._stopped:
+                return False
+            try:
+                grant = self._grants.get(int(hwnd))
+            except (TypeError, ValueError):
+                return False
+            if grant is None:
+                return False
+            if time.time() > grant.expires_at:
+                return False
+            return capability is None or capability in grant.capabilities
+
     def revoke(self, hwnd: int) -> None:
         with self._lock:
             self._grants.pop(int(hwnd), None)

@@ -1,3 +1,4 @@
+import threading
 import unittest
 from unittest.mock import Mock, patch
 
@@ -129,6 +130,52 @@ class DesktopTests(unittest.TestCase):
         with self.assertRaises(DesktopError):
             self.d.type_text(123, "a")
         self.assertEqual([e.ki.dwFlags for e in self.events], [4, 6])
+
+    def test_type_text_stop_midway_aborts_without_more_units(self):
+        active = threading.Event()
+        active.set()
+        polls = []
+
+        def is_active(hwnd):
+            polls.append(hwnd)
+            return active.is_set()
+
+        self.d._is_active = is_active
+
+        def send(event):
+            self.events.append(event)
+            # Stop arrives while the second unit is being released.
+            if len(self.events) == 4:
+                active.clear()
+
+        self.d._send = send
+        with self.assertRaisesRegex(DesktopError, "stopped or grant revoked"):
+            self.d.type_text(123, "abcdef")
+        # Exactly two units went out (down/up each); the next unit was polled
+        # first and aborted before any further input.
+        self.assertEqual(
+            [(e.ki.wScan, e.ki.dwFlags) for e in self.events],
+            [(0x61, 4), (0x61, 6), (0x62, 4), (0x62, 6)],
+        )
+        self.assertEqual(polls, [123, 123, 123])
+
+    def test_type_text_raising_predicate_fails_closed(self):
+        def is_active(hwnd):
+            raise RuntimeError("guard exploded")
+
+        self.d._is_active = is_active
+        with self.assertRaisesRegex(DesktopError, "stopped or grant revoked"):
+            self.d.type_text(123, "abc")
+        self.assertFalse(self.events)
+
+    def test_hold_stop_aborts_and_still_releases_key(self):
+        active = threading.Event()
+        active.set()
+        self.d._is_active = lambda hwnd: active.is_set()
+        with patch("istar_control.desktop.time.sleep", side_effect=lambda _s: active.clear()):
+            with self.assertRaisesRegex(DesktopError, "stopped or grant revoked"):
+                self.d.press_key(123, "A", 1)
+        self.assertEqual([e.ki.dwFlags for e in self.events], [8, 10])
 
     def test_unicode_limits_and_invalid_text(self):
         for text in ("a" * 1025, "\ud800", None):
@@ -332,6 +379,25 @@ class DesktopTests(unittest.TestCase):
                 action()
         self.assertFalse(self.events)
         self.u.SendInput.assert_not_called()
+
+    def test_drag_stop_midway_aborts_after_one_step_and_releases(self):
+        self.mouse_target()
+        active = threading.Event()
+        active.set()
+        self.d._is_active = lambda hwnd: active.is_set()
+
+        def send(event):
+            self.events.append(event.mi.dwFlags)
+            if event.mi.dwFlags == 0xC001:
+                active.clear()  # control_stop lands after the first step move
+
+        self.d._send = send
+        with self.assertRaisesRegex(DesktopError, "stopped or grant revoked"):
+            self.d.drag(123, 1, 1, 5, 1)
+        # One step move went out, the next step was polled and aborted, and
+        # the finally path still released the button (flag 4).
+        self.assertEqual(self.events, [0xC001, 4])
+        self.assertEqual(self.u.SendInput.call_count, 1)
 
     def test_drag_checks_path_and_releases_on_interruption(self):
         self.mouse_target()

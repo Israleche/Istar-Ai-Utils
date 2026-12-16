@@ -1,3 +1,7 @@
+import sys
+import threading
+import time
+
 import pytest
 
 from istar_control import uia
@@ -18,9 +22,7 @@ class Backend:
 
         def index(node):
             for i, child in enumerate(node.children):
-                self.siblings[child] = (
-                    node.children[i + 1] if i + 1 < len(node.children) else None
-                )
+                self.siblings[child] = node.children[i + 1] if i + 1 < len(node.children) else None
                 index(child)
 
         index(root)
@@ -56,7 +58,9 @@ def setup(monkeypatch):
     def install(root):
         backend = Backend(root)
         monkeypatch.setattr(
-            uia, "_run", lambda operation, timeout=10.0: operation(backend)
+            uia,
+            "_run",
+            lambda operation, timeout=10.0, is_active=None, hwnd=None: operation(backend),
         )
         return backend
 
@@ -67,11 +71,7 @@ TARGET = uia.WindowTarget(100, 200)
 
 
 def test_observe_bounded_and_password_subtree_hidden(setup):
-    setup(
-        Node(
-            "root", [Node("password", [Node("secret")], password=True), Node("button")]
-        )
-    )
+    setup(Node("root", [Node("password", [Node("secret")], password=True), Node("button")]))
     result = uia.observe(TARGET, limit=3)
     assert [e["name"] for e in result["elements"]] == ["root", "button"]
     assert not result["truncated"]
@@ -97,9 +97,7 @@ def test_invoke_unique_and_foreground_checked_twice(setup):
 def test_invoke_fails_closed(setup, children, limit, depth):
     backend = setup(Node("root", children))
     with pytest.raises(uia.UIAError):
-        uia.invoke(
-            TARGET, uia.Selector(automation_id="button"), limit=limit, depth=depth
-        )
+        uia.invoke(TARGET, uia.Selector(automation_id="button"), limit=limit, depth=depth)
     assert backend.invoked == []
 
 
@@ -166,3 +164,87 @@ def test_timeout_validation(setup):
         uia.observe(TARGET, timeout=61)
     with pytest.raises(ValueError):
         uia.invoke(TARGET, uia.Selector(automation_id="button"), timeout=True)
+
+
+def test_inactive_predicate_aborts_before_invoke(setup):
+    backend = setup(Node("root", [Node("button")]))
+    with pytest.raises(uia.UIAError, match="stopped or the grant was revoked"):
+        uia.invoke(TARGET, uia.Selector(automation_id="button"), is_active=lambda hwnd: False)
+    assert backend.invoked == []
+
+
+def test_predicate_flipping_after_revalidation_aborts_before_invoke(setup):
+    backend = setup(Node("root", [Node("button")]))
+    polls = []
+
+    def is_active(hwnd):
+        polls.append(hwnd)
+        return len(polls) == 1  # active at operation start, stopped by the act
+
+    with pytest.raises(uia.UIAError, match="stopped or the grant was revoked"):
+        uia.invoke(TARGET, uia.Selector(automation_id="button"), is_active=is_active)
+    assert polls == [TARGET.hwnd, TARGET.hwnd]
+    assert backend.checks == [True, True]  # identity/foreground revalidated twice
+    assert backend.invoked == []
+
+
+def test_predicate_flipping_after_revalidation_aborts_before_set_value(setup):
+    backend = setup(Node("root", [Node("field")]))
+    backend.values = []
+    backend.set_value = lambda node, value: backend.values.append((node.ident, value))
+    polls = []
+
+    def is_active(hwnd):
+        polls.append(hwnd)
+        return len(polls) == 1
+
+    with pytest.raises(uia.UIAError, match="stopped or the grant was revoked"):
+        uia.set_value(TARGET, uia.Selector(automation_id="field"), "hello", is_active=is_active)
+    assert backend.values == []
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="UIA workers are Windows-only")
+def test_run_timeout_abandoned_worker_desists_when_inactive(monkeypatch):
+    pytest.importorskip("comtypes")
+    release = threading.Event()
+    active = threading.Event()
+    active.set()
+    polled_after_release = threading.Event()
+    polls = []
+
+    def is_active(hwnd):
+        polls.append(hwnd)
+        if release.is_set():
+            polled_after_release.set()
+        return active.is_set()
+
+    class BlockingBackend(Backend):
+        def root(self, target):
+            release.wait(2)  # stuck provider until the test releases it
+            return self.tree
+
+    backend = BlockingBackend(Node("root", [Node("button")]))
+    monkeypatch.setattr(uia, "_WindowsBackend", lambda: backend)
+    try:
+        with pytest.raises(uia.UIAError, match="timed out"):
+            uia.invoke(
+                TARGET,
+                uia.Selector(automation_id="button"),
+                timeout=1,
+                is_active=is_active,
+            )
+        # The caller timed out and abandoned the worker; now stop control and
+        # release the stuck provider. The worker must poll, desist, and never
+        # invoke.
+        active.clear()
+        release.set()
+        assert polled_after_release.wait(2)
+        deadline = time.monotonic() + 2
+        while time.monotonic() < deadline:
+            if not any(t.is_alive() and t.name == "istar-uia" for t in threading.enumerate()):
+                break
+            threading.Event().wait(0.01)
+        assert not any(t.is_alive() and t.name == "istar-uia" for t in threading.enumerate())
+        assert backend.invoked == []
+    finally:
+        release.set()

@@ -94,6 +94,8 @@ from istar_control import server
 from istar_control import guard as guard_module
 guard_module.Guard._window_identity = staticmethod(lambda hwnd: (4242, "Test Window", "test.exe"))
 class Desktop:
+    def __init__(self, is_active=None):
+        self.is_active = is_active
     def focus_window(self, hwnd):
         assert hwnd == 42
     def press_key(self, hwnd, key, duration):
@@ -195,6 +197,21 @@ server.main()
                 self.assertIn("HTTP(S)", result.content[0].text)
                 result = await session.call_tool("desktop_click", {"hwnd": 1})
                 self.assertTrue(result.isError)
+
+    async def test_active_predicate_and_make_desktop_reflect_stop(self):
+        guard = guard_module.get_guard()
+        result = guard.request(123, ["input"])
+        self.assertTrue(result["approved"])
+        predicate = server._active_predicate("input")
+        self.assertTrue(predicate(123))
+        self.assertFalse(predicate(999))
+        with patch.object(server, "Desktop") as desktop_cls:
+            server._make_desktop("input")
+        passed = desktop_cls.call_args.kwargs["is_active"]
+        self.assertTrue(passed(123))
+        guard.stop()
+        self.assertFalse(predicate(123))
+        self.assertFalse(passed(123))
 
     async def test_screenshots_and_shutdown(self):
         desktop = MagicMock()

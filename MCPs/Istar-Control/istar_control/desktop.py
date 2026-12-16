@@ -115,7 +115,10 @@ def _duration(value: float) -> float:
 class Desktop:
     """Windows desktop API; no input is sent during construction."""
 
-    def __init__(self):
+    def __init__(self, is_active: Callable[[int], bool] | None = None):
+        # Optional in-flight stop predicate (see _require_active); instances
+        # built without one behave exactly as before.
+        self._is_active = is_active
         if sys.platform != "win32":
             raise DesktopError("Windows is required")
         self._user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -201,6 +204,24 @@ class Desktop:
         if self._user32.GetForegroundWindow() != hwnd:
             raise DesktopError("target window is not foreground")
 
+    def _require_active(self, hwnd: int) -> None:
+        """Abort (fail-closed) when the injected stop predicate says inactive.
+
+        ``getattr`` keeps instances built via ``__new__`` (test doubles) that
+        never ran ``__init__`` working without a predicate. A predicate that
+        raises is treated as inactive: never keep sending input on doubt.
+        Callers' ``finally`` release paths (key-up/button-up) still run.
+        """
+        predicate = getattr(self, "_is_active", None)
+        if predicate is None:
+            return
+        try:
+            active = predicate(hwnd)
+        except Exception:
+            active = False
+        if not active:
+            raise DesktopError("desktop control stopped or grant revoked; aborting input")
+
     def list_windows(self) -> list[Window]:
         windows = []
         u = self._user32
@@ -281,6 +302,7 @@ class Desktop:
             interval = min(remaining, 0.05)
             time.sleep(interval)
             remaining -= interval
+            self._require_active(hwnd)
             self._foreground(hwnd)
 
     def press_key(self, hwnd: int, key: str, duration: float = 0.05) -> None:
@@ -391,6 +413,7 @@ class Desktop:
             raise ValueError("text exceeds 1024 UTF-16 code units")
         self._foreground(hwnd)
         for offset in range(0, len(encoded), 2):
+            self._require_active(hwnd)
             unit = int.from_bytes(encoded[offset : offset + 2], "little")
             down = _INPUT(type=1, ki=_KEYBDINPUT(0, unit, 0x0004, 0, 0))
             up = _INPUT(type=1, ki=_KEYBDINPUT(0, unit, 0x0006, 0, 0))
@@ -511,11 +534,13 @@ class Desktop:
                 for i in range(steps + 1)
             ]
             for x, y in points:
+                self._require_active(hwnd)
                 self._mouse_move_event(hwnd, x, y)
             move = self._mouse_move_event(hwnd, x1, y1)
             down_flag, up_flag = _BUTTONS[button]
             down = _INPUT(type=0, mi=_MOUSEINPUT(0, 0, 0, down_flag, 0, 0))
             up = _INPUT(type=0, mi=_MOUSEINPUT(0, 0, 0, up_flag, 0, 0))
+            self._require_active(hwnd)
             self._foreground(hwnd)
             batch = (_INPUT * 2)(move, down)
             # If injection raises, the outcome is ambiguous; attempt release.
@@ -528,6 +553,7 @@ class Desktop:
                     attempted = False
                     raise DesktopError(f"SendInput mouse batch incomplete ({sent}/2)")
                 for x, y in points[1:]:
+                    self._require_active(hwnd)
                     move = self._mouse_move_event(hwnd, x, y)
                     self._foreground(hwnd)
                     self._send(move)

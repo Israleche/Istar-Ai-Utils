@@ -279,6 +279,23 @@ def _visible_action(action, hwnd, operation):
     return result
 
 
+def _active_predicate(capability):
+    """Build the in-flight ``is_active(hwnd)`` poll from the current guard.
+
+    Built when the operation actually runs (inside ``_guarded_action``, after
+    its ``check``), so long workers poll the live guard: ``control_stop`` or
+    a revoke flips it to False and the worker aborts at its next unit/step
+    instead of running to completion.
+    """
+    guard = get_guard()
+    return lambda hwnd: guard.is_active(hwnd, capability)
+
+
+def _make_desktop(capability="input"):
+    """A Desktop wired with the guard stop predicate for ``capability``."""
+    return Desktop(is_active=_active_predicate(capability))
+
+
 def _guarded_action(action, hwnd, capability, operation):
     """Check consent and audit before performing a desktop action."""
     guard = get_guard()
@@ -310,7 +327,11 @@ async def list_windows() -> list[dict]:
 async def focus_window(hwnd: int) -> str:
     """Explicitly request foreground focus for a visible window handle."""
     await _desktop_call(
-        _guarded_action, "focus", hwnd, "focus", lambda: Desktop().focus_window(hwnd)
+        _guarded_action,
+        "focus",
+        hwnd,
+        "focus",
+        lambda: _make_desktop("focus").focus_window(hwnd),
     )
     return "Focus request completed; focus can change at any time."
 
@@ -323,7 +344,7 @@ async def desktop_screenshot(hwnd: int) -> Image:
         "screenshot",
         hwnd,
         "capture",
-        lambda: Desktop().screenshot(hwnd),
+        lambda: _make_desktop("capture").screenshot(hwnd),
     )
     data = io.BytesIO()
     image.save(data, format="PNG")
@@ -339,7 +360,7 @@ async def desktop_capture_window(hwnd: int) -> Image:
     """
 
     def capture():
-        Desktop()._valid(hwnd)
+        _make_desktop("capture")._valid(hwnd)
         return capture_window(hwnd)
 
     return Image(
@@ -356,7 +377,7 @@ async def desktop_press_key(hwnd: int, key: str, duration: float = 0.05) -> str:
         "key",
         hwnd,
         "input",
-        lambda: Desktop().press_key(hwnd, key, duration),
+        lambda: _make_desktop("input").press_key(hwnd, key, duration),
     )
     return "Input sent; application outcome is not verified."
 
@@ -373,7 +394,7 @@ async def desktop_press_keys(hwnd: int, keys: list[str], duration: float = 0.05)
         "keys",
         hwnd,
         "input",
-        lambda: Desktop().press_keys(hwnd, keys, duration),
+        lambda: _make_desktop("input").press_keys(hwnd, keys, duration),
     )
     return "Input sent; application outcome is not verified."
 
@@ -393,7 +414,11 @@ async def desktop_show_indicator(seconds: float = 5.0) -> str:
 async def desktop_type_text(hwnd: int, text: str) -> str:
     """Inject up to 1024 UTF-16 units into the foreground target. Focus races can redirect input; delivery and outcome are not guaranteed."""
     await _desktop_call(
-        _guarded_action, "type", hwnd, "input", lambda: Desktop().type_text(hwnd, text)
+        _guarded_action,
+        "type",
+        hwnd,
+        "input",
+        lambda: _make_desktop("input").type_text(hwnd, text),
     )
     return "Input sent; application outcome is not verified."
 
@@ -408,7 +433,7 @@ async def desktop_click(
         "click",
         hwnd,
         "input",
-        lambda: Desktop().click(hwnd, x, y, button, duration),
+        lambda: _make_desktop("input").click(hwnd, x, y, button, duration),
     )
     return "Input sent; application outcome is not verified."
 
@@ -417,7 +442,11 @@ async def desktop_click(
 async def desktop_move(hwnd: int, x: int, y: int) -> str:
     """Move the global pointer to a validated client-relative point; races remain."""
     await _desktop_call(
-        _guarded_action, "move", hwnd, "input", lambda: Desktop().move_mouse(hwnd, x, y)
+        _guarded_action,
+        "move",
+        hwnd,
+        "input",
+        lambda: _make_desktop("input").move_mouse(hwnd, x, y),
     )
     return "Pointer input sent; application outcome is not verified."
 
@@ -430,7 +459,7 @@ async def desktop_scroll(hwnd: int, x: int, y: int, delta: int) -> str:
         "scroll",
         hwnd,
         "input",
-        lambda: Desktop().scroll(hwnd, x, y, delta),
+        lambda: _make_desktop("input").scroll(hwnd, x, y, delta),
     )
     return "Wheel input sent; application outcome is not verified."
 
@@ -443,7 +472,7 @@ async def desktop_drag(hwnd: int, x1: int, y1: int, x2: int, y2: int, button: st
         "drag",
         hwnd,
         "input",
-        lambda: Desktop().drag(hwnd, x1, y1, x2, y2, button),
+        lambda: _make_desktop("input").drag(hwnd, x1, y1, x2, y2, button),
     )
     return "Drag input sent; application outcome is not verified."
 
@@ -622,7 +651,13 @@ async def uia_observe(hwnd: int, limit: int = 60, depth: int = 5, timeout: float
         "uia",
         hwnd,
         "capture",
-        lambda: _uia_observe_impl(target, limit=limit, depth=depth, timeout=timeout),
+        lambda: _uia_observe_impl(
+            target,
+            limit=limit,
+            depth=depth,
+            timeout=timeout,
+            is_active=_active_predicate("capture"),
+        ),
     )
 
 
@@ -647,7 +682,14 @@ async def uia_invoke(
         "uia",
         hwnd,
         "input",
-        lambda: _uia_invoke_impl(target, selector, limit=limit, depth=depth, timeout=timeout),
+        lambda: _uia_invoke_impl(
+            target,
+            selector,
+            limit=limit,
+            depth=depth,
+            timeout=timeout,
+            is_active=_active_predicate("input"),
+        ),
     )
     return "UI Automation invocation completed; application outcome is not verified."
 
@@ -674,7 +716,13 @@ async def uia_set_value(
         hwnd,
         "input",
         lambda: _uia_set_value_impl(
-            target, selector, value, limit=limit, depth=depth, timeout=timeout
+            target,
+            selector,
+            value,
+            limit=limit,
+            depth=depth,
+            timeout=timeout,
+            is_active=_active_predicate("input"),
         ),
     )
     return "Value sent; application outcome is not verified."
@@ -697,7 +745,14 @@ async def uia_toggle(
         "uia",
         hwnd,
         "input",
-        lambda: _uia_toggle_impl(target, selector, limit=limit, depth=depth, timeout=timeout),
+        lambda: _uia_toggle_impl(
+            target,
+            selector,
+            limit=limit,
+            depth=depth,
+            timeout=timeout,
+            is_active=_active_predicate("input"),
+        ),
     )
     return "Toggle sent; application outcome is not verified."
 

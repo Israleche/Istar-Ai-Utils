@@ -166,10 +166,30 @@ def _walk(backend, root, limit, depth):
     return found, truncated
 
 
-def _run(operation, timeout: float = 10.0):
+def _require_active(is_active, hwnd) -> None:
+    """Abort (fail-closed) when the injected stop predicate says inactive.
+
+    The predicate is ``is_active(hwnd) -> bool`` built from the guard: it
+    turns False when control is stopped or the grant is revoked/expired.
+    A predicate that raises counts as inactive.
+    """
+    if is_active is None:
+        return
+    try:
+        active = is_active(hwnd)
+    except Exception:
+        active = False
+    if not active:
+        raise UIAError("UI Automation stopped: control was stopped or the grant was revoked")
+
+
+def _run(operation, timeout: float = 10.0, *, is_active=None, hwnd=None):
     # A new, non-UI thread provides an MTA and keeps COM pointers on one thread.
     # A timeout abandons a stuck provider rather than hanging the caller; the
-    # worker thread may continue in the background after the timeout.
+    # worker thread may continue in the background after the timeout. An
+    # abandoned worker rechecks the stop predicate before starting and (in the
+    # operation closures) immediately before Invoke/SetValue/Toggle, so it
+    # desists instead of acting after the timeout or a control_stop.
     if sys.platform != "win32":
         raise UIAError("Windows is required")
     try:
@@ -187,6 +207,7 @@ def _run(operation, timeout: float = 10.0):
             initialized = True
             backend = _WindowsBackend()
             try:
+                _require_active(is_active, hwnd)
                 return operation(backend)
             finally:
                 del backend
@@ -228,13 +249,19 @@ def _check_timeout(timeout):
 
 
 def observe(
-    target: WindowTarget, *, limit: int = 100, depth: int = 8, timeout: float = 10.0
+    target: WindowTarget,
+    *,
+    limit: int = 100,
+    depth: int = 8,
+    timeout: float = 10.0,
+    is_active=None,
 ) -> dict:
     """Return bounded control metadata, not values; names may be sensitive."""
     _validate(target, None, limit, depth)
     _check_timeout(timeout)
 
     def operation(backend):
+        _require_active(is_active, target.hwnd)
         backend.check(target)
         nodes, truncated = _walk(backend, backend.root(target), limit, depth)
         backend.check(target)
@@ -243,7 +270,7 @@ def observe(
             "truncated": truncated,
         }
 
-    return _run(operation, timeout)
+    return _run(operation, timeout, is_active=is_active, hwnd=target.hwnd)
 
 
 def _single_match(backend, target, selector, limit, depth):
@@ -270,19 +297,22 @@ def invoke(
     limit: int = 100,
     depth: int = 8,
     timeout: float = 10.0,
+    is_active=None,
 ) -> None:
     """Invoke exactly one matching non-password control, never physical input."""
     _validate(target, selector, limit, depth)
     _check_timeout(timeout)
 
     def operation(backend):
+        _require_active(is_active, target.hwnd)
         element, info = _single_match(backend, target, selector, limit, depth)
         if not info["enabled"]:
             raise UIAError("element is disabled")
         backend.check(target, foreground=True)
+        _require_active(is_active, target.hwnd)
         backend.invoke(element)
 
-    return _run(operation, timeout)
+    return _run(operation, timeout, is_active=is_active, hwnd=target.hwnd)
 
 
 def set_value(
@@ -293,6 +323,7 @@ def set_value(
     limit: int = 100,
     depth: int = 8,
     timeout: float = 10.0,
+    is_active=None,
 ) -> None:
     """Set the value of exactly one non-password ValuePattern control.
 
@@ -307,13 +338,15 @@ def set_value(
         raise ValueError("value must contain at most 4096 characters")
 
     def operation(backend):
+        _require_active(is_active, target.hwnd)
         element, info = _single_match(backend, target, selector, limit, depth)
         if not info["enabled"]:
             raise UIAError("element is disabled")
         backend.check(target, foreground=True)
+        _require_active(is_active, target.hwnd)
         backend.set_value(element, value)
 
-    return _run(operation, timeout)
+    return _run(operation, timeout, is_active=is_active, hwnd=target.hwnd)
 
 
 def toggle(
@@ -323,16 +356,19 @@ def toggle(
     limit: int = 100,
     depth: int = 8,
     timeout: float = 10.0,
+    is_active=None,
 ) -> None:
     """Toggle exactly one non-password TogglePattern control."""
     _validate(target, selector, limit, depth)
     _check_timeout(timeout)
 
     def operation(backend):
+        _require_active(is_active, target.hwnd)
         element, info = _single_match(backend, target, selector, limit, depth)
         if not info["enabled"]:
             raise UIAError("element is disabled")
         backend.check(target, foreground=True)
+        _require_active(is_active, target.hwnd)
         backend.toggle(element)
 
-    return _run(operation, timeout)
+    return _run(operation, timeout, is_active=is_active, hwnd=target.hwnd)
