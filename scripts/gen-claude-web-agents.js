@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// manual-only: su consumidor es la máquina del operador (fuera del repo); verify/CI no lo ejecutan.
 // Idempotent generator: create/update the two Claude-side web agents from the
 // OpenCode source, so the body stays byte-identical to what drift-check.js
 // verifies, across both live locations:

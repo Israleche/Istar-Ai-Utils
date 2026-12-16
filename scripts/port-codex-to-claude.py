@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Port the Istar agent/command definitions into Claude Code's global config.
 
+manual-only: su consumidor es la máquina del operador (fuera del repo); verify/CI no lo ejecutan.
+
 Sources
   ~/.codex/agents/*.toml            (name, description, developer_instructions)
   <opencode>/config/agents/*.md     (frontmatter permissions, markdown body)
