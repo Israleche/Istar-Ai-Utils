@@ -234,6 +234,49 @@ if (!fs.existsSync(fragmentPath)) {
   }
 }
 
+// Drift gate: fail if runtime<->fragment drift or instructions differ
+// under the adopted normalization (oauth via normalizeServerForDrift plus
+// username path-segment collapse on both sides). The fragment stays a
+// gitignored generated artifact by design, so this gate applies only in
+// local levels that run this test with the fragment present
+// (default/hub/-Full on this machine); CI does not run manifest.test.
+check("mcp runtime drift vs generated fragment is zero and instructions match", () => {
+  assert.ok(fs.existsSync(fragmentPath), "run generate.js first")
+  const fragment = JSON.parse(fs.readFileSync(fragmentPath, "utf8"))
+  const collapseUserSegments = (value) => {
+    if (typeof value === "string") return value.replace(/([A-Za-z]:[\\/]Users[\\/])[^\\/]+/g, "$1<USER>")
+    if (Array.isArray(value)) return value.map(collapseUserSegments)
+    if (value !== null && typeof value === "object") {
+      const collapsed = {}
+      for (const key of Object.keys(value)) collapsed[key] = collapseUserSegments(value[key])
+      return collapsed
+    }
+    return value
+  }
+  const runtime = collapseUserSegments(manifest.mcp.runtime || {})
+  const servers = collapseUserSegments((fragment.mcp && fragment.mcp.servers) || {})
+  const names = [...new Set([...Object.keys(runtime), ...Object.keys(servers)])].sort()
+  const diffs = []
+  for (const name of names) {
+    const fromManifest = normalizeServerForDrift(runtime[name])
+    const fromFragment = normalizeServerForDrift(servers[name])
+    const fields = [...new Set([...Object.keys(fromManifest), ...Object.keys(fromFragment)])].sort()
+    const differing = fields.filter((field) => JSON.stringify(fromManifest[field]) !== JSON.stringify(fromFragment[field]))
+    if (differing.length > 0) diffs.push({ name, differing })
+  }
+  assert.deepStrictEqual(diffs, [], `runtime drift: ${diffs.map((d) => `${d.name} [${d.differing.join(", ")}]`).join("; ")}`)
+  const normalizeDriftString = (value) => normalizeDriftValue(String(value))
+  const hubPrefix = normalizeDriftString(hubRoot)
+  const normalizeInstructionEntry = (entry) => {
+    const text = typeof entry === "string" ? normalizeDriftString(entry) : JSON.stringify(normalizeDriftValue(entry))
+    if (text.toLowerCase().startsWith(`${hubPrefix.toLowerCase()}/`)) return text.slice(hubPrefix.length + 1)
+    return text
+  }
+  const manifestInstructions = [...new Set((manifest.instructions || []).map(normalizeInstructionEntry))].sort()
+  const fragmentInstructions = [...new Set((fragment.instructions || []).map(normalizeInstructionEntry))].sort()
+  assert.deepStrictEqual(fragmentInstructions, manifestInstructions, "instructions differ between manifest and fragment")
+})
+
 console.log(`\n${passed} contract checks passed`)
 }
 

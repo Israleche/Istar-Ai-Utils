@@ -212,31 +212,46 @@
     "runtime": {
       "firecrawl": {
         "type": "remote",
+        "url": "https://mcp.firecrawl.dev/mcp",
         "disabled": false,
-        "url": "https://mcp.firecrawl.dev/mcp"
+        "timeout": {
+          "catalog": 60000,
+          "execution": 60000
+        }
       },
       "chroma-mcp": {
         "type": "local",
-        "disabled": true,
         "command": [
           "uvx",
           "--with",
           "pydantic<2.14",
           "chroma-mcp"
-        ]
+        ],
+        "environment": {},
+        "disabled": true,
+        "timeout": {
+          "catalog": 300000,
+          "execution": 300000
+        }
       },
       "context7": {
         "type": "local",
-        "disabled": false,
         "command": [
           "npx",
           "-y",
-          "@upstash/context7-mcp"
-        ]
+          "@upstash/context7-mcp",
+          "--api-key",
+          "{env:CONTEXT7_API_KEY}"
+        ],
+        "environment": {},
+        "disabled": false,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
       },
       "filesystem": {
         "type": "local",
-        "disabled": true,
         "command": [
           "cmd",
           "/c",
@@ -245,83 +260,122 @@
           "@modelcontextprotocol/server-filesystem",
           "C:\\",
           "S:\\"
-        ]
+        ],
+        "environment": {},
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
       },
       "memory": {
         "type": "local",
-        "disabled": false,
         "command": [
           "npx",
           "-y",
           "@modelcontextprotocol/server-memory"
-        ]
+        ],
+        "environment": {
+          "MEMORY_FILE_PATH": "C:\\Users\\Isra\\AppData\\Local\\npm-cache\\_npx\\15b07286cbcc3329\\node_modules\\@modelcontextprotocol\\server-memory\\dist\\memory.jsonl"
+        },
+        "disabled": false,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
       },
       "sequential-thinking": {
         "type": "local",
-        "disabled": true,
         "command": [
           "npx",
           "-y",
           "@modelcontextprotocol/server-sequential-thinking"
-        ]
+        ],
+        "environment": {},
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
       },
       "playwright": {
         "type": "local",
-        "disabled": true,
         "command": [
           "npx",
           "-y",
           "@playwright/mcp"
-        ]
+        ],
+        "environment": {},
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
       },
       "fetch": {
         "type": "local",
-        "disabled": true,
         "command": [
           "uvx",
           "mcp-server-fetch"
         ],
         "environment": {
           "PYTHONIOENCODING": "utf-8"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
         }
       },
       "cloudflare": {
         "type": "remote",
-        "disabled": true,
-        "url": "https://mcp.cloudflare.com/mcp"
+        "url": "https://mcp.cloudflare.com/mcp",
+        "oauth": {},
+        "disabled": true
       },
       "oci-jopsis": {
         "type": "local",
-        "disabled": true,
         "command": [
           "S:\\Tools\\mcp\\oci-jopsis.cmd"
         ],
         "environment": {
           "PYTHONPATH": "S:\\Proyectos\\IstarClaw\\MCP-Server-OCI",
-          "OCI_CONFIG_FILE": "C:\\Users\\Isra\\.oci\\config"
+          "OCI_CONFIG_FILE": "C:\\Users\\Isra\\AppData\\Local\\IstarCloudOCI\\session-20261203\\config"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
         }
       },
       "oci-oracle": {
         "type": "local",
-        "disabled": true,
         "command": [
           "S:\\Tools\\mcp\\oci-oracle.cmd"
         ],
         "environment": {
-          "OCI_CONFIG_FILE": "C:\\Users\\Isra\\.oci\\config"
+          "OCI_CONFIG_FILE": "C:\\Users\\Isra\\AppData\\Local\\IstarCloudOCI\\session-20261203\\config"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
         }
       },
       "github": {
         "type": "remote",
-        "disabled": true,
         "url": "https://api.githubcopilot.com/mcp",
         "headers": {
-          "Authorization": "Bearer {env:GITHUB_TOKEN}"
+          "Authorization": "{env:GITHUB_AUTHORIZATION}"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
         }
       },
       "android": {
         "type": "local",
-        "disabled": true,
         "command": [
           "npx",
           "-y",
@@ -330,44 +384,63 @@
         "environment": {
           "SCRCPY_SERVER_PATH": "S:\\Tools\\android\\scrcpy\\scrcpy-server",
           "ADB_PATH": "S:\\Tools\\android\\platform-tools\\adb.exe"
-        }
+        },
+        "disabled": true
       },
       "godot-mcp": {
         "type": "local",
-        "disabled": true,
         "command": [
           "npx",
           "-y",
           "@coding-solo/godot-mcp"
         ],
         "environment": {
-          "GODOT_PATH": "S:\\Proyectos\\Istar Games\\Istar-SM63\\herramientas\\godot\\Godot_v4.7.2-stable_win64.exe"
+          "GODOT_PATH": "S:\\Proyectos\\Istar-SM63\\herramientas\\godot\\Godot_v4.7.2-stable_win64.exe"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
         }
       },
       "godot-mcp-toolkit": {
         "type": "local",
-        "disabled": true,
         "command": [
           "npx",
           "-y",
           "@npgamedev/godot-mcp-server"
         ],
         "environment": {
-          "GODOT_MCP_PROJECT_PATH": "S:\\Proyectos\\Istar Games\\Istar-SM63\\05-remaster-godot"
-        }
+          "GODOT_MCP_PROJECT_PATH": "S:\\Proyectos\\Istar-SM63\\05-remaster-godot"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "cwd": "S:/Proyectos/Istar-SM63/05-remaster-godot"
       },
       "tavily": {
         "type": "remote",
-        "disabled": false,
         "url": "https://mcp.tavily.com/mcp/",
+        "oauth": false,
         "headers": {
-          "Authorization": "Bearer {file:C:/Users/Isra/.config/opencode/secrets/tavily.key}"
+          "Authorization": "{env:TAVILY_AUTHORIZATION}"
+        },
+        "disabled": false,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
         }
       },
       "exa": {
         "type": "remote",
+        "url": "https://mcp.exa.ai/mcp",
         "disabled": false,
-        "url": "https://mcp.exa.ai/mcp"
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
       }
     }
   },
