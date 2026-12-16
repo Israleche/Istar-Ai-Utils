@@ -1,0 +1,355 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/hy4-flash-free",
+  "default_agent": "IstarCode",
+  "agents": {
+    "title": {
+      "model": "opencode/mimo-v2.6-flash-free"
+    },
+    "IsraSubTeach": {
+      "hidden": true
+    },
+    "IstarFast": {
+      "hidden": true
+    },
+    "IstarHeavy": {
+      "hidden": true
+    },
+    "IstarSub": {
+      "hidden": true
+    },
+    "IstarSubAcarus": {
+      "hidden": true
+    },
+    "IstarSubCode": {
+      "hidden": true
+    },
+    "IstarSubWebCode": {
+      "hidden": true
+    },
+    "build": {
+      "disabled": true
+    },
+    "plan": {
+      "disabled": true
+    }
+  },
+  "instructions": [
+    "AGENTS.md",
+    "docs/opencode-best-practices.md"
+  ],
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "**/.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/id_rsa*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/id_ed25519*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/secrets/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/secrets/*",
+      "effect": "deny"
+    }
+  ],
+  "plugins": [
+    "opencode-token-tracker@2.0.0",
+    "@langfuse/opencode-observability-plugin@0.7.0",
+    "opencode-skill-creator@0.3.7",
+    "envsitter-guard@0.1.0",
+    "@tarquinen/opencode-dcp@3.2.1",
+    "opencode-queue@2.1.0"
+  ],
+  "skills": [
+    "./Skills"
+  ],
+  "mcp": {
+    "timeout": {
+      "startup": 60000,
+      "catalog": 60000
+    },
+    "servers": {
+      "firecrawl": {
+        "type": "remote",
+        "url": "https://mcp.firecrawl.dev/mcp",
+        "disabled": false,
+        "timeout": {
+          "catalog": 60000,
+          "execution": 60000
+        }
+      },
+      "chroma-mcp": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "--with",
+          "pydantic<2.14",
+          "chroma-mcp"
+        ],
+        "environment": {},
+        "disabled": true,
+        "timeout": {
+          "catalog": 300000,
+          "execution": 300000
+        }
+      },
+      "context7": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@upstash/context7-mcp",
+          "--api-key",
+          "{env:CONTEXT7_API_KEY}"
+        ],
+        "environment": {},
+        "disabled": false,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "filesystem": {
+        "type": "local",
+        "command": [
+          "cmd",
+          "/c",
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-filesystem",
+          "C:\\",
+          "S:\\"
+        ],
+        "environment": {},
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "memory": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-memory"
+        ],
+        "environment": {
+          "MEMORY_FILE_PATH": "C:\\Users\\isral\\AppData\\Local\\npm-cache\\_npx\\15b07286cbcc3329\\node_modules\\@modelcontextprotocol\\server-memory\\dist\\memory.jsonl"
+        },
+        "disabled": false,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "sequential-thinking": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-sequential-thinking"
+        ],
+        "environment": {},
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "playwright": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp"
+        ],
+        "environment": {},
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "fetch": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "mcp-server-fetch"
+        ],
+        "environment": {
+          "PYTHONIOENCODING": "utf-8"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "cloudflare": {
+        "type": "remote",
+        "url": "https://mcp.cloudflare.com/mcp",
+        "oauth": {},
+        "disabled": true
+      },
+      "oci-jopsis": {
+        "type": "local",
+        "command": [
+          "S:\\Tools\\mcp\\oci-jopsis.cmd"
+        ],
+        "environment": {
+          "PYTHONPATH": "S:\\Proyectos\\IstarClaw\\MCP-Server-OCI",
+          "OCI_CONFIG_FILE": "C:\\Users\\Isra\\AppData\\Local\\IstarCloudOCI\\session-20261203\\config"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "oci-oracle": {
+        "type": "local",
+        "command": [
+          "S:\\Tools\\mcp\\oci-oracle.cmd"
+        ],
+        "environment": {
+          "OCI_CONFIG_FILE": "C:\\Users\\Isra\\AppData\\Local\\IstarCloudOCI\\session-20261203\\config"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp",
+        "headers": {
+          "Authorization": "{env:GITHUB_AUTHORIZATION}"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "android": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "scrcpy-mcp"
+        ],
+        "environment": {
+          "SCRCPY_SERVER_PATH": "S:\\Tools\\android\\scrcpy\\scrcpy-server",
+          "ADB_PATH": "S:\\Tools\\android\\platform-tools\\adb.exe"
+        },
+        "disabled": true
+      },
+      "godot-mcp": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@coding-solo/godot-mcp"
+        ],
+        "environment": {
+          "GODOT_PATH": "S:\\Proyectos\\Istar-SM63\\herramientas\\godot\\Godot_v4.7.2-stable_win64.exe"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "godot-mcp-toolkit": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@npgamedev/godot-mcp-server"
+        ],
+        "environment": {
+          "GODOT_MCP_PROJECT_PATH": "S:\\Proyectos\\Istar-SM63\\05-remaster-godot"
+        },
+        "disabled": true,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        },
+        "cwd": "S:/Proyectos/Istar-SM63/05-remaster-godot"
+      },
+      "tavily": {
+        "type": "remote",
+        "url": "https://mcp.tavily.com/mcp/",
+        "oauth": false,
+        "headers": {
+          "Authorization": "{env:TAVILY_AUTHORIZATION}"
+        },
+        "disabled": false,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "exa": {
+        "type": "remote",
+        "url": "https://mcp.exa.ai/mcp",
+        "disabled": false,
+        "timeout": {
+          "catalog": 120000,
+          "execution": 120000
+        }
+      }
+    }
+  },
+  "tool_output": {
+    "max_lines": 2000,
+    "max_bytes": 51200
+  },
+  "media": {
+    "image": {
+      "auto_resize": true,
+      "max_width": 2000,
+      "max_height": 2000
+    }
+  },
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 15000
+    },
+    "buffer": 15000
+  },
+  "worktree": {
+    "directory": "C:/Users/Isra/AppData/Local/Temp/opencode/worktrees"
+  }
+}

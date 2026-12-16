@@ -61,10 +61,11 @@ access or install dependencies.
 
 To additionally require a real schema/validator check, use the pinned schemas
 vendored in `test/schemas/` (provenance, source URLs, download date and
-SHA-256 pins in `test/schemas/README.md`) plus the pinned AJV tooling in this
-directory's `package.json`/`package-lock.json` (`ajv 8.20.0`,
-`ajv-formats 3.0.1`; `node_modules/` is gitignored and test-only — the
-generator does not depend on this `package.json` to run):
+SHA-256 pins in `test/schemas/README.md`; a parallel v2.4.1-era pin set
+lives in `test/schemas-v2.4.1/`) plus the pinned AJV tooling in this
+directory's `package.json`/`package-lock.json` (exact versions there;
+`node_modules/` is gitignored and test-only — the generator does not depend
+on this `package.json` to run):
 
 ```powershell
 npm ci --prefix IstarKit   # once, installs the pinned AJV tooling

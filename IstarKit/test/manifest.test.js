@@ -252,10 +252,10 @@ if (!fs.existsSync(fragmentPath)) {
 
 // Drift gate: fail if runtime<->fragment drift or instructions differ
 // under the adopted normalization (oauth via normalizeServerForDrift plus
-// username path-segment collapse on both sides). The fragment stays a
-// gitignored generated artifact by design, so this gate applies only in
-// local levels that run this test with the fragment present
-// (default/hub/-Full on this machine); CI does not run manifest.test.
+// username path-segment collapse on both sides). The fragment is now a
+// tracked generated artifact, and CI gates manifest<->fragment drift via
+// the synthetic fragment-drift test in the istarkit level; this
+// manifest.test.js itself stays local-only because it reads the live config.
 check("mcp runtime drift vs generated fragment is zero and instructions match", () => {
   assert.ok(fs.existsSync(fragmentPath), "run generate.js first")
   const fragment = JSON.parse(fs.readFileSync(fragmentPath, "utf8"))

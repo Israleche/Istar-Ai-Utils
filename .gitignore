@@ -15,5 +15,10 @@ Skills.legacy-20261130/
 .playwright-mcp/
 node_modules/
 dist/
+# Tracked generated fragment only (redacted generator output); the rest of
+# this dist/ stays ignored, as does every other dist/.
+!IstarKit/adapters/opencode/dist/
+IstarKit/adapters/opencode/dist/*
+!IstarKit/adapters/opencode/dist/opencode.fragment.json
 build/
 desktop.ini

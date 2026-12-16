@@ -58,7 +58,13 @@
                             IstarKit/test/schemas/) the generator regression
                             also runs against the real pinned schemas/AJV;
                             CI installs the pin before this level, so the
-                            CI gate is real. Without local deps it falls
+                            CI gate is real. The same check also runs a
+                            second regression against the v2.4.1-era pin
+                            set (IstarKit/test/schemas-v2.4.1/,
+                            "v2.4.1 schema gate") and
+                            fragment-drift.synthetic.test.js (tracked
+                            MANIFEST.json vs tracked fragment, no live
+                            config). Without local deps it falls
                             back to the simulated validator with an explicit
                             message. Verify never installs anything.
       -Only istar-control   MCPs/Istar-Control compileall + ruff +
@@ -322,6 +328,21 @@ $checkIstarKitSynthetic = {
         }
         node (Join-Path $root 'IstarKit/test/generator-regression.synthetic.test.js')
         if ($LASTEXITCODE -ne 0) { throw 'synthetic test failed: generator-regression.synthetic.test.js' }
+        if ($depsPresent) {
+            $v241SchemaDir = Join-Path $root 'IstarKit/test/schemas-v2.4.1'
+            if (-not ((Test-Path -LiteralPath (Join-Path $v241SchemaDir 'opencode-schema.json') -PathType Leaf) -and
+                    (Test-Path -LiteralPath (Join-Path $v241SchemaDir 'model-schema.json') -PathType Leaf))) {
+                throw 'v2.4.1 schema gate: vendored schemas missing under IstarKit/test/schemas-v2.4.1/'
+            }
+            [Environment]::SetEnvironmentVariable('ISTARKIT_TEST_SCHEMA_DIR', $v241SchemaDir, 'Process')
+            Write-Host ("    v2.4.1 schema gate: schemas={0} ajv={1}" -f $v241SchemaDir, $pinnedNodeModules)
+            node (Join-Path $root 'IstarKit/test/generator-regression.synthetic.test.js') --require-schema
+            if ($LASTEXITCODE -ne 0) { throw 'synthetic test failed: generator-regression.synthetic.test.js (v2.4.1 schema gate)' }
+        } else {
+            Write-Host '    v2.4.1 schema gate skipped: pinned deps not installed locally (see above)'
+        }
+        node (Join-Path $root 'IstarKit/test/fragment-drift.synthetic.test.js')
+        if ($LASTEXITCODE -ne 0) { throw 'synthetic test failed: fragment-drift.synthetic.test.js' }
         & $checkAdapterTests
     } finally {
         foreach ($name in $names) {

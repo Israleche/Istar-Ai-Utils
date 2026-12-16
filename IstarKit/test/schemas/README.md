@@ -17,9 +17,12 @@ Notes:
   (`C6F3C7DFD206213354A36C16E044D479D51EE0E20788843C08C8CFC03DCD00A0`):
   the upstream file changed, so this file is the 2026-12-11 download and
   the hash above is its pin.
-- Validator pins (test tooling only, see `../../package.json`):
-  `ajv 8.20.0`, `ajv-formats 3.0.1`, installed with
+- Validator pins (test tooling only): exact versions in
+  `../../package.json`/`package-lock.json`, installed with
   `npm ci --prefix IstarKit`.
 - Limitation: a pinned public schema is not a guarantee about the schema
   bundled with any locally installed OpenCode version. A passing gate
   covers these vendored files and the synthetic cases only.
+- A parallel v2.4.1-era pin set for the locally installed OpenCode lives
+  in `../schemas-v2.4.1/` (provenance in its README); it does not replace
+  this pin.
