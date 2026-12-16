@@ -72,6 +72,22 @@ check("curated skills resolve to a SKILL.md", () => {
   }
 })
 
+// Inverse of the check above: every Skills/<name>/SKILL.md on disk must
+// also be in the curated inventory (this direction previously let stray
+// skill directories pass with everything green). Names only, no values.
+check("on-disk skill directories match the curated inventory", () => {
+  const skillsDir = path.join(hubRoot, "Skills")
+  const onDisk = fs.readdirSync(skillsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(skillsDir, entry.name, "SKILL.md")))
+    .map((entry) => entry.name)
+    .sort()
+  const curated = [...manifest.skills.curated].sort()
+  const onlyOnDisk = onDisk.filter((name) => !curated.includes(name))
+  const onlyInInventory = curated.filter((name) => !onDisk.includes(name))
+  assert.deepStrictEqual(onlyOnDisk, [], `Skills/*/SKILL.md not in curated inventory: ${onlyOnDisk.join(", ")}`)
+  assert.deepStrictEqual(onlyInInventory, [], `curated skills without Skills/<name>/SKILL.md: ${onlyInInventory.join(", ")}`)
+})
+
 check("vendored IstarFormat component resolves", () => {
   const root = path.resolve(hubRoot, manifest.format.path)
   for (const file of [manifest.format.entry, manifest.format.examples, manifest.format.verification, manifest.format.frontend]) {
