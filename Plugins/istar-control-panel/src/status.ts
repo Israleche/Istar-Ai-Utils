@@ -26,6 +26,18 @@ export interface ControlStatus {
 const MAX_BYTES = 64 * 1024
 const STALE_AFTER_SECONDS = 120
 
+// C0/C1 controls (including ESC) and bidirectional controls: the status file
+// is a hint any local process can write, so its text must never be able to
+// steer a terminal or disguise what it says. Caps mirror what the publisher
+// (bridge.py) writes: title 200, the allowlisted names well under 32.
+const CONTROL_CHARS = /[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\u200E\u200F\u2028\u2029]/g
+
+function cleanText(value: unknown, limit: number): string | null {
+  if (typeof value !== "string") return null
+  const cleaned = value.replace(CONTROL_CHARS, "").replace(/\s+/g, " ").trim().slice(0, limit)
+  return cleaned || null
+}
+
 export function statusPath(): string {
   const override = process.env.ISTAR_CONTROL_STATUS_PATH
   if (override) return override
@@ -72,12 +84,12 @@ export function readStatus(now: number = Date.now() / 1000): ControlStatus {
   const state = data.state
   const known = state === "active" || state === "completed" || state === "failed" || state === "idle"
   return {
-    server: typeof data.server === "string" ? data.server : "Istar-Control",
+    server: cleanText(data.server, 64) ?? "Istar-Control",
     state: known ? state : "unknown",
-    action: typeof data.action === "string" ? data.action : null,
-    operation: typeof data.operation === "string" ? data.operation : null,
+    action: cleanText(data.action, 32),
+    operation: cleanText(data.operation, 32),
     hwnd: typeof data.hwnd === "number" ? data.hwnd : null,
-    title: typeof data.title === "string" ? data.title : null,
+    title: cleanText(data.title, 200),
     updated_at: updated,
     pid: typeof data.pid === "number" ? data.pid : null,
     age_seconds: age,

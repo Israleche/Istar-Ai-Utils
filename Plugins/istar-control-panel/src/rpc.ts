@@ -9,15 +9,15 @@ import { Rpc } from "@opencode/plugin/rpc"
 const statusOutput = {
   type: "object",
   properties: {
-    server: { type: "string" },
+    server: { type: "string", maxLength: 64 },
     state: {
       type: "string",
       enum: ["active", "completed", "failed", "idle", "unknown"],
     },
-    action: { type: ["string", "null"] },
-    operation: { type: ["string", "null"] },
+    action: { type: ["string", "null"], maxLength: 32 },
+    operation: { type: ["string", "null"], maxLength: 32 },
     hwnd: { type: ["number", "null"] },
-    title: { type: ["string", "null"] },
+    title: { type: ["string", "null"], maxLength: 200 },
     updated_at: { type: ["number", "null"] },
     pid: { type: ["number", "null"] },
     age_seconds: { type: ["number", "null"] },
