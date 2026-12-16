@@ -12,18 +12,39 @@ Disambiguation: for the full-framework router (web, design, tokens, agents, chec
 
 ## Locate and read
 
-1. Resolve the `IstarFormat/` root in this order:
-   - If the `ISTAR_FORMAT_DIR` environment variable is set, use it as the
-     `IstarFormat/` root. Set it when the hub is installed outside the usual
-     layout or has been moved, e.g. to the `IstarFormat/` directory of your
-     local Istar AI Utils copy (`$env:ISTAR_FORMAT_DIR = "<path to IstarFormat>"`
-     in PowerShell).
+1. Resolve the `IstarFormat/` root in this order and use the first candidate
+   that exists (`Test-Path -LiteralPath <candidate>` returns `$true`):
+   - If the `ISTAR_FORMAT_DIR` environment variable is set
+     (`$env:ISTAR_FORMAT_DIR`), use it as the `IstarFormat/` root. Set it
+     when the hub is installed outside the usual layout or has been moved,
+     e.g. to the `IstarFormat/` directory of your local Istar AI Utils copy
+     (`$env:ISTAR_FORMAT_DIR = "<path to IstarFormat>"` in PowerShell).
    - Otherwise resolve `../../IstarFormat/` relative to this skill's directory
      (the hub copy).
-   For an installed copy without the variable, locate the Istar AI Utils hub
-   and its `IstarFormat/` directory. Confirm that `AGENTS.md` and
-   `Code Format Standards.md` exist before using it. If no root is available,
-   say so and use only verified project-local conventions.
+   - Last resort, only when neither candidate above exists — e.g. this skill
+     is installed in the operator's global skill space, outside the hub —
+     use this machine's absolute hub path
+     `S:\Proyectos\Istar AI Utils\IstarFormat` (POSIX equivalent:
+     `/s/Proyectos/Istar AI Utils/IstarFormat`).
+   Runnable form (`$skillDir` = the directory containing this `SKILL.md` as
+   loaded):
+
+   ```powershell
+   $candidates = @(
+       $env:ISTAR_FORMAT_DIR
+       (Join-Path $skillDir '..\..\IstarFormat')
+       'S:\Proyectos\Istar AI Utils\IstarFormat'
+   )
+   $root = $candidates |
+       Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
+       Select-Object -First 1
+   ```
+
+   Confirm that `AGENTS.md` and `Code Format Standards.md` exist under
+   `$root` before using it (`Test-Path -LiteralPath (Join-Path $root 'AGENTS.md')`
+   and the same for `Code Format Standards.md`). If no candidate exists, say
+   so explicitly and use only verified project-local conventions; never
+   invent a path.
 2. Read `AGENTS.md` in that directory first. Before writing code, also read
    `Code Format Standards.md`; follow its task routing and load only the
    relevant sections and examples.
