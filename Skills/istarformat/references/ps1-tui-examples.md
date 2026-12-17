@@ -91,7 +91,7 @@ replace. Never replace the running script with unvalidated content.
 
 ## TUI / ASCII pattern
 
-- **Start from `Mini-Tui-Starter.ps1`** (~780 lines): bootstrap + crash trap,
+- **Start from `Mini-Tui-Starter.ps1`** (~770 lines): bootstrap + crash trap,
   VT-gated helpers (no-op where the host lacks support, so PS 5.1 conhost
   and CI stay clean), `-Level` gating, palette/box tables, dual-mode menu,
   triple-permission + diff confirmation, spinner + live progress + summary,

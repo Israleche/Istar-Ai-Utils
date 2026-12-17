@@ -27,7 +27,9 @@ Exit 0 = all green, 1 = any failure. Runs under PS 5.1+ (`#Requires -Version
 | 14 | ABECEDARIO glyph grid complete: A–Z + 0–9 present, 6 rows each with visible art. |
 | 15 | No empty catch blocks in `.ps1` (commented probes pass; the checker script itself excluded). |
 | 16 | No remote code execution (`Invoke-Expression`, `iex`, `[scriptblock]::Create(`) without a consumed marker ≤4 lines above, keyed by repo-relative path (official-installer / local-init / local-command-runner categories). Does **not** inspect downloads or self-update logic. |
-| 17 | Every hex color in `DESIGN.md` appears in `Frontend/web/shared/tokens.css`. |
+| 17 | Every hex color in `DESIGN.md` appears in `Frontend/web/shared/tokens.css`; the `HTML-Presentation-Starter` `styles.css` hex set is a subset of it; Lab `--sage-200`/`--sage-800` equal shared `:root`/`html.light` `--accent` (dark/light identity pairs). |
+| 18 | Verbatim PS1 blocks stay identical across examples (CRLF→LF, trailing whitespace trimmed, SHA-256 compared): `Write-Step..Write-Info` helpers in Mini/Pack/Spicetify; ECO aliases hashtable in Ecosystem/Mini/Pack; `Get-IstarEcosystemTheme` and the dir/file/default trio in Ecosystem/Pack. |
+| 19 | Lab serve/check parity: own JS served by `serve.js` equals own JS checked by `package.json` `scripts.check` (vendored gsap files excluded; `serve.js` itself must be checked). |
 
 Note the deliberate divergence documented in `scripts/verify.ps1`: the legacy
 default/`-Full` path runs this checker under Windows PowerShell 5.1, while
@@ -47,7 +49,7 @@ without identical-behavior evidence.
 | `-Only istar-control` | 3: compileall + ruff + pytest (`uv`, MCPs/Istar-Control) | CI `istar-control` parity. |
 | `-Only istar-control-panel` | 2: typecheck + tests (local assumes deps installed; CI does fresh `npm install`) | CI `istar-control-panel` parity. |
 | `-Only editors-tools` | 2: Aider installer syntax (output-content gate: both OK markers required) · FreeAI role separation (`validate:roles`, read-only) | Deliberately excludes dirty-worktree/write-report/user-profile checks (see script header). |
-| `-Only istarkit` | 1 check wrapping 2 synthetic generator regression tests | Isolated; does not run live contract tests. Not part of default/hub/`-Full`. |
+| `-Only istarkit` | 1: safety + generator-regression (pinned schemas/AJV when installed, else simulated) + v2.4.1 schema gate + fragment-drift synthetics + IstarKit adapter tests (`node --test`) | Isolated; does not run live contract tests. Not part of default/hub/`-Full`. |
 | `-Only neuron` | 1: `uv run --extra dev pytest` in Research/Neuron | Standalone only; deliberately **not** in `-Full`. |
 | `-Full` | 21: default 7 + istaroc 2 + istar-control 3 + panel 2 + editors-tools 2 + istarformat extras 5 (sync, Lab check, Python lint, skills pytest, tui-testing pytest) | Self-check/skills/manifest are not duplicated. |
 
@@ -74,7 +76,7 @@ Parity by construction: each job provisions deps, then calls the same
 | `istarkit` | ubuntu | Node 22 → `-Only istarkit` |
 | `istar-control` | windows | `uv` + `uv sync --extra test --extra wgc` → `-Only istar-control` |
 | `istar-control-panel` | ubuntu | Node 22 + fresh `npm install` → `-Only istar-control-panel` |
-| `istaroc` | ubuntu | Presence guard: explicit SKIP until `Plugins/IstarOC/package.json` is tracked, then Node 22 + install → `-Only istaroc` |
+| `istaroc` | ubuntu | Presence guard on `Plugins/IstarOC/package.json` (tracked, so active): Node 22 + `npm install` → `-Only istaroc` |
 | `istarformat` | windows (20 min) | Node 22 + Python 3.12 + `uv` + `pip install pytest PyYAML` → `-Only istarformat` (7 checks; validates the curated skill set, incl. any new skill) |
 
 ## Exact commands to leave the tree green before committing

@@ -33,7 +33,7 @@ a designed counterpart, not an inversion.
 | `--surface-1` | `#20212c` | `#faf9fc` |
 | `--surface-2` | `#262735` | `#ffffff` |
 | `--surface-3` | `#2e2f3d` | `#f4f2f8` |
-| `--glass` / `--glass-strong` | sage-dark mixes at 78% / 92% | `#faf9fc` mixes at 72% / 90% |
+| `--glass` / `--glass-strong` | `#20212c` mixes at 78% / 92% | `#faf9fc` mixes at 72% / 90% |
 | `--line` / `--line-strong` | white 10% / 18% | ink 10% / 18% |
 | `--text` / `--text-2` / `--text-3` | `#f0eff5` / `#b4b4c3` / `#a3a4b7` | `#262735` / `#656879` / `#666879` |
 | `--accent` (single interactive accent) | `#bdcea4` | `#486443` |
@@ -126,7 +126,7 @@ token blocks are never edited by hand.
 
 ```powershell
 # from the IstarFormat/ root (check only, exit 1 on drift, writes nothing):
-node IstarFormat/Frontend/scripts/sync-web-assets.mjs --check
+cd Frontend && node scripts/sync-web-assets.mjs --check
 # from inside IstarFormat/Frontend/ the same script runs as:
 node scripts/sync-web-assets.mjs            # write mode
 node scripts/sync-web-assets.mjs --check    # verify after writing

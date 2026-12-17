@@ -30,8 +30,8 @@ Invoke `/istarformat` whenever the task touches any of:
   states, accessibility passes, or reviews of an existing surface.
 - The Design Lab (`IstarFormat/Proyectos-Web-de-Ejemplo/Istar-Design-Lab/`)
   or any pattern copied/adapted from it.
-- Design tokens, theming, or the vendored Cloud snapshot under
-  `IstarFormat/Frontend/` (`DESIGN.md`, `web/shared/tokens.css`).
+- Design tokens, theming, `IstarFormat/DESIGN.md`, or the vendored Cloud
+  snapshot under `IstarFormat/Frontend/` (`web/shared/tokens.css`).
 - Choosing or reviewing a web stack, including the IstarClaw sibling product.
 - New or modified PowerShell scripts, TUIs, banners, or ASCII art in house
   style.
@@ -161,6 +161,10 @@ then, prefer the owning repo's own `AGENTS.md`/`README.md` first (see §3).
 | Slow page, bundle, Core Web Vitals, React/Next rendering cost | `performance` | Budgets in `IstarFormat/Stack-Web.md` ("Data / Auth / Deploy"). |
 | Headless interactive TUI tests (arrow menus, prompts, progress) | `tui-testing` | pywinpty + pyte + pytest; Windows desktop session required, otherwise explicit SKIP. |
 | Generic-AI-slop filtering, Delivery Gate, swap test | `antislop` | Mandatory gate for UI/copy work (§2.4); resolve `during`/`after` mode there. |
+| Accessibility companion: contrast, keyboard, focus, states | `antislop-human` | WCAG 2.2 references plus the contrast checker; load with the core `antislop`. |
+| 1:1 pixel reproduction or measured `design.md` from screenshots/links/recordings | `antislop-pixel` | Python measure/freeze/gate pipeline; adapts keyframes to long scrolls. |
+| Posters, generative art, banners, slides, themes, GIFs, HTML artifacts | `visual-artifacts` | Use when the deliverable is a designed visual file, not an application. |
+| Playwright UI testing of a local web app | `webapp-testing` | Browser automation, screenshots, and browser logs for frontend verification. |
 
 Frozen snapshots under `Archive/IstarFormat-Skills-frozen-2026/` (20 skills)
 are an archived distribution with their own index
