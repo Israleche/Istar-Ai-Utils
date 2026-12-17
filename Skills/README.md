@@ -57,6 +57,16 @@ The root `README.md` is also registered as the flat ID `README` but has no descr
 | `code-review` | Pre-merge review checklist | `code-review-checklist` |
 | `claude-api` | Claude/Anthropic API reference | `claude-api` |
 
+## Provenance and licensing (audit 2026-12-16)
+
+Every skill here is either authored for this hub, consolidates upstream material that keeps its license under `references/`, or is vendored from an upstream whose terms must be checked before redistribution. Audit of the 37 skills: 20 declare a license somewhere (10 only partially, at reference level), 9 are hub-authored with no third-party material identified locally, 3 have a known origin without a vendored license, and 5 have no documented provenance at all.
+
+- Known origin, license not vendored: `antislop`, `antislop-pixel` (upstream `miqdadbadjuber/anti-slop` is MIT, verified 2026-12-16) and `skill-authoring` (`references/optimizer` cites SkillOpt / Microsoft Research).
+- No documented provenance (origin unknown locally; do not relicense — recover the source first): `cli-delegation`, `decision-support`, `gda`, `latex-academic`, `web-research`.
+- Apache-2.0 LICENSE texts (e.g. `claude-api/LICENSE.txt`, `mcp/references/builder/LICENSE.txt`, `documentation/references/internal-comms/LICENSE.txt`, `visual-artifacts/references/canvas/LICENSE.txt`) ship without a NOTICE or copyright-holder line: attribution is pending verification against each upstream.
+
+Rules: keep upstream LICENSE files next to the vendored material; never add a license claim you cannot trace to a source; treat "no license found" as all-rights-reserved until the origin is recovered.
+
 ## Adding or changing a skill
 
 1. Check whether an existing skill already owns the job. Merge instead of adding.
