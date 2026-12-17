@@ -119,9 +119,10 @@ user32 de esta misma skill.
 
 ## Scripts listos (verificados en vivo 2026-09-03)
 
-En `skills/computer-use/scripts/`:
+En `references/desktop/scripts/` (relativo a `Skills/computer-use/`):
 - `cu-screenshot.ps1 [ruta]` — captura DPI-aware (1920x1200 real, no escalada) **con cursor dibujado**. Devuelve width/height/cursorX/cursorY.
 - `cu-act.ps1 -Action click|dclick|rclick|drag|move|type|key -X -Y [-X2 -Y2] [-Text "..."] [-Window "título"]`
+- `cu-dino.ps1 [-Seconds N]` — demo: juega a `chrome://dino` sin visión (calibra el suelo por píxeles y salta por detección de obstáculos); no es una herramienta general.
 
 Gotchas encontrados en testing real:
 1. **DPI scaling**: sin `SetProcessDPIAware()`, CopyFromScreen captura el espacio virtual escalado (1280x800 en vez de 1920x1200) → coordenadas todas mal. El script ya lo aplica.

@@ -42,6 +42,16 @@ Components consume semantic or component tokens, never primitives or raw hex.
 - Brand voice and visual identity must agree.
 - Deprecate a token with a migration path, not a silent rename.
 
+## Verification
+
+Tests live in `references/*/scripts/tests/`. `scripts/verify.ps1 -Only
+istarformat` runs BOTH the `Archive/IstarFormat-Skills-frozen-2026/` copies
+(frozen snapshot of the test logic) and these live copies: the live run checks
+the CURRENT layout, so a reorganized directory fails there instead of passing
+unnoticed in the Archive. The live brand test resolves its starter template
+under `references/tokens/templates/` (fixed 2026-12-16; the pre-reorganization
+sibling path it used before no longer exists).
+
 ## References
 
 - `references/tokens/` — token layers, CSS variables, component specs.

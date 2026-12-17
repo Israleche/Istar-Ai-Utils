@@ -88,6 +88,7 @@ node scripts/validate-tokens.cjs --dir src/
 | `generate-tokens.cjs` | Generate CSS from JSON token config |
 | `validate-tokens.cjs` | Check for hardcoded values in code |
 | `search-slides.py` | BM25 search + contextual recommendations |
+| `generate-slide.py` | Generate brand-compliant slide HTML: `python scripts/generate-slide.py --json data.json -o out.html` (or `--demo`) |
 | `slide-token-validator.py` | Validate slide HTML for token compliance |
 | `fetch-background.py` | Fetch images from Pexels/Unsplash |
 
