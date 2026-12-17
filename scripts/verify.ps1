@@ -432,12 +432,12 @@ $checkSecret = {
     $hits = [System.Collections.Generic.List[string]]::new()
     foreach ($file in $files) {
         try {
-            $matches = @(Select-String -LiteralPath $file.FullName -Pattern $patterns -ErrorAction Stop)
+            $sweepMatches = @(Select-String -LiteralPath $file.FullName -Pattern $patterns -ErrorAction Stop)
         } catch {
             $sweepErrors.Add("$($file.FullName): $($_.Exception.Message)")
             continue
         }
-        foreach ($match in $matches) {
+        foreach ($match in $sweepMatches) {
             $isKnownFake = $false
             foreach ($knownFake in $knownFakes) {
                 if ($match.Line -match [regex]::Escape($knownFake)) { $isKnownFake = $true; break }
