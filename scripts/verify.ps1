@@ -559,7 +559,7 @@ $checkIstarFormatPytest = {
         # The live hub copies of the design-system tests: byte-identical test
         # logic, but they run against the CURRENT layout, so a reorganized
         # directory fails here instead of passing unnoticed in the Archive.
-        python -m pytest -q -p no:cacheprovider Skills/design-system/references/tokens/scripts/tests Skills/design-system/references/brand/scripts/tests Skills/design-system/references/styling/scripts/tests
+        python -m pytest -q -p no:cacheprovider Skills/design-system/references/tokens/scripts/tests Skills/design-system/references/brand/scripts/tests Skills/design-system/references/styling/scripts/tests Skills/claude-api/shared/preserved-thinking-migration/test_prefix_diff.py
     } finally {
         $env:PYTHONDONTWRITEBYTECODE = $previousNoBytecode
     }
