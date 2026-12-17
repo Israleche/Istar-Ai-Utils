@@ -172,6 +172,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+# Single source for the frozen snapshot layout: every path into the Archive is
+# derived from this root (see Archive/README.md), never repeated as a literal.
+$skillsFrozenRoot = Join-Path $root 'Archive/IstarFormat-Skills-frozen-2026'
 $results = [System.Collections.Generic.List[object]]::new()
 
 function Invoke-Check {
@@ -546,7 +549,7 @@ $checkIstarFormatLint = {
         throw 'uvx not found on PATH (ruff runs via uvx, as in CI) - install uv (https://docs.astral.sh/uv/getting-started/installation/) and retry; local runs assume the uv that CI provides via astral-sh/setup-uv'
     }
     Push-Location $root
-    try { uvx ruff check --select E9,F821,F822,F823 Archive/IstarFormat-Skills-frozen-2026 } finally { Pop-Location }
+    try { uvx ruff check --select E9,F821,F822,F823 $skillsFrozenRoot } finally { Pop-Location }
 }
 $checkIstarFormatPytest = {
     # Same four routes as the CI `istarformat` job, locally without writing
@@ -562,7 +565,19 @@ $checkIstarFormatPytest = {
         if ($LASTEXITCODE -ne 0) {
             throw 'pytest is not available for the python on PATH - CI installs it with `python -m pip install pytest` before this step; install it the same way and retry'
         }
-        python -m pytest -q -p no:cacheprovider Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/scripts/tests Archive/IstarFormat-Skills-frozen-2026/ui-styling/scripts/tests Archive/IstarFormat-Skills-frozen-2026/design-system/scripts/tests/test_validate_tokens.py Archive/IstarFormat-Skills-frozen-2026/brand/scripts/tests/test_sync_brand_to_tokens.py
+        # Derived from $skillsFrozenRoot (single layout source) with an explicit
+        # guard: a moved Archive path fails with its name instead of a cryptic
+        # pytest ENOENT.
+        $frozenPyTests = @(
+            (Join-Path $skillsFrozenRoot 'ui-ux-pro-max/scripts/tests'),
+            (Join-Path $skillsFrozenRoot 'ui-styling/scripts/tests'),
+            (Join-Path $skillsFrozenRoot 'design-system/scripts/tests/test_validate_tokens.py'),
+            (Join-Path $skillsFrozenRoot 'brand/scripts/tests/test_sync_brand_to_tokens.py')
+        )
+        foreach ($frozenTest in $frozenPyTests) {
+            if (-not (Test-Path -LiteralPath $frozenTest)) { throw "missing frozen test path $frozenTest - the Archive layout may have moved; see Archive/README.md" }
+        }
+        python -m pytest -q -p no:cacheprovider @frozenPyTests
         # The live hub copies of the design-system tests: byte-identical test
         # logic, but they run against the CURRENT layout, so a reorganized
         # directory fails here instead of passing unnoticed in the Archive.
@@ -583,7 +598,7 @@ $checkIstarFormatTuiPytest = {
     # `.venv\Scripts\python -m pip install pywinpty pyte pytest`) when it
     # exists; otherwise the system python on PATH. In CI the venv does not
     # exist, so the check SKIPs there exactly as before.
-    $skillVenvPython = Join-Path $root 'Archive/IstarFormat-Skills-frozen-2026/tui-testing/.venv/Scripts/python.exe'
+    $skillVenvPython = Join-Path $skillsFrozenRoot 'tui-testing/.venv/Scripts/python.exe'
     if (Test-Path -LiteralPath $skillVenvPython -PathType Leaf) {
         $tuiPython = $skillVenvPython
     }
@@ -603,7 +618,7 @@ $checkIstarFormatTuiPytest = {
             $global:LASTEXITCODE = 0
             return
         }
-        & $tuiPython -m pytest -q -p no:cacheprovider Archive/IstarFormat-Skills-frozen-2026/tui-testing/tests
+        & $tuiPython -m pytest -q -p no:cacheprovider (Join-Path $skillsFrozenRoot 'tui-testing/tests')
     } finally {
         $env:PYTHONDONTWRITEBYTECODE = $previousNoBytecode
     }
