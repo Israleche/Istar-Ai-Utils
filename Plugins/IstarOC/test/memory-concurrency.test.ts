@@ -73,13 +73,14 @@ export const writeFileSync: typeof fs.writeFileSync = ((path: fs.PathOrFileDescr
     assert.ok(existsSync(join(project, "inbox", "failure.md")))
     assert.ok(!existsSync(join(project, ".istar-memory.lock")))
     const lockPath = join(project, ".istar-memory.lock")
-    const holder = worker(`const fs = await import("node:fs"); fs.mkdirSync(${JSON.stringify(lockPath)}); process.send("locked"); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 6500); fs.rmdirSync(${JSON.stringify(lockPath)})`)
+    const holder = worker(`const fs = await import("node:fs"); fs.mkdirSync(${JSON.stringify(lockPath)}); process.send("locked"); const guard = setTimeout(() => process.exit(3), 20000); await new Promise((resolve) => process.once("message", resolve)); clearTimeout(guard); fs.rmdirSync(${JSON.stringify(lockPath)})`)
     await new Promise<void>((resolve, reject) => {
       holder.child.once("message", () => resolve())
       holder.child.once("exit", () => reject(new Error("lock holder exited before acquiring lock")))
     })
     await worker(`try { await m.captureMemory("project", "blocked", "protected pending operation", ${why}); process.exitCode = 1 } catch (e) { if (!String(e).includes("memory lock busy")) throw e }`).done
     assert.ok(existsSync(lockPath), "busy timeout must not remove an active lock")
+    holder.child.send("release")
     await holder.done
     assert.ok(!existsSync(lockPath))
   } finally {
