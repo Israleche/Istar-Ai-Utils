@@ -9,6 +9,8 @@ export { renderPage } from "./components/layout"
 export type { PageMeta } from "./components/layout"
 export { renderPostContent, buildJsonLd } from "./components/post"
 export { renderPostsList } from "./components/posts-list"
+export { escapeHtml } from "./components/html"
+export { postPath, pagePath } from "./components/paths"
 
 // Stylesheet source on disk, copied to public by the build engine.
 // Its public URL is CONFIG.STYLES_HREF.

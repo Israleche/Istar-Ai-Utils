@@ -13,6 +13,9 @@ import {
   renderPostsList,
   renderPostContent,
   buildJsonLd,
+  escapeHtml,
+  pagePath,
+  postPath,
 } from "../site"
 
 const OUTPUT_DIR = "./public"
@@ -45,7 +48,7 @@ async function generatePages(
 
     await fs.writeFile(
       `${OUTPUT_DIR}/${page.slug}/index.html`,
-      renderPage({ path: `/${page.slug}`, title: page.title, description: page.description }, html)
+      renderPage({ path: pagePath(page.slug), title: page.title, description: page.description }, html)
     )
   }
 }
@@ -60,7 +63,7 @@ async function generateIndividualPosts(posts: Awaited<ReturnType<typeof loadPost
       `${OUTPUT_DIR}/posts/${post.slug}/index.html`,
       renderPage(
         {
-          path: `/posts/${post.slug}`,
+          path: postPath(post.slug),
           title: post.meta.title,
           description: post.meta.description,
           ogType: "article",
@@ -82,13 +85,13 @@ async function generateSitemap(
 
   // Home (slug "") gets top priority; every other page is derived from content/pages.
   const staticUrls = pages.map((page) => ({
-    loc: page.slug ? `${CONFIG.BASE_URL}/${page.slug}` : CONFIG.BASE_URL,
+    loc: `${CONFIG.BASE_URL}${pagePath(page.slug)}`,
     priority: page.slug ? "0.6" : "1.0",
     changefreq: page.slug ? "monthly" : "weekly",
   }))
 
   const postUrls = posts.map((post) => ({
-    loc: `${CONFIG.BASE_URL}/posts/${post.slug}`,
+    loc: `${CONFIG.BASE_URL}${postPath(post.slug)}`,
     lastmod: post.meta.pubDate ? new Date(post.meta.pubDate).toISOString().split("T")[0] : now,
     priority: "0.7",
     changefreq: "monthly",
@@ -101,7 +104,7 @@ async function generateSitemap(
 ${allUrls
   .map(
     (u) => `  <url>
-    <loc>${u.loc}</loc>
+    <loc>${escapeHtml(u.loc)}</loc>
     <lastmod>${"lastmod" in u ? u.lastmod : now}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
     <priority>${u.priority}</priority>
@@ -119,16 +122,16 @@ async function generateRssFeed(posts: Awaited<ReturnType<typeof loadPosts>>) {
   const items = posts
     .slice(0, 20)
     .map((post) => {
-      const url = `${CONFIG.BASE_URL}/posts/${post.slug}`
+      const url = escapeHtml(`${CONFIG.BASE_URL}${postPath(post.slug)}`)
       const pubDate = post.meta.pubDate ? new Date(post.meta.pubDate).toUTCString() : now
       const description = post.meta.description ?? ""
       return `    <item>
-      <title><![CDATA[${post.meta.title}]]></title>
+      <title>${escapeHtml(post.meta.title)}</title>
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${pubDate}</pubDate>
-      <description><![CDATA[${description}]]></description>
-      <author>${CONFIG.AUTHOR}</author>
+      <description>${escapeHtml(description)}</description>
+      <author>${escapeHtml(CONFIG.AUTHOR)}</author>
     </item>`
     })
     .join("\n")
@@ -136,9 +139,9 @@ async function generateRssFeed(posts: Awaited<ReturnType<typeof loadPosts>>) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${CONFIG.BLOG_TITLE}</title>
-    <link>${CONFIG.BASE_URL}</link>
-    <description>${CONFIG.BLOG_SUBTITLE}</description>
+    <title>${escapeHtml(CONFIG.BLOG_TITLE)}</title>
+    <link>${escapeHtml(CONFIG.BASE_URL)}</link>
+    <description>${escapeHtml(CONFIG.BLOG_SUBTITLE)}</description>
     <language>en</language>
     <lastBuildDate>${now}</lastBuildDate>
     <atom:link href="${CONFIG.BASE_URL}/feed.xml" rel="self" type="application/rss+xml" />

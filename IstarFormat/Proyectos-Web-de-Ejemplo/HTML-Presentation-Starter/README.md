@@ -17,8 +17,8 @@ it can be opened directly and used as a starting point for a short presentation.
 ## Provenance
 
 This is a clean runnable companion to the presentation patterns in
-`../Archive/IstarFormat-Skills-frozen-2026/slides/references/html-template.md` and
-`../Archive/IstarFormat-Skills-frozen-2026/design/references/slides-html-template.md`. Those references remain
+`../../../Archive/IstarFormat-Skills-frozen-2026/slides/references/html-template.md` and
+`../../../Archive/IstarFormat-Skills-frozen-2026/design/references/slides-html-template.md`. Those references remain
 the detailed source for Chart.js, tokens, and richer slide layouts.
 
 No external image, font, chart, animation, or network dependency is used here.

@@ -6,23 +6,40 @@ import { watch } from "fs"
 // Serve draft posts when running locally
 process.env.INCLUDE_DRAFTS = "true"
 
-// Debounce function to prevent multiple rebuilds
+// Debounce rapid saves, and serialize builds: one in flight, the next queued.
 let rebuildTimeout: NodeJS.Timeout | null = null
+let buildInFlight = false
+let queuedRebuild: string | null = null
+
+const runBuild = async (filename: string) => {
+  if (buildInFlight) {
+    queuedRebuild = filename
+    return
+  }
+  buildInFlight = true
+  console.log(`\n📝 Change detected: ${filename}`)
+  console.log("🔄 Rebuilding...")
+  try {
+    await Bun.$`bun run build`
+    console.log("✅ Rebuild complete!")
+  } catch (err) {
+    console.error("❌ Rebuild failed:", err)
+  } finally {
+    buildInFlight = false
+    const next = queuedRebuild
+    queuedRebuild = null
+    if (next) await runBuild(next)
+  }
+}
+
 const debounceRebuild = (filename: string) => {
   if (rebuildTimeout) {
     clearTimeout(rebuildTimeout)
   }
-  
+
   rebuildTimeout = setTimeout(() => {
-    console.log(`\n📝 Content changed: ${filename}`)
-    console.log("🔄 Rebuilding...")
-    
-    // Rebuild the site
-    Bun.$`bun run build`.then(() => {
-      console.log("✅ Rebuild complete!")
-    }).catch((err) => {
-      console.error("❌ Rebuild failed:", err)
-    })
+    rebuildTimeout = null
+    void runBuild(filename)
   }, 300) // Wait 300ms before rebuilding
 }
 
@@ -38,20 +55,21 @@ const serverProcess = spawn("bun", ["--watch", "core/server.ts"], {
   stdio: "inherit",
 })
 
-// Watch content directory for changes
-const contentDir = "./content"
-const contentWatcher = watch(contentDir, { recursive: true }, (eventType, filename) => {
-  if (filename && filename.endsWith('.md')) {
+// Watch content (markdown) and site (presentation) for changes
+const watchers = ["./content", "./site"].map((dir) =>
+  watch(dir, { recursive: true }, (eventType, filename) => {
+    if (!filename) return
+    if (dir === "./content" && !filename.endsWith(".md")) return
     debounceRebuild(filename)
-  }
-})
+  })
+)
 
 // Handle cleanup
 process.on("SIGINT", () => {
   console.log("\n🛑 Shutting down...")
   if (rebuildTimeout) clearTimeout(rebuildTimeout)
   serverProcess.kill()
-  contentWatcher.close()
+  watchers.forEach((watcher) => watcher.close())
   process.exit(0)
 })
 

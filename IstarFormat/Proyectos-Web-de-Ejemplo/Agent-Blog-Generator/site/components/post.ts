@@ -1,5 +1,7 @@
 import { CONFIG } from "../site.config"
 import type { Post } from "../../core/content"
+import { escapeHtml } from "./html"
+import { postPath } from "./paths"
 
 export const renderPostContent = (post: Post) => {
   const { meta, html, readingTime } = post
@@ -14,13 +16,13 @@ export const renderPostContent = (post: Post) => {
     ${formattedDate ? `<time>${formattedDate}</time>` : ""}
     <span class="post-meta-sep">·</span>
     <span>${readingTime} min read</span>
-    ${tags.length ? `<span class="post-tags">${tags.map((t) => `<span class="post-tag">#${t}</span>`).join("")}</span>` : ""}
+    ${tags.length ? `<span class="post-tags">${tags.map((t) => `<span class="post-tag">#${escapeHtml(t)}</span>`).join("")}</span>` : ""}
   </div>`
 
   return `<a href="/" class="post-back">← back</a>
 <article class="post">
   <header class="post-head">
-    <h1>${meta.title}</h1>
+    <h1>${escapeHtml(meta.title)}</h1>
     ${metaLine}
   </header>
   ${html}
@@ -28,7 +30,7 @@ export const renderPostContent = (post: Post) => {
 }
 
 export const buildJsonLd = (post: Post): string => {
-  const url = `${CONFIG.BASE_URL}/posts/${post.slug}`
+  const url = `${CONFIG.BASE_URL}${postPath(post.slug)}`
   const pubDate = post.meta.pubDate ? new Date(post.meta.pubDate).toISOString() : undefined
   return JSON.stringify({
     "@context": "https://schema.org",
@@ -52,5 +54,5 @@ export const buildJsonLd = (post: Post): string => {
       "@type": "WebPage",
       "@id": url,
     },
-  })
+  }).replace(/</g, "\\u003c")
 }

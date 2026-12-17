@@ -15,7 +15,9 @@ network connection is required.
 
 ## Provenance
 
-- `tokens.css` is copied from `S:\Proyectos\IstarClaw\web\shared\tokens.css`.
+- `tokens.css` is generated from `Frontend/web/shared/tokens.css` by
+  `Frontend/scripts/sync-web-assets.mjs` (paths relative to the `IstarFormat/` repo
+  root). Do not edit the copy in this example: the sync script overwrites it.
 - `index.html`, `styles.css`, and `theme.js` are a local, static showcase.
 - The showcase has no backend, live health checks, external fonts, or production
   URLs. It is not the IstarCloud portal and must not be deployed as one.
@@ -27,7 +29,7 @@ network connection is required.
 
 | File | Purpose |
 |---|---|
-| `tokens.css` | Dark/light design tokens copied from the canonical source |
+| `tokens.css` | Dark/light design tokens regenerated from the canonical source; do not edit by hand |
 | `styles.css` | Responsive showcase layout and token-backed components |
 | `theme.js` | Accessible theme toggle; saves a preference when browser storage is available |
 | `index.html` | Buttons, cards, statuses, form controls, and data table |

@@ -1,4 +1,6 @@
 import type { Post } from "../../core/content"
+import { escapeHtml } from "./html"
+import { postPath } from "./paths"
 
 export const renderPostsList = (posts: Post[]) => {
   // Group posts by year
@@ -24,12 +26,12 @@ export const renderPostsList = (posts: Post[]) => {
             day: "numeric",
           })
           return `<li class="post-row">
-            <a href="/posts/${slug}" class="post-link">
+            <a href="${postPath(slug)}" class="post-link">
               <span class="post-arrow">→</span>
-              <span class="post-title">${meta.title}${meta.draft ? ` <span class="draft-badge">draft</span>` : ""}</span>
+              <span class="post-title">${escapeHtml(meta.title)}${meta.draft ? ` <span class="draft-badge">draft</span>` : ""}</span>
               <span class="post-meta">${formattedDate} · ${readingTime} min</span>
             </a>
-            ${meta.description ? `<p class="post-description">${meta.description}</p>` : ""}
+            ${meta.description ? `<p class="post-description">${escapeHtml(meta.description)}</p>` : ""}
           </li>`
         }).join("")}
       </ul>

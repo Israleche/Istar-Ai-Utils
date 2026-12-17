@@ -1,4 +1,5 @@
 import { CONFIG } from "../site.config"
+import { escapeHtml } from "./html"
 import { renderNavBar } from "./nav"
 
 export type PageMeta = {
@@ -26,8 +27,13 @@ export const renderPage = (meta: PageMeta, content: string) => {
     tags,
   } = meta
 
-  const fullTitle = path === "/" ? CONFIG.BLOG_TITLE : `${title} | ${CONFIG.BLOG_TITLE}`
-  const escapedDescription = description.replace(/"/g, "&quot;")
+  const fullTitle = escapeHtml(path === "/" ? CONFIG.BLOG_TITLE : `${title} | ${CONFIG.BLOG_TITLE}`)
+  const escapedDescription = escapeHtml(description)
+  const escapedCanonicalUrl = escapeHtml(canonicalUrl)
+  // One h1 per document: pages get their own heading, posts already render one.
+  const hasH1 = /<h1[\s>]/i.test(content)
+  const heading = path === "/" ? CONFIG.BLOG_TITLE : title
+  const pageHeading = hasH1 ? "" : `<h1 class="page-title">${escapeHtml(heading)}</h1>`
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -37,18 +43,18 @@ export const renderPage = (meta: PageMeta, content: string) => {
     <title>${fullTitle}</title>
     <meta name="description" content="${escapedDescription}" />
     <meta name="author" content="${CONFIG.AUTHOR}" />
-    <link rel="canonical" href="${canonicalUrl}" />
+    <link rel="canonical" href="${escapedCanonicalUrl}" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="${ogType}" />
     <meta property="og:title" content="${fullTitle}" />
     <meta property="og:description" content="${escapedDescription}" />
-    <meta property="og:url" content="${canonicalUrl}" />
+    <meta property="og:url" content="${escapedCanonicalUrl}" />
     <meta property="og:site_name" content="${CONFIG.BLOG_TITLE}" />
     <meta property="og:locale" content="en_US" />
     ${ogImage ? `<meta property="og:image" content="${ogImage}" />\n    <meta property="og:image:alt" content="${fullTitle}" />` : ""}
     ${pubDate ? `<meta property="article:published_time" content="${pubDate}" />` : ""}
-    ${ogType === "article" && tags?.length ? tags.map((t) => `<meta property="article:tag" content="${t}" />`).join("\n    ") : ""}
+    ${ogType === "article" && tags?.length ? tags.map((t) => `<meta property="article:tag" content="${escapeHtml(t)}" />`).join("\n    ") : ""}
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="${ogImage ? "summary_large_image" : "summary"}" />
@@ -89,6 +95,7 @@ export const renderPage = (meta: PageMeta, content: string) => {
       ${renderNavBar(path)}
     </header>
     <main>
+      ${pageHeading}
       ${content}
     </main>
     <footer class="site-footer">

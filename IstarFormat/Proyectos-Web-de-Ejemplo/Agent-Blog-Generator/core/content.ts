@@ -66,11 +66,17 @@ export async function loadPosts(): Promise<Post[]> {
     files.map(async (file) => {
       const { data, content } = matter.read(`${POSTS_DIR}/${file}`)
       const slug = file.replace(".md", "")
+      if (typeof data.title !== "string") throw new Error(`Missing title in ${file}`)
+      const pubDate = data.pubDate || data.date
+      const parsedDate = pubDate ? new Date(pubDate) : null
+      if (!parsedDate || Number.isNaN(parsedDate.getTime())) {
+        throw new Error(`Missing or invalid date in ${file}`)
+      }
       const html = await marked.parse(content)
       const meta: PostMeta = {
         title: data.title,
         description: data.description,
-        pubDate: data.pubDate || data.date,
+        pubDate: parsedDate.toISOString(),
         tags: Array.isArray(data.tags) ? data.tags : [],
         draft: Boolean(data.draft),
       }
