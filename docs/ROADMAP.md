@@ -57,6 +57,8 @@ Al cerrar una tarea: marcar ☑ solo tras su verificación de cierre y anotar fe
 
 - ☑ Discrepancia de licencia de `styling` resuelta y registro anterior corregido (2026-12-16): la carpeta vendoriza `ui-styling` de `mrgoonie/claudekit-skills` (MIT declarado) e incluye `references/canvas-design-system.md` adaptado de `canvas-design` de `anthropics/skills` (Apache-2.0, «Copyright 2026 Anthropic, PBC.» declarado en su LICENSE upstream). Fix aplicado: `styling/NOTICE` nuevo con la atribución (claudekit MIT, referencia Apache de Anthropic, bases shadcn/ui+Tailwind+Radix MIT) y nota de licencia en `styling/SKILL.md`; `LICENSE.txt` heredado se conserva. Corrección honesta del registro: los 6 textos Apache mapeados SÍ incluyen la línea del titular (`claude-api/LICENSE.txt:190` etc.), coincidente con su upstream; el bullet previo que decía «sin titular» era erróneo en ese punto (el único sin titular es el de `styling`, ya atribuido por NOTICE). Los `__pycache__` de la carpeta son untracked (0 trackeados).
 
+- ☑ Procedencia de las 5 skills pendientes resuelta (2026-12-16): el owner declaró que `cli-delegation`, `decision-support`, `gda`, `latex-academic` y `web-research` son contenido propio del hub → reclasificadas de «sin procedencia» a hub-authored en `Skills/README.md` (cuenta 9→14 propias), sin añadirles licencia de terceros. Con esto no queda ningún grupo de procedencia pendiente de decisión externa: 20 skills con licencia declarada (10 parcialmente), 14 propias, 3 con origen conocido sin licencia vendorizada (anti-slop MIT verificado; `skill-authoring` cita SkillOpt).
+
 ## Roadmap por fases
 
 | ID | Fase | Tarea | Estado | Verificación de cierre |
