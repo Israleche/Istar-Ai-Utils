@@ -69,6 +69,8 @@ Al cerrar una tarea: marcar ☑ solo tras su verificación de cierre y anotar fe
 
 - ☑ Residual «EOL mixtos» cerrado como verificado negativo (2026-12-16): los 37 ficheros trackeados con EOL mixto lo son SOLO en el working tree (artefacto local de checkout/edición con `core.autocrlf=true`); medido sobre el contenido del índice (`git cat-file blob :<path>`): **0/37 mixtos**, y `.gitattributes:3-9` (`* text=auto`; `eol=CRLF` para ps1/psm1/md/txt/csv/json) ya define la representación canónica. No se ejecutó rewrite masivo: no cambiaría nada commiteado y solo generaría ruido de diff. Queda retirado de los residuales abiertos.
 
+- ☑ Test del checker de contraste de antislop-human (2026-12-16): `Skills/antislop-human/tests/test_contrast_check.py` nuevo (11 tests stdlib sobre `parse_hex`/`parse_pairing` con formas válidas y rechazos, `linearize` en sus dos ramas, `luminance` en negro/blanco, y `contrast_ratio` contra los valores de referencia WCAG: negro/blanco 21:1, mismo color 1:1, `#767676` sobre blanco ≈4,54, simetría; más `parse_reference_rows` con fila rota descartada y corte fuera de tabla, y presencia del `SKILL.md` junto al script). Cableado al check pytest vivo de `-Only istarformat`; `-Full` 21/21 con la corrida viva en 108 passed. Candidatos stdlib de antislop-pixel aún sin test (gate.py, spec.py, doctor.py, freeze.py): `scripts/antislop-pixel` no está en el gate vivo → se dejan con el mismo criterio (test si se toca su código), sin añadirlos ahora.
+
 ## Roadmap por fases
 
 | ID | Fase | Tarea | Estado | Verificación de cierre |
