@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
-import json
 import math
+from pathlib import Path
 
 import pytest
 
 from istar_neuron.architectures.config import ConfigValidationError, ModelConfig
 from istar_neuron.architectures.counting import count_parameters, non_embedding_parameters
-from istar_neuron.data.manifest import Manifest, ManifestError, ShardRecord, mix_weights_by_stage
+from istar_neuron.data.manifest import (
+    Manifest,
+    ManifestError,
+    ShardRecord,
+    main,
+    mix_weights_by_stage,
+)
 from istar_neuron.data.pipeline import (
     NearDeduper,
     estimate_jaccard,
@@ -203,6 +209,14 @@ class TestYamlParser:
         with pytest.raises(ConfigError):
             parse_yaml("key without colon\n")
 
+    def test_tab_indentation_rejected(self) -> None:
+        with pytest.raises(ConfigError, match="tabs are not allowed"):
+            parse_yaml("model:\n\tname: demo\n")
+
+    def test_sequence_items_with_colons_stay_scalars(self) -> None:
+        parsed = parse_yaml("urls:\n  - https://example.com/x\n  - C:\\data\n  - key: value\n")
+        assert parsed["urls"] == ["https://example.com/x", "C:\\data", {"key": "value"}]
+
 
 # --------------------------------------------------------------------------- #
 # Data pipeline
@@ -319,6 +333,65 @@ class TestManifest:
         weights = mix_weights_by_stage(self._manifest(), stage="pretrain")
         assert math.isclose(sum(weights.values()), 1.0)
         assert weights == {"a": 1.0}
+
+    def test_mix_weights_partial_overrides_sum_to_one(self) -> None:
+        manifest = Manifest(
+            name="mix",
+            shards=[
+                ShardRecord(
+                    name="a",
+                    source="s3://a",
+                    license="MIT",
+                    sha256="0" * 64,
+                    tokens=100,
+                    mix_weight=0.5,
+                ),
+                ShardRecord(
+                    name="b",
+                    source="s3://b",
+                    license="MIT",
+                    sha256="1" * 64,
+                    tokens=100,
+                    mix_weight=0.0,
+                ),
+                ShardRecord(
+                    name="c",
+                    source="s3://c",
+                    license="MIT",
+                    sha256="2" * 64,
+                    tokens=50,
+                    mix_weight=0.25,
+                ),
+            ],
+        )
+        weights = mix_weights_by_stage(manifest)
+        assert math.isclose(sum(weights.values()), 1.0)
+        assert weights["b"] == 0.0
+        assert math.isclose(weights["a"], 0.5 / 0.75)
+        assert math.isclose(weights["c"], 0.25 / 0.75)
+
+    def test_mix_weights_without_overrides_falls_back_to_tokens(self) -> None:
+        manifest = Manifest(
+            name="tokens",
+            shards=[
+                ShardRecord(name="a", source="s3://a", license="MIT", sha256="0" * 64, tokens=300),
+                ShardRecord(name="b", source="s3://b", license="MIT", sha256="1" * 64, tokens=100),
+            ],
+        )
+        weights = mix_weights_by_stage(manifest)
+        assert math.isclose(sum(weights.values()), 1.0)
+        assert math.isclose(weights["a"], 0.75)
+        assert math.isclose(weights["b"], 0.25)
+
+    def test_cli_main_reports_manifest(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        path = tmp_path / "manifest.json"
+        path.write_text(self._manifest().to_json(), encoding="utf-8")
+        assert main([str(path), "--stage", "pretrain"]) == 0
+        output = capsys.readouterr().out
+        assert "test: 2 shards, 4000 tokens" in output
+        assert "mix a: 1.0000" in output
 
 
 # --------------------------------------------------------------------------- #

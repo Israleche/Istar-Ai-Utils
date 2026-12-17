@@ -28,8 +28,9 @@ checkpoints/
 *.pt
 *.pth
 
-# Data (shards, corpora and manifests derived from them)
-data/
+# Data (shards, corpora and manifests derived from them). Anchored to the
+# repository root so that package/script directories named data/ stay tracked.
+/data/
 *.jsonl.zst
 *.arrow
 

@@ -23,6 +23,7 @@ mis-parsing.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +42,10 @@ _TRUE = {"true", "yes", "on"}
 _FALSE = {"false", "no", "off"}
 _NULL = {"null", "none", "~"}
 _BLOCK_SCALARS = {">", ">-", ">+", "|", "|-", "|+"}
+# "- key: value" is a mapping item only when the first colon ends a key, i.e.
+# it is followed by whitespace or end of line.  "- https://x" and "- C:\data"
+# stay scalars.
+_INLINE_MAPPING_ITEM = re.compile(r"^[^:\s][^:]*:(?:\s|$)")
 
 
 def _parse_scalar(raw: str) -> Any:
@@ -147,10 +152,11 @@ def _tokenize(text: str) -> list[tuple[int, str]]:
             continue
         if without_comment.strip() in {"---", "..."}:
             continue
-        indent = len(without_comment) - len(without_comment.lstrip(" "))
-        if "\t" in without_comment[:indent]:
+        content = without_comment.lstrip()
+        leading = without_comment[: len(without_comment) - len(content)]
+        if "\t" in leading:
             raise ConfigError(f"line {number}: tabs are not allowed for indentation")
-        tokens.append((indent, without_comment.strip()))
+        tokens.append((len(leading), content))
     return tokens
 
 
@@ -183,7 +189,7 @@ def _parse_sequence(
                 value = None
             items.append(value)
             continue
-        if ":" in remainder and not remainder.startswith(("[", "{", '"', "'")):
+        if _INLINE_MAPPING_ITEM.match(remainder) and not remainder.startswith(("[", "{", '"', "'")):
             # Inline first key of a mapping item: "- key: value".
             synthetic = [(current_indent + 2, remainder)]
             end = index
