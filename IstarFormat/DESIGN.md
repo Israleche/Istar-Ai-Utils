@@ -163,7 +163,7 @@ Three surface levels only, never more than three visible at once:
 
 1. Canvas (`bg`) with a very diluted pastel aurora (radial gradients only, no blur filter).
 2. Surface (`surface-1` + 1px `line` + `shadow-2`) for cards, tables, lists.
-3. Floating (`surface-2` or `glass` + backdrop blur 14px saturate 1.2 + `shadow-3`) for modals, command palette, sidebar, topbar.
+3. Floating (`surface-2` or `glass` + backdrop blur `--blur-glass` (16px) saturate 1.2 + `shadow-3`) for modals, command palette, sidebar, topbar.
 
 Glass is only for floating layers; never on dense lists or repeated cards (backdrop-filter per frame is expensive). Long internally scrolling content never sits inside glass.
 

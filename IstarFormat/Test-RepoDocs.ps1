@@ -164,6 +164,10 @@ $legacyPatterns = @(
     "Istar's Format Example", 'Ejemplo_De_Formato', 'Format Example.ps1',
     'Proyectos PS1 de Ejemplo'
 )
+# Section 9 additionally guards the bare spaced folder name (AGENTS.md §5).
+# Kept out of $legacyPatterns because section 3 also scans the historical
+# CHANGELOG.md, which legitimately records that old name.
+$legacyCodePatterns = @($legacyPatterns + 'Proyectos de Ejemplo')
 foreach ($rel in $strict) {
     $full = Join-Path $RepoRoot $rel
     Test-Check "no-legacy: $rel" {
@@ -248,7 +252,7 @@ $codeFiles += Get-ChildItem -LiteralPath $SkillsFrozenRoot -Recurse -File |
         $_.FullName -notmatch '[\\/](node_modules|__pycache__|\.pytest_cache|\.venv)[\\/]'
     }
 Test-Check 'legacy-code: none' {
-    $null -eq ($codeFiles | Select-String -Pattern $legacyPatterns -SimpleMatch)
+    $null -eq ($codeFiles | Select-String -Pattern $legacyCodePatterns -SimpleMatch)
 }.GetNewClosure()
 
 # --- 10. Docs carry no BOM (only .ps1 is UTF-8 with BOM, per AGENTS.md §3) --

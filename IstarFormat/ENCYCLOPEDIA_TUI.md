@@ -13,8 +13,9 @@ load-when: al construir o modificar una TUI, panel, progress bar o banner
 > reason about portability without running the script.
 
 This document is the companion reference for the house templates in
-`Proyectos-PS1-de-Ejemplo/` — `Istar-Pack.ps1` (primary template) and
-`Spicetify_Manager.ps1` (second example). The templates implement the core
+`Proyectos-PS1-de-Ejemplo/` — `Istar-Pack.ps1` (full style reference) and
+`Spicetify_Manager.ps1` (second example); template choice for a new script:
+`AGENTS.md` §2. The templates implement the core
 of what is described here (box system, status helpers, progress, spinners,
 menus, settings); the gallery rows (§2.4 candidates, §7, §8) are opt-in
 vocabularies you add via §10. This document is the canonical visual

@@ -39,7 +39,7 @@ When the web contradicts your memory on versions or APIs, **the web wins** (see 
 | `Proyectos-Web-de-Ejemplo/` | Static HTML examples plus licensed Vite, Astro, and agent-oriented blog project snapshots | small–medium | Runnable references; see per-project runtime and asset notes |
 | `Proyectos-Web-de-Ejemplo/Istar-Design-Lab/` | Runnable provisional identity lab: seven hash-routed surfaces (presentation, Claw, Cloud, components, motion, materials, creative) with a local whitelist server | medium | Copying/adapting an experimental pattern: read first the "Mapa para agentes" in its `README.md`, then one surface card — do not read the whole lab |
 | `Frontend/README.md` | Vendored Cloud design-system snapshot, executable tokens, components, a11y and routes | ~2 KB | Cloud-related work; verify against the target product |
-| `Proyectos-PS1-de-Ejemplo/` | `Mini-Tui-Starter.ps1` (~770-line skeleton; starting point) + `Agent-Tui.ps1` (fullscreen opencode clone ~1300) + `Istar-Pack.ps1` (full reference) + `Spicetify_Manager.ps1` + `Istar-Ecosystem.ps1` (shared theme contract) | large | As a base for new `.ps1` files |
+| `Proyectos-PS1-de-Ejemplo/` | `Mini-Tui-Starter.ps1` (~770-line skeleton) + `Agent-Tui.ps1` (fullscreen opencode clone ~1300) + `Istar-Pack.ps1` (full reference) + `Spicetify_Manager.ps1` + `Istar-Ecosystem.ps1` (shared theme contract) | large | As a base for new `.ps1` files |
 | `llms.txt` | Machine-readable repo index | ~5 KB | Fallback for crawlers without AGENTS.md |
 | `CHANGELOG.md` | Repo history | ~19 KB | Seeing what changed between versions |
 | `Test-RepoDocs.ps1` | Self-check: frontmatter, legacy refs, PS1 parse, abecedario anchors, TUI sections, web docs | ~13 KB | After editing docs/examples (exit 0/1) |
@@ -48,7 +48,7 @@ When the web contradicts your memory on versions or APIs, **the web wins** (see 
 
 | Task | Load (in order) | Skip |
 |------|-----------------|------|
-| New `.ps1` file | `Mini-Tui-Starter.ps1` (copy it whole) → `Code Format Standards.md` → `Istar-Pack.ps1` only for dual-mode menu, spinners, or themes | Full encyclopedias |
+| New `.ps1` file | **Template decision (canonical; other docs point here):** `Mini-Tui-Starter.ps1` is the starting skeleton (copy it whole); `Istar-Pack.ps1` is the full style reference, load it only for advanced patterns (dual-mode menu, spinners, themes). Then `Code Format Standards.md`. | Full encyclopedias |
 | TUI / panel / progress bar | `ENCYCLOPEDIA_TUI.md` matching § + `ABECEDARIO_ASCII.txt` for banners | `ENCYCLOPEDIA_STACK.md` |
 | ASCII banner | `ABECEDARIO_ASCII.txt` (first 25 lines explain usage) | Everything else |
 | Design / UI / landing / dashboard | `Web/README.md` → `DESIGN_STACKS.md` → local data (snapshot): `../Archive/IstarFormat-Skills-frozen-2026/README.md`; live runtime skills (curated): `../Skills/` → 1 relevant skill | TUI, stack |
@@ -95,7 +95,7 @@ Apply these whenever generating, editing, or reviewing any UI, page, deck, or us
 Old documents reference `<projects dir>/Istar's Format Example` (apostrophe name, no longer exists), `Proyectos de Ejemplo/` and `Proyectos PS1 de Ejemplo/` (spaced variant; both renamed to `Proyectos-PS1-de-Ejemplo/`).
 The current canonical root is the folder containing this file. Use **relative paths**; absolute `<drive>:\…` paths are local history only.
 `Test-RepoDocs.ps1` §9 fails on any of these strings inside `.py`/`.ps1`/`.cjs`/`.js` — it is the check that keeps test suites pointing at the real folder.
-`Format Example.ps1` has been missing since the v2.0.0 cleanup — the skeleton to start from is `Proyectos-PS1-de-Ejemplo/Mini-Tui-Starter.ps1`, and `Istar-Pack.ps1` is the full style reference.
+`Format Example.ps1` has been missing since the v2.0.0 cleanup; the current template decision lives in §2.
 
 ## 6. Official remote installers exception
 

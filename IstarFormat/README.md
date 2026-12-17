@@ -31,7 +31,7 @@ version: 4.14.0
 | `Proyectos-Web-de-Ejemplo/README.md` | Static HTML examples and licensed upstream Vite/Astro/blog-generator snapshots | A runnable starting point; follow each project's runtime and license notes |
 | `Frontend/README.md` | Vendored IstarClaw design system and frontend references (tokens, components, a11y, routes) | Building any Istar frontend |
 | `TUI_SURVEY.md` | Professional TUI map + portable top-10 | Choosing a new pattern |
-| `Skills/README.md` | Index of 20 local skills (design, UI, components, motion, React, TUI testing) | Choosing a skill |
+| `../Archive/IstarFormat-Skills-frozen-2026/README.md` | Index of the 20 frozen local skills (design, UI, components, motion, React, TUI testing); live hub skills: `../Skills/README.md` | Choosing a skill |
 | `Proyectos-PS1-de-Ejemplo/README.md` | PowerShell examples index (`Mini-Tui-Starter.ps1`, `Agent-Tui.ps1`, `Istar-Pack.ps1`, `Spicetify_Manager.ps1`, `Istar-Ecosystem.ps1`) | As a template for new scripts |
 | `llms.txt` | Machine-readable repo index | Crawlers without AGENTS.md |
 | `.kilorules` | Kilo Code legacy shim (delegates to `AGENTS.md`) | — |
@@ -42,10 +42,10 @@ version: 4.14.0
 1. Read AGENTS.md                 → what to load for your task (minimal load)
 2. Read Code Format Standards.md  → understand what rules
 3. Per task:
-   - New .ps1      → Proyectos-PS1-de-Ejemplo/ (Istar-Pack.ps1 as template)
+   - New .ps1      → Proyectos-PS1-de-Ejemplo/ (template routing: AGENTS.md §2)
    - TUI/banner    → ENCYCLOPEDIA_TUI.md + ABECEDARIO_ASCII.txt
-   - Design/UI     → Web/README.md → DESIGN_STACKS.md → Skills/<skill>/SKILL.md
-   - Web app/site  → Web/README.md → Frontend/docs/WEB-DESIGN-SYSTEM.md → ENCYCLOPEDIA_WEB.md § → Stack-Web.md
+   - Design/UI     → Web/README.md → DESIGN_STACKS.md → ../Archive/IstarFormat-Skills-frozen-2026/README.md (frozen index) → ../Skills/<skill>/SKILL.md (live)
+   - Web app/site  → Web/README.md → DESIGN.md (normative) → ENCYCLOPEDIA_WEB.md § → Stack-Web.md
    - Stack         → Stack-IstarClaw.md → target repo's current AGENTS.md/manifests; encyclopedias are historical
 4. Write your code                → following exactly the above
 ```

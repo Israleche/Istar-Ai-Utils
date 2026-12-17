@@ -35,9 +35,10 @@ not application code to copy wholesale.
 - Empty, loading, error and degraded states exist before a view is "done".
 - A token change propagates to every generated copy in the same session.
 
-Source: `S:\Proyectos\IstarClaw\docs\WEB-DESIGN-SYSTEM.md` and related files,
-vendored 2026-11-20. IstarClaw remains the product where the system is applied;
-this copy is a product-specific reference, not a default for unrelated projects.
+Source: `docs/WEB-DESIGN-SYSTEM.md` in the sibling IstarClaw repository (conceptual
+relative path `../IstarClaw`) and related files, vendored 2026-11-20. IstarClaw
+remains the product where the system is applied; this copy is a product-specific
+reference, not a default for unrelated projects.
 
 **HISTÓRICO — Resolved 2026-12-08:** the v2.1 document lists a lavender
 accent (`#B7ACDF` dark, `#5F5887` light); that lavender palette is the

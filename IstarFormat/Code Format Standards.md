@@ -15,14 +15,14 @@ supersedes: versiones con wrapper PowerShell y rutas <projects dir>/Istar's Form
 
 | # | Archivo | Propósito | Acción |
 |---|---------|-----------|--------|
-| 1 | `Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1` | **Referencia principal de estilo** PowerShell (implementación real, ~2.150 líneas) | ESTUDIAR como referencia de patrones. Catálogo de helpers en `Proyectos-PS1-de-Ejemplo/README.md`; contrato copiable en `ENCYCLOPEDIA_TUI.md` §12–§13. Para un script nuevo, partir de `Mini-Tui-Starter.ps1` |
+| 1 | `Proyectos-PS1-de-Ejemplo/Istar-Pack.ps1` | **Referencia principal de estilo** PowerShell (implementación real, ~2.150 líneas) | ESTUDIAR como referencia de patrones. Catálogo de helpers en `Proyectos-PS1-de-Ejemplo/README.md`; contrato copiable en `ENCYCLOPEDIA_TUI.md` §12–§13. Para un script nuevo, ver la decisión de plantilla en `AGENTS.md` §2 |
 | 2 | `ENCYCLOPEDIA_TUI.md` | Estándares de documentación y patrones TUI | LEER para reglas de presentación |
 | 3 | `ABECEDARIO_ASCII.txt` | Estándares de texto y caracteres para banners | LEER primero si hay banner |
 | 4 | `Proyectos-PS1-de-Ejemplo/Spicetify_Manager.ps1` | Segundo ejemplo real de TUI | ANALIZAR para patrones prácticos |
 | 5 | `Proyectos-PS1-de-Ejemplo/` (carpeta) | Ejemplos adicionales | EXPLORAR según patrón necesario |
 
 > Histórico: `Format Example.ps1` (template anterior) está extraviado desde la
-> limpieza v2.0.0. `Istar-Pack.ps1` es el PRIMARY vigente hasta su restauración.
+> limpieza v2.0.0; la decisión de plantilla vigente está en `AGENTS.md` §2.
 
 ## Workflow obligatorio
 

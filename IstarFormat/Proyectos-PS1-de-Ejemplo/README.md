@@ -1,6 +1,6 @@
 ---
 title: Proyectos-PS1-de-Ejemplo — Índice
-description: Ejemplos reales de TUI PowerShell. Istar-Pack.ps1 es el template primario vigente.
+description: Ejemplos reales de TUI PowerShell. Plantilla de arranque y referencia: ver ../AGENTS.md §2.
 ---
 
 # Proyectos-PS1-de-Ejemplo — Índice
@@ -12,7 +12,7 @@ description: Ejemplos reales de TUI PowerShell. Istar-Pack.ps1 es el template pr
 | Archivo | Líneas | Qué es | Úsalo como… |
 |---------|--------|--------|-------------|
 | `Istar-Ecosystem.ps1` | ~150 | Contrato de tema compartido (`$HOME/.istar/ecosystem.json`, set canónico de 6 + aliases + helpers `Get/Set-IstarEcosystemTheme`) | **Copia el bloque `ECO` verbatim** a tu script (single-file, sin dot-source). Detalle en `../ENCYCLOPEDIA_TUI.md` §14.1 |
-| `Mini-Tui-Starter.ps1` | ~780 | Esqueleto (UTF-8 con BOM): bootstrap + crash trap, VT gateado (§1b), `-Level`, paleta/box, status + `Write-Question`, menú dual-mode (§8), permiso triple + diff (§8b), spinner + progreso live + summary, banner art con FadeIn, settings; redraw en limpio interactivo, pipeado intacto. **Sigue el tema del ecosistema** (solo lectura) | **Punto de partida para scripts nuevos** (cópialo y construye encima) |
+| `Mini-Tui-Starter.ps1` | ~770 | Esqueleto (UTF-8 con BOM): bootstrap + crash trap, VT gateado (§1b), `-Level`, paleta/box, status + `Write-Question`, menú dual-mode (§8), permiso triple + diff (§8b), spinner + progreso live + summary, banner art con FadeIn, settings; redraw en limpio interactivo, pipeado intacto. **Sigue el tema del ecosistema** (solo lectura) | **Punto de partida para scripts nuevos** (cópialo y construye encima) |
 | `Agent-Tui.ps1` | ~1300 | Clon demo estilo opencode con motor fullscreen real: alt-screen + diff por fila, loop por ticks, typeahead, turnos `#N`, word-wrap, overlays, sesiones, temas, streaming | **Ver §18-§19** de la enciclopedia |
 | `Istar-Pack.ps1` | ~2.200 | Setup de terminal one-shot con multi-tema (6 temas Oh My Posh, autodetección PS 5.1/7+). **Publica cada pick al ecosistema** | Referencia completa (menú dual-mode, spinners, temas) |
 | `Spicetify_Manager.ps1` | ~2.650 | Manager de Spicetify/Spotify con catálogo online, marketplace y self-update. **Set TUI = canónico de 6 + aliases legacy** | Patrones adicionales (comparar contra Istar-Pack ante dudas) |
@@ -58,5 +58,4 @@ spinners, temas), porta desde `Istar-Pack.ps1`:
 ```
 
 Histórico: el template anterior está extraviado desde la limpieza
-v2.0.0 (ver `../../Code Format Standards.md`). Hasta su restauración,
-`Istar-Pack.ps1` es la referencia primaria.
+v2.0.0; la decisión de plantilla vigente está en `../AGENTS.md` §2.

@@ -163,8 +163,9 @@ mutations, CSP, rate/size limits, and SSRF controls where applicable.
 - Start with `Web/README.md` for local design references, examples, provenance,
   and host-provided MCP/browser tools.
 - Runnable offline examples: `Proyectos-Web-de-Ejemplo/`.
-- The global-skill snapshots under `Skills/` are static; verify current library
-  APIs upstream. Component-source skills do not include those component packages.
+- The frozen skill snapshots under `../Archive/IstarFormat-Skills-frozen-2026/`
+  are static; verify current library APIs upstream. Component-source skills do
+  not include those component packages.
 - For IstarClaw, use the target checkout's `AGENTS.md` and manifests. The
   static portal, API panel, Tauri React renderer, and Player are separate
   surfaces with different stacks.
