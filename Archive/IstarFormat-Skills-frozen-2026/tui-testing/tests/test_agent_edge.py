@@ -127,12 +127,23 @@ def test_abort_midstream():
     _spawn(d)
     try:
         d.wait_for(r"tab complete", timeout=30)
-        d.send(f"tell me a story{ENTER}")
-        # The turn is fast now (~1.5s): Esc must land DURING it, so send
-        # immediately after the spinner appears (no settle sleep).
-        d.wait_for(r"Thinking", timeout=15)
-        d.send(ESC)
-        d.wait_for(r"interrupted", timeout=15)
+        # The turn is fast (~1.5-2s): Esc must land DURING it, so send it
+        # immediately after the spinner appears (no settle sleep). Under load
+        # the turn can finish before Esc lands (observed once in -Full, once in
+        # a 20x isolated loop), so retry a fresh turn a bounded number of times
+        # instead of failing on scheduling noise; the interrupt assertion stays.
+        interrupted = False
+        for _attempt in range(3):
+            d.send(f"tell me a story{ENTER}")
+            d.wait_for(r"Thinking", timeout=15)
+            d.send(ESC)
+            try:
+                d.wait_for(r"interrupted", timeout=15)
+                interrupted = True
+                break
+            except TimeoutError:
+                d.wait_for(r"· #", timeout=15)  # turn finished: wait for its meta line
+        assert interrupted, "Esc never interrupted a turn in 3 attempts"
         d.send(f"/exit{ENTER}")
         d.wait_for(r"Bye\.", timeout=10)
     finally:
