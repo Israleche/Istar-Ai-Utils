@@ -59,6 +59,8 @@ Al cerrar una tarea: marcar ☑ solo tras su verificación de cierre y anotar fe
 
 - ☑ Procedencia de las 5 skills pendientes resuelta (2026-12-16): el owner declaró que `cli-delegation`, `decision-support`, `gda`, `latex-academic` y `web-research` son contenido propio del hub → reclasificadas de «sin procedencia» a hub-authored en `Skills/README.md` (cuenta 9→14 propias), sin añadirles licencia de terceros. Con esto no queda ningún grupo de procedencia pendiente de decisión externa: 20 skills con licencia declarada (10 parcialmente), 14 propias, 3 con origen conocido sin licencia vendorizada (anti-slop MIT verificado; `skill-authoring` cita SkillOpt).
 
+- ☑ Smoke test del núcleo de `claude-api` (2026-12-16): `Skills/claude-api/shared/preserved-thinking-migration/test_prefix_diff.py` nuevo (16 tests stdlib sobre la vista canónica `canon_blocks`/`canon_tool_entry`, fingerprint `fp`, atribución `attribute`/`diff_system`/`diff_tools` y `is_compaction_request`) cableado al check pytest vivo de `-Only istarformat` en `scripts/verify.ps1`. Reduce el residual «parsers grandes de claude-api sin test»: queda `drop_block_probe.py` (1065+ líneas, requiere replay contra API) sin cobertura → trigger sin cambio para él.
+
 ## Roadmap por fases
 
 | ID | Fase | Tarea | Estado | Verificación de cierre |
