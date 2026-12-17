@@ -79,6 +79,8 @@ Al cerrar una tarea: marcar ☑ solo tras su verificación de cierre y anotar fe
 
 - ☑ Rutas del Archive con fuente única en `verify.ps1` (2026-12-16): `$skillsFrozenRoot` definido una sola vez (`scripts/verify.ps1:177`, `Join-Path $root 'Archive/IstarFormat-Skills-frozen-2026'`) y consumido por el lint ruff, los 4 destinos de pytest del snapshot, el intérprete del venv de tui y su directorio de tests; los destinos de pytest se construyen como array derivado con guarda explícita (`Test-Path` por ruta → throw nombrándola y remitiendo a `Archive/README.md` si el layout se mueve). Probe de la guarda con root falso: throw esperado, exit 1. Sin literales repetidos de la ruta en código (solo quedan menciones en prosa de comentarios). `-Full` 21/21 exit 0.
 
+- ☑ Convención `$LASTEXITCODE` y mensajes duplicados cerrados en `verify.ps1` (2026-12-16): tres helpers únicos junto a `Invoke-Check` (`Assert-Uv` para uv/uvx con su mensaje por herramienta, `Assert-LastExit -What` que falla con contexto, `Invoke-WithoutBytecode` que fija/restaura `PYTHONDONTWRITEBYTECODE`), adoptados en los 5 sitios de uv/uvx y los 3 bloques de bytecode (los mensajes ya solo existen dentro de los helpers: grep = 1 definición cada uno). Hueco real cerrado además del cosmético: el nivel istarformat corre DOS pytest en un mismo cuerpo y el segundo enmascaraba el fallo del primero en el `$LASTEXITCODE` compartido → `Assert-LastExit` tras cada uno. Probe ejecutado sobre el código real del helper: sin assert el check vería `0` (verde falso) tras el segundo comando; con assert lanza «first pytest failed (exit code 1)». Parser 0 errores; `-Full` 21/21 exit 0.
+
 ## Roadmap por fases
 
 | ID | Fase | Tarea | Estado | Verificación de cierre |
