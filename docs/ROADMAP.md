@@ -61,6 +61,8 @@ Al cerrar una tarea: marcar ☑ solo tras su verificación de cierre y anotar fe
 
 - ☑ Smoke test del núcleo de `claude-api` (2026-12-16): `Skills/claude-api/shared/preserved-thinking-migration/test_prefix_diff.py` nuevo (16 tests stdlib sobre la vista canónica `canon_blocks`/`canon_tool_entry`, fingerprint `fp`, atribución `attribute`/`diff_system`/`diff_tools` y `is_compaction_request`) cableado al check pytest vivo de `-Only istarformat` en `scripts/verify.ps1`. Reduce el residual «parsers grandes de claude-api sin test»: queda `drop_block_probe.py` (1065+ líneas, requiere replay contra API) sin cobertura → trigger sin cambio para él.
 
+- ☑ Test del validador HTML de design-system (2026-12-16): `Skills/design-system/references/tokens/scripts/tests/test_html_token_validator.py` nuevo (12 tests sobre `validate_html`/`validate_file`/helpers: import de tokens obligatorio, hex en `<style>` = error, `<script>`/URL externa/brand-rgba/fallback `var()` permitidos, rgba ajeno e inline style flaggeados, aviso de bajo uso de tokens, `is_inside_block`/`is_allowed_rgba`/`get_context`). Se ejecuta en el check pytest vivo de `-Only istarformat` sin tocar `verify.ps1` (el directorio ya estaba cableado). `-Full` 21/21 con la corrida viva en 89 passed. Residuales del mapa original que siguen sin test: `drop_block_probe.py` (requiere replay contra la API), `evaluation.py` (mcp), `gif_builder.py`, `with_server.py` → mismo trigger (próximo cambio en ellos) sin reapertura.
+
 ## Roadmap por fases
 
 | ID | Fase | Tarea | Estado | Verificación de cierre |
