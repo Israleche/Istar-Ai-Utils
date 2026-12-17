@@ -556,6 +556,10 @@ $checkIstarFormatPytest = {
             throw 'pytest is not available for the python on PATH - CI installs it with `python -m pip install pytest` before this step; install it the same way and retry'
         }
         python -m pytest -q -p no:cacheprovider Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/scripts/tests Archive/IstarFormat-Skills-frozen-2026/ui-styling/scripts/tests Archive/IstarFormat-Skills-frozen-2026/design-system/scripts/tests/test_validate_tokens.py Archive/IstarFormat-Skills-frozen-2026/brand/scripts/tests/test_sync_brand_to_tokens.py
+        # The live hub copies of the design-system tests: byte-identical test
+        # logic, but they run against the CURRENT layout, so a reorganized
+        # directory fails here instead of passing unnoticed in the Archive.
+        python -m pytest -q -p no:cacheprovider Skills/design-system/references/tokens/scripts/tests Skills/design-system/references/brand/scripts/tests Skills/design-system/references/styling/scripts/tests
     } finally {
         $env:PYTHONDONTWRITEBYTECODE = $previousNoBytecode
     }
