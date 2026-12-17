@@ -438,11 +438,13 @@ $checkSecret = {
             continue
         }
         foreach ($match in $sweepMatches) {
-            $isKnownFake = $false
-            foreach ($knownFake in $knownFakes) {
-                if ($match.Line -match [regex]::Escape($knownFake)) { $isKnownFake = $true; break }
-            }
-            if ($isKnownFake) { continue }
+            # Suppress only when EVERY matched value is exactly a documented
+            # fake: a line that merely contains a known fake must still fail
+            # for any other secret-shaped value co-located on it. Re-run the
+            # regex on the line: Select-String's MatchInfo.Matches can expose
+            # only the first match of a line.
+            $unknown = @([regex]::Matches($match.Line, $patterns) | Where-Object { $knownFakes -notcontains $_.Value })
+            if ($unknown.Count -eq 0) { continue }
             $hits.Add($match.Path)
         }
     }
