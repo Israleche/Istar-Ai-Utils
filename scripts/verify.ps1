@@ -183,8 +183,13 @@ function Invoke-Check {
     Write-Host ("[{0}] START {1}" -f $started.ToString('HH:mm:ss'), $Name)
     $global:LASTEXITCODE = 0
     try {
-        & $Action
+        $output = & $Action
         if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
+        # A body that returns a boolean $false without throwing must fail the
+        # check: silence is not success. Other output objects stay ignored.
+        if (@($output | Where-Object { $_ -is [bool] -and -not $_ }).Count -gt 0) {
+            throw 'check body returned $false'
+        }
         $results.Add([pscustomobject]@{
             Check   = $Name
             Status  = 'PASS'
