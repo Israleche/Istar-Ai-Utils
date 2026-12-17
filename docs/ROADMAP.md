@@ -65,6 +65,8 @@ Al cerrar una tarea: marcar ☑ solo tras su verificación de cierre y anotar fe
 
 - ☑ Test del helper de servidores de webapp-testing (2026-12-16): `Skills/webapp-testing/scripts/tests/test_with_server.py` nuevo (8 tests con servidor falso en temp apagado por fichero centinela: `is_server_ready` true con socket escuchando y false respetando el timeout corto, comando tras servidor listo con salida y limpieza, propagación del exit code del comando (7), dos servidores ambos listos, rechazo de conteos --server/--port desajustados, rechazo sin comando, y fallo de servidor que nunca escucha sin ejecutar el comando). Cableado al check pytest vivo de `-Only istarformat` en `scripts/verify.ps1`; `-Full` 21/21 con la corrida viva en 97 passed. Residuales del mapa original que siguen sin test: `drop_block_probe.py` (requiere replay contra la API), `evaluation.py` (mcp) y `gif_builder.py` → mismo trigger (próximo cambio en ellos).
 
+- ☑ Frontera de la cobertura de tests en skills medidas (2026-12-16): los dos scripts no triviales restantes del mapa exigen dependencias de terceros ausentes del gate (`gif_builder.py` → `imageio`, `numpy`, `PIL`; `evaluation.py` → `anthropic`, `mcp` vía `connections.py`): un test así sería SKIP permanente (sin cobertura) salvo añadir dependencias sin pin al job istarformat, que se rechaza por ahora. Se mantienen con su trigger (próximo cambio en ellos, o decisión futura de añadir deps pineadas). `drop_block_probe.py` sigue igualmente fuera (requiere replay contra la API). La vía barata de cobertura en esa zona ya está hecha (`test_prefix_diff.py` 16, `test_html_token_validator.py` 12, `test_with_server.py` 8, cableados al check vivo).
+
 ## Roadmap por fases
 
 | ID | Fase | Tarea | Estado | Verificación de cierre |
