@@ -599,7 +599,7 @@ $checkIstarFormatPytest = {
         # The live hub copies of the design-system tests: byte-identical test
         # logic, but they run against the CURRENT layout, so a reorganized
         # directory fails here instead of passing unnoticed in the Archive.
-        python -m pytest -q -p no:cacheprovider Skills/design-system/references/tokens/scripts/tests Skills/design-system/references/brand/scripts/tests Skills/design-system/references/styling/scripts/tests Skills/claude-api/shared/preserved-thinking-migration/test_prefix_diff.py Skills/webapp-testing/scripts/tests/test_with_server.py Skills/antislop-human/tests/test_contrast_check.py Skills/antislop-pixel/tests/test_stdlib_scripts.py Skills/antislop-pixel/tests/test_doctor_and_freeze.py Skills/mcp/references/builder/scripts/tests/test_evaluation.py Skills/claude-api/shared/preserved-thinking-migration/test_drop_block_probe.py
+        python -m pytest -q -p no:cacheprovider Skills/design-system/references/tokens/scripts/tests Skills/design-system/references/brand/scripts/tests Skills/design-system/references/styling/scripts/tests Skills/claude-api/shared/preserved-thinking-migration/test_prefix_diff.py Skills/webapp-testing/scripts/tests/test_with_server.py Skills/antislop-human/tests/test_contrast_check.py Skills/antislop-pixel/tests/test_stdlib_scripts.py Skills/antislop-pixel/tests/test_doctor_and_freeze.py Skills/mcp/references/builder/scripts/tests/test_evaluation.py Skills/claude-api/shared/preserved-thinking-migration/test_drop_block_probe.py Skills/visual-artifacts/references/slack-gif/core/tests/test_gif_builder.py
         Assert-LastExit 'live pytest'
     }
 }
