@@ -1,12 +1,12 @@
 # Skills suite
 
-State verified on 2026-11-30; hub curated count (35) re-verified 2026-12-10 against `Skills/` on disk and `validate-skills.ps1`.
+State verified on 2026-11-30; hub curated count re-verified 2026-12-10 against `Skills/` on disk and `validate-skills.ps1` (canonical count: `Skills/README.md`).
 
 ## Where skills live
 
 | Root | Count | Role |
 |---|---:|---|
-| `S:\Proyectos\Istar AI Utils\Skills` | 35 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root |
+| `S:\Proyectos\Istar AI Utils\Skills` | 37 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root |
 | `C:\Users\Isra\.config\opencode\skills` | 48 | Installed global skills |
 | `C:\Users\Isra\.agents\skills` | 49 | Installed agent skills (Anthropic, Strix, office, research) |
 | `S:\Proyectos\Istar AI Utils\Archive\IstarFormat-Skills-frozen-2026` | 20 | Frozen distribution with its own `Test-RepoDocs.ps1` check; not part of the curated set (moved 2026-12-09) |
@@ -17,38 +17,9 @@ A runtime `/api/skill` query for the repository root returned 33 directory skill
 
 ## What changed
 
-The set groups workflows into 35 entries by job. Source material is copied into owner `references/` directories, but complete preservation, license compliance and functional equivalence have not been verified across all resources. The local `Skills.legacy-20261130` backup remains in place.
+The set groups workflows into curated top-level entries by job (canonical list: `Skills/README.md`). Source material is copied into owner `references/` directories, but complete preservation, license compliance and functional equivalence have not been verified across all resources. The local `Skills.legacy-20261130` backup remains in place.
 
-| Owner | Sources merged |
-|---|---|
-| `security` | 9 Strix/OWASP skills |
-| `frontend-design` | `impeccable`, `apple-design`, `ui-ux-pro-max` |
-| `design-system` | `design-system`, `design`, `brand`, `brand-guidelines`, `ui-styling` |
-| `web-motion` | 7 motion skills |
-| `ui-components` | `shadcn`, `21st-ui`, `kokonutui-components`, `skiper-ui` |
-| `visual-artifacts` | 7 artifact skills |
-| `documentation` | `doc-writer`, `doc-coauthoring`, `internal-comms`, `stop-slop` |
-| `office` | `docx`, `pdf`, `pptx`, `xlsx` |
-| `skill-authoring` | 5 skill-building skills |
-| `context-management` | `memory-maintenance`, `token-optimizer`, `handoff` |
-| `git` | `git`, `git-workflow`, `git-commit-helper` |
-| `autonomous-workflow` | `autonomous-vibe`, `codex-autonomous-workflow` |
-| `debug-loop` | `debug-loop`, `quick-fix` |
-| `performance` | `performance-audit`, `vercel-react-best-practices` |
-| `project-lifecycle` | `project-bootstrap`, `migration` |
-| `web-research` | `wide-research`, `firecrawl` |
-| `decision-support` | `council`, `grill-me` |
-| `mcp` | `mcp-curator`, `mcp-builder` |
-| `cli-delegation` | `claude-code`, `opencode-cli` |
-| `shell` | `powershell-best-practices`, `shell-helper` |
-| `system-admin` | `system-admin`, `windows-maintenance` |
-| `computer-use` | `computer-use`, `android-computer-use` |
-| `istar-ops` | `istar-ops`, `istar-agent-roles` |
-| `istar-code-format` | `istar-code-format`, `istar-code-format-portable` |
-
-The remaining eleven are single-source skills: `tui-testing`, `gda`, `slurm-hpc`, `android-modding`, `webapp-testing`, `latex-academic`, `prompt-engineering`, `code-review`, `claude-api`, `antislop`, `istarformat`.
-
-The full table is in `Skills/README.md`.
+Per-owner source merges and the single-source entries are tracked in the canonical table at `Skills/README.md` (Set), which is the source of truth for which upstream skills each owner consolidated.
 
 ## Verification
 
