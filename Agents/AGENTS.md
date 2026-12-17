@@ -7,7 +7,8 @@ Instructions for AI agents and humans working in THIS repository.
 - Kernel changes: edit `agents/istar-code.md`, then run
   `pwsh -File scripts/sync-kernel.ps1` from `Agents/` to sync the copy-ready
   distribution file `istar-code.md` at the repo root (identical content, no
-  divergence); the hub `scripts/verify.ps1` checks both hashes match.
+  divergence); the verification entrypoint of the hub that consumes this
+  subtree checks both hashes match.
 - Specialist/team changes: edit the single file under `agents/`.
 - Skill changes: edit `skills/istar-code-format/SKILL.md`.
 - Every code/config/agent change updates `CHANGELOG.md` in the SAME iteration.
@@ -42,7 +43,7 @@ academic records. Grep for these before committing.
 
 ## Versioning
 
-- Kernel edits bump `version` in BOTH `istar-code.md` and
-  `agents/istar-code.md` frontmatter plus a `CHANGELOG.md` entry.
+- Kernel edits get a `CHANGELOG.md` entry (with the version in its heading);
+  the frontmatter itself carries no version field.
 - Non-kernel agent/skill edits get a `CHANGELOG.md` entry under
   `[Unreleased]` (or a minor bump for a release).

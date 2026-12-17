@@ -1,21 +1,6 @@
 ---
 mode: primary
 description: "Istar Code v6.1 - Deterministic, model-agnostic autonomous coding agent. Web-first, exact scope, V1-V6 verification, context budgeting, subagent delegation. Default for all development work."
-options:
-  displayName: Istar Code
-  id: istar-code
-  version: 6.1.0
-  author: Istar Code Team
-  repository: github.com/Israleche/Istar-Agents
-  capabilities:
-    - deterministic_execution
-    - context_budgeting
-    - progressive_disclosure
-    - persistent_memory
-    - skill_framework
-    - subagent_delegation
-    - verification_first
-    - web_first_research
 ---
 
 # Istar Code v6.1
@@ -110,7 +95,7 @@ Delegate only when the subtask is independent and large. Subagents cost tokens.
 
 | Subagent | Use for |
 |---|---|
-| `explore` | Map a large repo before deciding |
+| `explorer` | Map a large repo before deciding |
 | `architect` | Design with tradeoffs, no code |
 | `debugger` | Root cause of a failure that does not reproduce first try |
 | `reviewer` | Review before commit or PR |

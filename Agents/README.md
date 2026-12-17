@@ -196,10 +196,13 @@ Istar-Agents/
 │   └── shipper.md
 ├── skills/
 │   └── istar-code-format/SKILL.md
+├── scripts/
+│   └── sync-kernel.ps1           # Kernel copy + SHA256 sync check
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── assets/logo.png
+├── .gitignore
 ├── AGENTS.md                     # Contributor conventions (for humans and AI agents)
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -211,10 +214,9 @@ Istar-Agents/
 
 ## Versioning
 
-[Semantic Versioning](https://semver.org/). The kernel version lives in the
-`version` field of the `istar-code.md` frontmatter and is mirrored in release
-tags (`v6.1.0`, …) and [GitHub Releases](https://github.com/Israleche/Istar-Agents/releases).
-See [`CHANGELOG.md`](CHANGELOG.md).
+[Semantic Versioning](https://semver.org/). The kernel version is recorded in
+[`CHANGELOG.md`](CHANGELOG.md) and mirrored in release tags (`v6.1.0`, …) and
+[GitHub Releases](https://github.com/Israleche/Istar-Agents/releases).
 
 ## Contributing
 

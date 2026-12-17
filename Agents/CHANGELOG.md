@@ -45,6 +45,8 @@ current OpenCode schema.
 ---
 
 
+## [6.0.0]
+
 Public multi-agent release. The flagship `istar-code` kernel was sanitized for
 public use, upgraded with current (2026) agent-engineering evidence, and
 joined by a full `agents/` collection plus a portable format skill.
@@ -104,6 +106,22 @@ joined by a full `agents/` collection plus a portable format skill.
   overview with install instructions and badges.
 - Fixed kernel frontmatter: `author` → `Istar Code Team`,
   `repository` → `github.com/Israleche/istar-code-agent`.
+- Frontmatter trimmed to the portable schema (`description`, `mode`,
+  `permissions`): the non-portable `options` block (displayName, id, version,
+  author, repository, capabilities) was removed from `istar-code.md`,
+  `agents/istar-code.md` and `agents/istar.md`. Agent IDs derive from file
+  names; display names, versions (kernel 6.1.0, Istar 1.0.0), authorship and
+  the repository are documented in `README.md` and this changelog.
+- `agents/istar.md`: routing and delegation now reference the delivered
+  lowercase file IDs; operator, academic, ecosystem and provider details were
+  replaced with portable wording.
+- Kernel delegation table: `explore` → `explorer`, matching the delivered
+  `agents/explorer.md`.
+- `README.md`: repository layout includes `scripts/` and `.gitignore`; the
+  versioning note no longer points at a frontmatter `version` field.
+- `AGENTS.md`: hub verification entrypoint described without a path that is
+  dangling in the standalone repo; versioning rule aligned with the
+  frontmatter without `version`.
 
 ---
 
