@@ -109,3 +109,9 @@ Skills del hub sin copia en el directorio global (no son deriva; simplemente no 
 ```
 
 Si el directorio global cambia (nuevas skills, actualizaciones), esta tabla caduca: recalcular hashes con el método de arriba antes de citarla. Las dos candidatas `migrar` (`apple-design`, `ui-ux-pro-max`) requieren, antes de copiar nada, revisar el cuerpo completo buscando rutas locales o dependencias de máquina — fuera del alcance de este inventario por metadatos.
+
+## Revisión de las candidatas `migrar` (2026-12-16) — resuelta sin migración top-level
+
+Ambas ya estaban **consolidadas en el hub** bajo `Skills/frontend-design` (regla «one skill per job», `Skills/README.md:23`), así que no se añadió ninguna skill top-level (el set sigue en 37):
+- `apple-design`: `SKILL.md` byte-idéntica al reference del hub (`SHA-256 11840B24A11D7F94…`, mismo tamaño 22.715 B) → descartada la copia; el hub ya la tiene.
+- `ui-ux-pro-max`: **67/68 ficheros idénticos** a `Skills/frontend-design/references/ui-ux-data/` (scripts Python, dataset CSV/JSON y tests incluidos). Único delta: su `SKILL.md` citaba la ubicación pre-archivo `IstarFormat\Skills\ui-ux-pro-max\` en 17 líneas → normalizadas a `scripts/search.py` relativo en el reference del hub (smoke `search.py --domain color` OK). No se importó la copia global.
