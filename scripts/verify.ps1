@@ -208,6 +208,31 @@ function Invoke-Check {
     }
 }
 
+# Shared helpers: one message per condition, one place to change it.
+function Assert-Uv {
+    param([ValidateSet('uv', 'uvx')][string]$Tool = 'uv')
+    if (Get-Command $Tool -ErrorAction SilentlyContinue) { return }
+    if ($Tool -eq 'uvx') {
+        throw 'uvx not found on PATH (ruff runs via uvx, as in CI) - install uv (https://docs.astral.sh/uv/getting-started/installation/) and retry; local runs assume the uv that CI provides via astral-sh/setup-uv'
+    }
+    throw 'uv not found on PATH - install uv (https://docs.astral.sh/uv/getting-started/installation/) and retry; local runs assume the uv that CI provides via astral-sh/setup-uv'
+}
+
+# Gate the last native exit code with context: two native calls in one check
+# body would otherwise let the second one mask the first one's failure.
+function Assert-LastExit {
+    param([Parameter(Mandatory)][string]$What)
+    if ($LASTEXITCODE -ne 0) { throw "$What failed (exit code $LASTEXITCODE)" }
+}
+
+# Run a block with bytecode/cache writes disabled, restoring the previous value.
+function Invoke-WithoutBytecode {
+    param([Parameter(Mandatory)][scriptblock]$Action)
+    $previous = $env:PYTHONDONTWRITEBYTECODE
+    $env:PYTHONDONTWRITEBYTECODE = '1'
+    try { & $Action } finally { $env:PYTHONDONTWRITEBYTECODE = $previous }
+}
+
 # Check bodies: one definition each, reused by every level below so the
 # legacy default, -Full and each -Only level cannot drift apart.
 $checkKernel = {
@@ -516,23 +541,17 @@ $checkIstarOCTests = { npm --prefix Plugins/IstarOC test }
 $checkIstarControlPanelTypecheck = { npm --prefix Plugins/istar-control-panel run typecheck }
 $checkIstarControlPanelTests = { npm --prefix Plugins/istar-control-panel test }
 $checkIstarControlCompileall = {
-    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
-        throw 'uv not found on PATH - install uv (https://docs.astral.sh/uv/getting-started/installation/) and retry; local runs assume the uv that CI provides via astral-sh/setup-uv'
-    }
+    Assert-Uv
     Push-Location (Join-Path $root 'MCPs/Istar-Control')
     try { uv run python -m compileall -q istar_control } finally { Pop-Location }
 }
 $checkIstarControlLint = {
-    if (-not (Get-Command uvx -ErrorAction SilentlyContinue)) {
-        throw 'uvx not found on PATH (ruff runs via uvx, as in CI) - install uv (https://docs.astral.sh/uv/getting-started/installation/) and retry; local runs assume the uv that CI provides via astral-sh/setup-uv'
-    }
+    Assert-Uv 'uvx'
     Push-Location (Join-Path $root 'MCPs/Istar-Control')
     try { uvx ruff check . } finally { Pop-Location }
 }
 $checkIstarControlTests = {
-    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
-        throw 'uv not found on PATH - install uv (https://docs.astral.sh/uv/getting-started/installation/) and retry; local runs assume the uv that CI provides via astral-sh/setup-uv'
-    }
+    Assert-Uv
     Push-Location (Join-Path $root 'MCPs/Istar-Control')
     try { uv run --extra test --extra wgc python -m pytest -q } finally { Pop-Location }
 }
@@ -545,9 +564,7 @@ $checkIstarFormatLint = {
     # V2 at error level only (E9/F821/F822/F823: syntax / undefined names)
     # in IstarFormat skills Python; frozen snapshot style is deliberately
     # not gated. Same uvx ruff pattern as the istar-control lint check.
-    if (-not (Get-Command uvx -ErrorAction SilentlyContinue)) {
-        throw 'uvx not found on PATH (ruff runs via uvx, as in CI) - install uv (https://docs.astral.sh/uv/getting-started/installation/) and retry; local runs assume the uv that CI provides via astral-sh/setup-uv'
-    }
+    Assert-Uv 'uvx'
     Push-Location $root
     try { uvx ruff check --select E9,F821,F822,F823 $skillsFrozenRoot } finally { Pop-Location }
 }
@@ -558,9 +575,7 @@ $checkIstarFormatPytest = {
     if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
         throw 'python not found on PATH - CI uses setup-python before this step; install Python (and pytest: python -m pip install pytest) and retry'
     }
-    $previousNoBytecode = $env:PYTHONDONTWRITEBYTECODE
-    $env:PYTHONDONTWRITEBYTECODE = '1'
-    try {
+    Invoke-WithoutBytecode {
         & python -m pytest --version *> $null
         if ($LASTEXITCODE -ne 0) {
             throw 'pytest is not available for the python on PATH - CI installs it with `python -m pip install pytest` before this step; install it the same way and retry'
@@ -578,12 +593,14 @@ $checkIstarFormatPytest = {
             if (-not (Test-Path -LiteralPath $frozenTest)) { throw "missing frozen test path $frozenTest - the Archive layout may have moved; see Archive/README.md" }
         }
         python -m pytest -q -p no:cacheprovider @frozenPyTests
+        # Two pytest calls in one body: gate each, or the second would mask
+        # a failure of the first through the shared $LASTEXITCODE.
+        Assert-LastExit 'Archive pytest'
         # The live hub copies of the design-system tests: byte-identical test
         # logic, but they run against the CURRENT layout, so a reorganized
         # directory fails here instead of passing unnoticed in the Archive.
         python -m pytest -q -p no:cacheprovider Skills/design-system/references/tokens/scripts/tests Skills/design-system/references/brand/scripts/tests Skills/design-system/references/styling/scripts/tests Skills/claude-api/shared/preserved-thinking-migration/test_prefix_diff.py Skills/webapp-testing/scripts/tests/test_with_server.py Skills/antislop-human/tests/test_contrast_check.py Skills/antislop-pixel/tests/test_stdlib_scripts.py Skills/antislop-pixel/tests/test_doctor_and_freeze.py
-    } finally {
-        $env:PYTHONDONTWRITEBYTECODE = $previousNoBytecode
+        Assert-LastExit 'live pytest'
     }
 }
 $checkIstarFormatTuiPytest = {
@@ -609,9 +626,7 @@ $checkIstarFormatTuiPytest = {
         Write-Host '    SKIP: tui-testing deps missing (pywinpty, pyte) — install locally to run'
         return
     }
-    $previousNoBytecode = $env:PYTHONDONTWRITEBYTECODE
-    $env:PYTHONDONTWRITEBYTECODE = '1'
-    try {
+    Invoke-WithoutBytecode {
         & $tuiPython -c "import winpty, pyte" *> $null
         if ($LASTEXITCODE -ne 0) {
             Write-Host '    SKIP: tui-testing deps missing (pywinpty, pyte) — install locally to run'
@@ -619,8 +634,6 @@ $checkIstarFormatTuiPytest = {
             return
         }
         & $tuiPython -m pytest -q -p no:cacheprovider (Join-Path $skillsFrozenRoot 'tui-testing/tests')
-    } finally {
-        $env:PYTHONDONTWRITEBYTECODE = $previousNoBytecode
     }
 }
 $checkNeuronTests = {
@@ -628,16 +641,10 @@ $checkNeuronTests = {
     # its pytest config sets testpaths/pythonpath/addopts (-q), and the
     # README verifies with `pytest tests -q`. `uv run` syncs the project's
     # own .venv (as CI/local normally would); nothing installed globally.
-    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
-        throw 'uv not found on PATH - install uv (https://docs.astral.sh/uv/getting-started/installation/) and retry; local runs assume the uv that CI provides via astral-sh/setup-uv'
-    }
-    $previousNoBytecode = $env:PYTHONDONTWRITEBYTECODE
-    $env:PYTHONDONTWRITEBYTECODE = '1'
-    try {
+    Assert-Uv
+    Invoke-WithoutBytecode {
         Push-Location (Join-Path $root 'Research/Neuron')
         try { uv run --extra dev python -m pytest -p no:cacheprovider } finally { Pop-Location }
-    } finally {
-        $env:PYTHONDONTWRITEBYTECODE = $previousNoBytecode
     }
 }
 $checkAiderSyntax = {
