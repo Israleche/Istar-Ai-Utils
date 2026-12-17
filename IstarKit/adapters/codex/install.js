@@ -24,6 +24,21 @@ const put = (file, content) => {
   fs.writeFileSync(file, content, "utf8")
 }
 
+// Atomic write for the live config: back up a changed original, write a sibling
+// .tmp and rename it over the target, so a failure never leaves it truncated.
+const putConfig = (file, content) => {
+  if (dryRun) { console.log(`[dry-run] ${file}`); return }
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  if (fs.existsSync(file)) {
+    const original = fs.readFileSync(file, "utf8")
+    if (original === content) return
+    fs.copyFileSync(file, file + ".bak")
+  }
+  const tmp = file + ".tmp"
+  fs.writeFileSync(tmp, content, "utf8")
+  fs.renameSync(tmp, file)
+}
+
 const basic = (s) => JSON.stringify(String(s))
 const multi = (s) => '"""\n' + String(s).replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '\n"""'
 const array = (a) => "[" + a.map(basic).join(", ") + "]"
@@ -96,15 +111,52 @@ put(helper, [
 ].join("\n"))
 
 const configFile = path.join(codexHome, "config.toml")
-let config = fs.readFileSync(configFile, "utf8")
+let config = fs.existsSync(configFile) ? fs.readFileSync(configFile, "utf8") : ""
 if (model && !/^model\s*=/m.test(config)) {
   const firstTable = config.search(/^\[/m)
   const at = firstTable === -1 ? config.length : firstTable
   config = config.slice(0, at) + "model = " + basic(model) + "\n\n" + config.slice(at)
 }
 const marker = "# ---- Istar setup"
-const markerAt = config.indexOf(marker)
-if (markerAt >= 0) config = config.slice(0, markerAt)
+const endMarker = "# ---- end Istar setup"
+
+// End line of the managed block. Uses the explicit end marker when present; a
+// legacy block written before it existed is bounded by its own structure, so
+// user content appended after it is never truncated.
+function managedBlockEnd(lines, start) {
+  for (let i = start + 1; i < lines.length; i++) {
+    if (lines[i].trim().startsWith(endMarker)) return i
+  }
+  const knownServers = new Set(Object.keys(manifest.mcp.runtime))
+  const knownKeys = new Set(["command", "args", "cwd", "env", "url", "http_headers", "http_headers_helper", "bearer_token_env_var", "enabled"])
+  let end = start
+  let inServer = false
+  for (let i = start + 1; i < lines.length; i++) {
+    const trimmed = lines[i].trim()
+    if (trimmed === "") continue
+    const table = /^\[mcp_servers\.([^\]]+)\]$/.exec(trimmed)
+    if (table && knownServers.has(table[1])) { inServer = true; end = i; continue }
+    const key = /^([A-Za-z0-9_]+)\s*=/.exec(trimmed)
+    if (inServer && key && knownKeys.has(key[1])) { end = i; continue }
+    break
+  }
+  return end
+}
+
+// Replace only the managed region, preserving everything before and after it.
+function mergeManagedBlock(config, block) {
+  const lines = config.split("\n")
+  const start = lines.findIndex((line) => line.trim().startsWith(marker))
+  if (start === -1) {
+    const base = config.replace(/\s*$/, "")
+    return base ? base + "\n\n" + block : block
+  }
+  const end = managedBlockEnd(lines, start)
+  const before = lines.slice(0, start).join("\n").replace(/\s*$/, "")
+  let after = lines.slice(end + 1).join("\n")
+  if (after && !after.startsWith("\n")) after = "\n" + after
+  return (before ? before + "\n\n" : "") + block + after
+}
 {
   let block = marker + " (generated from IstarKit/MANIFEST.json) ----\n"
   const alwaysOn = new Set(manifest.mcp.always_on)
@@ -134,8 +186,9 @@ if (markerAt >= 0) config = config.slice(0, markerAt)
     }
     block += "enabled = " + (alwaysOn.has(name) ? "true" : "false") + "\n"
   }
-  config = config.replace(/\s*$/, "\n") + "\n" + block
+  block += "\n" + endMarker + " ----\n"
+  config = mergeManagedBlock(config, block)
 }
-put(configFile, config)
+putConfig(configFile, config)
 
 console.log(JSON.stringify({ ...stats, dryRun, codexHome, agentsSrc, instructions, configFile }, null, 2))

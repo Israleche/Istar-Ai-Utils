@@ -1,4 +1,5 @@
 const fs = require("fs")
+const os = require("os")
 const path = require("path")
 const assert = require("assert")
 const test = require("node:test")
@@ -48,4 +49,114 @@ test("no literal credentials or machine paths", () => {
   assert.ok(!/sk-[A-Za-z0-9]{16,}/.test(text))
   assert.ok(!/BEGIN [A-Z ]*PRIVATE KEY/.test(text))
   assert.ok(!/[A-Z]:[\\/]/.test(text), "absolute machine path present")
+})
+
+// install.js tests run against a throwaway HOME/CODEX_HOME, never the real ~/.codex.
+const installJs = path.join(path.resolve(__dirname, ".."), "install.js")
+
+function tempHome() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), "istar-codex-"))
+}
+
+function runInstall(home) {
+  const codexHome = path.join(home, ".codex")
+  execFileSync(process.execPath, [installJs], {
+    env: { ...process.env, USERPROFILE: home, CODEX_HOME: codexHome, ISTAR_AGENTS_SRC: path.join(home, "agents") },
+    stdio: "pipe",
+  })
+  return path.join(codexHome, "config.toml")
+}
+
+test("install preserves user config after a legacy managed block", () => {
+  const home = tempHome()
+  try {
+    const codexHome = path.join(home, ".codex")
+    fs.mkdirSync(codexHome, { recursive: true })
+    const configFile = path.join(codexHome, "config.toml")
+    fs.writeFileSync(configFile, [
+      'model = "gpt-5"',
+      "",
+      "# ---- Istar setup (generated from IstarKit/MANIFEST.json) ----",
+      "",
+      "[mcp_servers.context7]",
+      'command = "npx"',
+      "enabled = true",
+      "",
+      "[user_settings]",
+      'theme = "dark"',
+      "",
+    ].join("\n"))
+    runInstall(home)
+    const updated = fs.readFileSync(configFile, "utf8")
+    assert.match(updated, /^model = "gpt-5"$/m)
+    assert.match(updated, /^\[user_settings\]$/m)
+    assert.match(updated, /^theme = "dark"$/m)
+    assert.strictEqual(updated.match(/# ---- Istar setup/g).length, 1, "exactly one managed block")
+    assert.match(updated, /# ---- end Istar setup ----/)
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+test("install replaces only the region between start and end markers", () => {
+  const home = tempHome()
+  try {
+    const codexHome = path.join(home, ".codex")
+    fs.mkdirSync(codexHome, { recursive: true })
+    const configFile = path.join(codexHome, "config.toml")
+    fs.writeFileSync(configFile, [
+      "[profile.work]",
+      'approval_policy = "never"',
+      "",
+      "# ---- Istar setup (generated from IstarKit/MANIFEST.json) ----",
+      "",
+      "[mcp_servers.stale_server]",
+      'command = "old"',
+      "",
+      "# ---- end Istar setup ----",
+      "",
+      "[user_settings]",
+      "keep = true",
+      "",
+    ].join("\n"))
+    runInstall(home)
+    const updated = fs.readFileSync(configFile, "utf8")
+    assert.match(updated, /^\[profile\.work\]$/m)
+    assert.match(updated, /^\[user_settings\]$/m)
+    assert.match(updated, /^keep = true$/m)
+    assert.ok(!updated.includes("stale_server"), "old managed content replaced")
+    assert.ok(updated.indexOf("[profile.work]") < updated.indexOf("# ---- Istar setup"))
+    assert.ok(updated.indexOf("[user_settings]") > updated.indexOf("# ---- end Istar setup"))
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+test("install creates config.toml when it is missing", () => {
+  const home = tempHome()
+  try {
+    const configFile = runInstall(home)
+    assert.ok(fs.existsSync(configFile))
+    const text = fs.readFileSync(configFile, "utf8")
+    assert.match(text, /# ---- Istar setup/)
+    assert.match(text, /\[mcp_servers\.context7\]/)
+    assert.ok(!fs.existsSync(configFile + ".bak"), "no backup when there was no original")
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+test("install writes config.toml atomically with a .bak of the previous version", () => {
+  const home = tempHome()
+  try {
+    const configFile = runInstall(home)
+    const legacy = fs.readFileSync(configFile, "utf8").replace("# ---- end Istar setup ----\n", "")
+    fs.writeFileSync(configFile, legacy)
+    runInstall(home)
+    assert.ok(!fs.existsSync(configFile + ".tmp"), ".tmp left behind")
+    assert.strictEqual(fs.readFileSync(configFile + ".bak", "utf8"), legacy)
+    assert.match(fs.readFileSync(configFile, "utf8"), /# ---- end Istar setup ----/)
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
 })
