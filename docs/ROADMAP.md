@@ -67,6 +67,8 @@ Al cerrar una tarea: marcar ☑ solo tras su verificación de cierre y anotar fe
 
 - ☑ Frontera de la cobertura de tests en skills medidas (2026-12-16): los dos scripts no triviales restantes del mapa exigen dependencias de terceros ausentes del gate (`gif_builder.py` → `imageio`, `numpy`, `PIL`; `evaluation.py` → `anthropic`, `mcp` vía `connections.py`): un test así sería SKIP permanente (sin cobertura) salvo añadir dependencias sin pin al job istarformat, que se rechaza por ahora. Se mantienen con su trigger (próximo cambio en ellos, o decisión futura de añadir deps pineadas). `drop_block_probe.py` sigue igualmente fuera (requiere replay contra la API). La vía barata de cobertura en esa zona ya está hecha (`test_prefix_diff.py` 16, `test_html_token_validator.py` 12, `test_with_server.py` 8, cableados al check vivo).
 
+- ☑ Residual «EOL mixtos» cerrado como verificado negativo (2026-12-16): los 37 ficheros trackeados con EOL mixto lo son SOLO en el working tree (artefacto local de checkout/edición con `core.autocrlf=true`); medido sobre el contenido del índice (`git cat-file blob :<path>`): **0/37 mixtos**, y `.gitattributes:3-9` (`* text=auto`; `eol=CRLF` para ps1/psm1/md/txt/csv/json) ya define la representación canónica. No se ejecutó rewrite masivo: no cambiaría nada commiteado y solo generaría ruido de diff. Queda retirado de los residuales abiertos.
+
 ## Roadmap por fases
 
 | ID | Fase | Tarea | Estado | Verificación de cierre |
