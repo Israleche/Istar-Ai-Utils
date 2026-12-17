@@ -12,6 +12,9 @@ metadata:
 
 Comprehensive skill for creating beautiful, accessible user interfaces combining shadcn/ui components, Tailwind CSS utility styling, and canvas-based visual design systems.
 
+> License: MIT overall. `references/canvas-design-system.md` is adapted from Anthropic's
+> `canvas-design` skill and stays Apache-2.0 (see `NOTICE` and `LICENSE.txt`).
+
 ## Reference
 
 - shadcn/ui: https://ui.shadcn.com/llms.txt

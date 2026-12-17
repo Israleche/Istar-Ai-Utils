@@ -1,0 +1,12 @@
+This directory vendors the ui-styling skill from mrgoonie/claudekit-skills,
+which declares the skill MIT (see SKILL.md frontmatter).
+
+references/canvas-design-system.md is adapted from the canvas-design skill
+in anthropics/skills: Copyright 2026 Anthropic, PBC, licensed under the
+Apache License, Version 2.0. The LICENSE.txt in this directory (inherited
+from the vendoring upstream, with the copyright line left as the
+placeholder "[yyyy] [name of copyright owner]") is the Apache text that
+covers that reference.
+
+Base technologies referenced by the documentation (not vendored as source):
+shadcn/ui (MIT), Tailwind CSS (MIT), Radix UI (MIT).
