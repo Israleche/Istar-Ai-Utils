@@ -1,17 +1,17 @@
 ---
 name: antislop-human
-description: "Human and accessibility skill for antislop. Contrast, keyboard, focus, states, and interaction affordances for real people. Includes the contrast checker. Load with the core."
+description: "Human and accessibility skill for antislop. Contrast, keyboard, focus, states, and interaction affordances for real people. Includes the contrast checker. Load with the core. Use when building/editing UI with antislop active, or auditing accessibility (contrast, keyboard, focus, WCAG). Not for backend or test-only work."
 allowed-tools: Bash(python *), Bash(python3 *), Read, Write, Edit, Glob, Grep
 ---
 # antislop-human
 
 > Anti Slop: Rules for AI Coding Agents. Human skill
 
-> Part of the antislop system. Read together with `antislop.md` (the core). This skill deep-dives the human concern: the UI must stay usable by people with different eyes, hands, and setups. Contrast, keyboard, focus, states, and the mobile details that exclude people.
+> Part of the antislop system. Read together with `../antislop/SKILL.md` (the core). This skill deep-dives the human concern: the UI must stay usable by people with different eyes, hands, and setups. Contrast, keyboard, focus, states, and the mobile details that exclude people.
 
 ## How to use this skill
 
-- Load together with `antislop.md` whenever the task builds or edits UI. The core holds the mechanism (the purpose test, the three tiers, the Delivery Gate); this skill holds the human-side depth: the parts of a UI that exclude people with different eyes, hands, and setups.
+- Load together with `../antislop/SKILL.md` whenever the task builds or edits UI. The core holds the mechanism (the purpose test, the three tiers, the Delivery Gate); this skill holds the human-side depth: the parts of a UI that exclude people with different eyes, hands, and setups.
 - Every entry has the same shape: **Tell** (the pattern), **Why** (who it excludes, and why it reads as unfinished), **Fix** (what to do instead), with the governing core rule cited as R-XX.
 - Accessibility is not a checklist of extras bolted on at the end. It is part of the core promise that "the UI holds up" (C-4). The Delivery Gate in the core remains the gate; the "Human Skill Checklist" at the end of this file is the supplement to run alongside it.
 - The contrast checker (formula + reference table + script) lives in this skill. Use it for every color pairing you cannot verify by eye.
@@ -47,17 +47,17 @@ allowed-tools: Bash(python *), Bash(python3 *), Read, Write, Edit, Glob, Grep
 
 The home of the contrast checker. Four layers, from most to least convenient:
 
-**The MCP tool.** When this skill is loaded through the Claude plugin, call the `check_contrast` tool. It takes two required arguments, `foreground` and `background`, both hex colors (for example `foreground: "#777777"`, `background: "#FFFFFF"`), and returns the ratio and the verdict for both text sizes. Only the Claude plugin ships this tool; when it is unavailable, use the script.
+**The local script (checker of record).** Use `contrast-check.py` in this skill's folder (next to this `SKILL.md`); see the command below. No MCP or Claude-plugin tool is required in this hub — if the script cannot run, use the formula and reference table below, which are complete on their own.
 
 **The script.** When a script runtime is available and the file is present, run it instead of computing by hand. The script ships in this skill's folder (`contrast-check.py`, next to this `SKILL.md`). Run it with `python3` on macOS and Linux, `python` on Windows:
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/contrast-check.py" "#FFFFFF" "#777777"
+python3 contrast-check.py "#FFFFFF" "#777777"
 # normal text: FAIL (4.48 < 4.5)
 # large text:  PASS (4.48 >= 3.0)
 ```
 
-If the `${CLAUDE_SKILL_DIR}` variable is not available in this agent, point the script path at this skill's folder directly. The script exists so agents stop hallucinating AA. It takes two hex colors and prints the ratio and the verdict for both text sizes. If the file is missing, the formula and table below are complete on their own. Never block on the script.
+Run it from this skill's folder (the folder containing this `SKILL.md`), or point the path at wherever that folder is installed. The script exists so agents stop hallucinating AA. It takes two hex colors and prints the ratio and the verdict for both text sizes. If the file is missing, the formula and table below are complete on their own. Never block on the script.
 
 **The formula (WCAG 2.x).**
 
@@ -192,6 +192,29 @@ Read on demand, instead of guessing a success criterion:
 
 - [references/A11Y-PATTERNS.md](references/A11Y-PATTERNS.md): copy-ready markup for the pointer-cursor base layer, modal focus traps, skip links, form labels, error announcement, dragging alternatives, ARIA tabs, and live regions.
 - [references/WCAG.md](references/WCAG.md): every WCAG 2.2 success criterion by level, for checking a conformance claim. A Lighthouse score alone never proves conformance (R-36).
+
+## Accessibility Audit Workflow
+
+Run automated checks first, then the manual audit automation cannot do, then remediate in order. Automated coverage screens for measurable defects; it never proves WCAG conformance on its own (R-36).
+
+**Automated checks:**
+
+- Run axe-core or pa11y against the rendered page in its real states (default, error, empty, modal open). Pin the exact tool version in the project's lockfile or manifest (for example `axe-core@<exact-version>`); never run an unpinned `@latest` or a floating CDN build, so results are reproducible.
+- Treat every violation as a defect to fix or explicitly waive with a reason; re-run after remediation and require zero new violations. Pair this with the local `contrast-check.py` for any pairing the tool does not reach.
+
+**Manual audit:**
+
+- Keyboard-only: Tab/Shift+Tab through every control in visual order; visible focus at all times, Enter/Space activation, Escape closes dialogs, no keyboard trap outside a controlled dialog.
+- Screen reader: walk landmarks, headings, link/button names, form labels, and state announcements (NVDA/JAWS on Windows or VoiceOver on macOS) — plus forced-colors mode, where color-only feedback disappears.
+- Zoom and reflow: resize text to 200% and narrow to ~320px width; content must reflow without clipping or two-dimensional scrolling (WCAG 1.4.4/1.4.10).
+
+**Remediation order:**
+
+1. Semantic HTML first: native `<button>`, `<a href>`, `<label for>`, landmarks, and heading order — most failures die here.
+2. Styling and behavior next: visible focus, contrast, target size, and keyboard support for any custom control.
+3. ARIA only as a bridge where native semantics are insufficient (`role`, `aria-expanded`, live regions); remove redundant ARIA that duplicates native semantics.
+
+**Verification:** re-run the pinned automated check, repeat the keyboard/screen-reader/200%-zoom passes on the fixed states, and confirm the Human Skill Checklist below is all yes before calling the UI done.
 
 ## Human Skill Checklist
 

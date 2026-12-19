@@ -1,6 +1,6 @@
 ---
 name: documentation
-description: "Write, co-author, or clean technical documentation: README, ADR, API docs, specs, proposals, internal communications, and removal of AI writing tells. Use for any structured writing task where a reader must act on the result."
+description: "Write, co-author, or clean technical documentation: README, ADR, API docs, specs, proposals, internal communications, and removal of AI writing tells. Use for markdown/prose writing where a reader must act on the result. Not for binary Office files (→office), LaTeX (→latex-academic), or designed visual files/posters (→visual-artifacts)."
 ---
 
 # Documentation

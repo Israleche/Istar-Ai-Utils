@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: "Design or review a frontend interface: visual hierarchy, typography, spacing, color, motion, accessibility, and UX copy. Use for new UI, redesigns, critiques, polish, or when a design feels bland, overloaded, or generic."
+description: "Design or review a frontend interface: visual hierarchy, typography, spacing, color, motion, accessibility, and UX copy. Use for new UI, redesigns, critiques, polish, or when a design feels bland, overloaded, or generic. Not when a motion engine is the deliverable (→web-motion), a ready-made component library (→ui-components), a token system (→design-system), or a 1:1 visual reference reproduction (→antislop-pixel)."
 ---
 
 # Frontend design
@@ -11,7 +11,7 @@ Design decisions first, pixels second. A page is a hierarchy of attention, not a
 
 | Need | Read |
 |---|---|
-| Audit, critique, polish, or harden an existing interface | `references/impeccable/SKILL.md` |
+| Audit, critique, polish, or harden an existing interface | `references/impeccable/SKILL.md` (in-hub summary/router; playbooks live in the globally installed impeccable skill) |
 | Gesture-driven UI, springs, materials, optical type, Apple feel | `references/apple-design/SKILL.md` |
 | Style, palette, font pairing, UX rules, chart or icon lookup | `references/ui-ux-data/SKILL.md` |
 

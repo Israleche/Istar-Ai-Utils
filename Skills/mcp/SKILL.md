@@ -1,6 +1,6 @@
 ---
 name: mcp
-description: Discover, evaluate, configure, or build MCP servers. Use when adding tools to the agent, debugging an MCP that does not respond, integrating an external API, or designing tool schemas.
+description: "Builds, configures, or debugs generic MCP servers and protocol/tool surfaces: discovery, evaluation, health checks, FastMCP or TypeScript implementation, and tool-schema design. Use when adding tools to an agent, debugging an MCP server that does not respond, integrating an external API as MCP, or designing tool schemas. Not for Istar-ecosystem inventory questions — what exists or runs on this machine (→istar-ops)."
 ---
 
 # MCP servers

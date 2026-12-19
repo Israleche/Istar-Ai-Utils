@@ -1,6 +1,6 @@
 ---
 name: istarformat
-description: "Meta-skill and router for the whole IstarFormat framework, invoked as /istarformat. Use for any IstarFormat, web design or UI, Design Lab, tokens, Frontend or IstarCloud surface, PowerShell PS1/TUI examples, Test-RepoDocs checker, IstarClaw stack, or Istar agent work. Loads the canonical docs and sister skills instead of rediscovering them. Distinct from istar-code-format, which covers code format and TUI only; this skill is the full-framework router."
+description: "Meta-skill and router for the whole IstarFormat framework, invoked as /istarformat, only when the task has an explicit Istar surface: IstarFormat/, the Design Lab, Frontend/ or IstarCloud, the IstarClaw stack, tokens, the Test-RepoDocs checker, or PowerShell PS1/TUI house format. Loads the canonical docs and sister skills instead of rediscovering them. Not for unrelated backend-only, data, or infrastructure work with no Istar surface. Distinct from istar-code-format, which covers code format and TUI only."
 ---
 
 # istarformat — meta-skill router for the IstarFormat framework
@@ -64,6 +64,9 @@ then, prefer the owning repo's own `AGENTS.md`/`README.md` first (see §3).
    superseded") is historical only: do not copy its accent values. Three
    token universes stay separate: Lab tokens, Cloud vendored tokens, and the
    `DESIGN.md` agent contract (see `references/design-system.md`).
+   Recheck before copying: grep `IstarFormat/AGENTS.md` and
+   `IstarFormat/Frontend/web/shared/tokens.css` (normative via
+   `IstarFormat/DESIGN.md`) for the canonical palette source; it wins over these pins.
 4. **Anti-slop is a mandatory gate for UI work.** Canonical skill:
    `Skills/antislop/SKILL.md`; principles restated in `IstarFormat/AGENTS.md`
    §3 ("Anti-slop principles") and `IstarFormat/DESIGN.md`. Resolve its mode

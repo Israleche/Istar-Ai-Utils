@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: "Build and apply a design system: token architecture (primitive, semantic, component), brand identity and voice, component specs, themes, and Tailwind/shadcn styling. Use for tokens, theming, brand consistency, or a component library."
+description: "Build and apply a design system: token architecture (primitive, semantic, component), brand identity and voice, component specs, themes, and Tailwind/shadcn styling. Use for tokens, theming, brand consistency, or a component library. Not for one-off page styling (→frontend-design)."
 ---
 
 # Design system

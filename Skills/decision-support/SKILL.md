@@ -1,6 +1,6 @@
 ---
 name: decision-support
-description: Stress-test a decision or plan with multiple models and a relentless interview. Use for architecture choices, stalled debugging, security reviews, framework selection, or sharpening a loose idea before building.
+description: Stress-test a decision or plan with multiple models and a relentless interview. Use for architecture choices, stalled debugging, security decisions or plans to stress-test, framework selection, or sharpening a loose idea before building.
 ---
 
 # Decision support

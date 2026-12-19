@@ -1,6 +1,6 @@
 ---
 name: gda
-description: Drive the Godot game engine from the command line with `gda`, an agent-first CLI with structured JSON output. Use when building, editing, or inspecting a Godot project — create/edit scenes, nodes, GDScript, resources, shaders, themes; run static analysis; export builds (all headless, no editor) — or to control a running game live (runtime scene tree, input simulation, screenshots, performance, runtime logs/errors) via the gda daemon. Use when the user mentions gda, Godot automation, headless Godot, or asks an agent to make/modify a Godot game. Always pass `--json` and read the single result object; run `gda --help` or `gda schema` to discover the full command surface.
+description: Drives the Godot engine from the command line with gda, an agent-first CLI with structured JSON output, for building, editing, or inspecting a Godot project (scenes, nodes, GDScript, resources, shaders, themes, static analysis, headless exports) and for controlling a running game live via the gda daemon (runtime scene tree, input simulation, screenshots, performance, runtime logs/errors). Use when the user mentions gda, Godot automation, or headless Godot, or asks an agent to make or modify a Godot game.
 ---
 
 `gda` is an agent-first CLI for the Godot engine: every operation is one command
@@ -18,7 +18,8 @@ gda <group> <command> [options] --json
 Exactly one JSON result is printed to **stdout**; all engine noise (warnings,
 progress, the engine banner) goes to **stderr**. Read stdout, ignore stderr unless
 debugging. `info` / `version` / `help` / `schema` / `skill` are top-level meta
-commands (no group).
+commands (no group). Always pass `--json` and read the single result object; run
+`gda --help` or `gda schema` to discover the full command surface.
 
 ## Setup
 

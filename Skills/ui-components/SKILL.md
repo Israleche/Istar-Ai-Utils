@@ -1,6 +1,6 @@
 ---
 name: ui-components
-description: "Select and integrate UI component sources: shadcn/ui primitives, 21st.dev blocks, KokonutUI, and Skiper UI. Use when building React/Next interfaces that need ready-made, premium, or unusual components without reinventing primitives."
+description: "Select and integrate UI component sources: shadcn/ui primitives, 21st.dev blocks, KokonutUI, and Skiper UI. Use when building React/Next interfaces that need ready-made, premium, or unusual components without reinventing primitives. Not for static/vanilla HTML with no React/Next or ready-made blocks."
 ---
 
 # UI components

@@ -1,6 +1,6 @@
 ---
 name: istar-code-format
-description: Use IstarFormat as the source for Istar code format, PowerShell TUIs, ASCII banners, and Istar web/design work. Use when asked for IstarFormat, Istar format, el formato, Istar-Pack, or Istar's working conventions; consult the relevant project examples before writing code.
+description: Use IstarFormat as the source for Istar code format, PowerShell TUIs, and ASCII banners. Use when asked for IstarFormat, Istar format, el formato, Istar-Pack, or Istar's working conventions; consult the relevant project examples before writing code.
 ---
 
 # IstarFormat
@@ -63,10 +63,10 @@ Paths below are relative to the resolved `IstarFormat/` root:
 | New PowerShell script | `Proyectos-PS1-de-Ejemplo/Mini-Tui-Starter.ps1` and `Code Format Standards.md`; follow `AGENTS.md` for further examples |
 | TUI, panel or progress | Relevant sections of `ENCYCLOPEDIA_TUI.md` |
 | ASCII banner | `ABECEDARIO_ASCII.txt` |
-| Design or UI | `Web/README.md`, `Proyectos-Web-de-Ejemplo/Istar-Design-Lab/README.md`, `DESIGN_STACKS.md`, and `Skills/README.md` |
+| Design or UI | `Web/README.md`, `Proyectos-Web-de-Ejemplo/Istar-Design-Lab/README.md`, `DESIGN_STACKS.md`, and `../Skills/README.md` |
 | Web application, site or API | `Web/README.md`, target product's current design system, relevant lab examples, and `ENCYCLOPEDIA_WEB.md`; use `Frontend/docs/WEB-DESIGN-SYSTEM.md` as the vendored Cloud-specific reference |
 | Format question | Quality Checklist in `Code Format Standards.md` |
-| Interactive TUI testing | `Skills/tui-testing/SKILL.md` |
+| Interactive TUI testing | `../Skills/tui-testing/SKILL.md` |
 
 For project-neutral format matching when IstarFormat is not requested, see
 `references/portable/SKILL.md`. The older `references/house/SKILL.md` is a

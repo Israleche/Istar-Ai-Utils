@@ -1,6 +1,6 @@
 ---
 name: web-motion
-description: "Choose and implement web motion: GSAP, Motion/Framer, Anime.js, Lenis, Rive, and Spline, plus naming animations and reducing motion. Use for scroll effects, micro-interactions, transitions, 3D, or a motion review."
+description: "Choose and implement web motion: GSAP, Motion/Framer, Anime.js, Lenis, Rive, and Spline, plus naming animations and reducing motion. Use for scroll effects, micro-interactions, transitions, 3D, or a motion review. Not for merely naming an effect without building it (→references/vocabulary/SKILL.md)."
 ---
 
 # Web motion

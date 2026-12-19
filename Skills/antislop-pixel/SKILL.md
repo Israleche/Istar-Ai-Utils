@@ -1,6 +1,6 @@
 ---
 name: antislop-pixel
-description: "Reproduce a web UI 1:1 (Reference Website) or extract a measured Design System spec (design.md) from Screenshots (single or multi-state), Live Links, or Screen Recordings. Runs Step 0 preflight readiness checks first, adapts keyframes to cover long scrolls cleanly, keeps debug artifacts in .antislop-pixel/, and enforces calibrated pixel, structural, and zoom gates."
+description: "Use when the user provides a screenshot, live link or screen recording and asks for a 1:1 reproduction or a measured design.md extraction. Runs Step 0 preflight readiness checks first, adapts keyframes to cover long scrolls cleanly, keeps debug artifacts in .antislop-pixel/, and enforces calibrated pixel, structural, and zoom gates. Not for redesigns in place."
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch
 ---
 # antislop-pixel

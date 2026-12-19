@@ -1,6 +1,6 @@
 ---
 name: istar-ops
-description: "Route questions and work across the Istar ecosystem: IstarKit, IstarOC, agents, skills, MCP tools, models, memory, and IstarClaw. Use when inspecting the setup, choosing a model or agent, debugging an MCP, or changing agent runtime behavior."
+description: "Routes live Istar-ecosystem inventory questions on this machine: what exists or runs, and which agent, skill, or tool to use for Istar things (IstarKit, IstarOC, agents, skills, MCP tools, models, memory, IstarClaw). Use when inspecting the current setup, choosing a model or agent, or finding the owning component. Not for building or debugging an MCP server (→mcp), Anthropic API usage (→claude-api), or creating or editing a SKILL.md (→skill-authoring)."
 ---
 
 # Istar operations
@@ -11,11 +11,11 @@ Entry point for the hub and its related components. Consult the actual host and 
 
 | Question | Read |
 |---|---|
-| Which model or provider should I use? | `references/istar-ops/SKILL.md` |
-| Which MCP server exposes this capability? | `references/istar-ops/SKILL.md` |
-| Which agent should I delegate to? | `references/istar-ops/SKILL.md` |
-| Where is the canonical config, memory, or skills root? | `references/istar-ops/SKILL.md` |
-| Which component owns an Istar ecosystem task? | `references/istar-ops/SKILL.md` |
+| Which model or provider should I use? | `references/istar-ops/SKILL.md` § Live inspection workflow, step 2 (models) |
+| Which MCP server exposes this capability? | `references/istar-ops/SKILL.md` § Sources and boundaries, "MCP and browser capabilities" (`docs/mcp-suite.md`, `MCPs/`, root `opencode.json`) |
+| Which agent should I delegate to? | `references/istar-ops/SKILL.md` § Live inspection workflow, step 4 (delegation; `Agents/README.md`, `Agents/agents/`) |
+| Where is the canonical config, memory, or skills root? | `references/istar-ops/SKILL.md` § Sources and boundaries ("Desired portable configuration", Memory, Skills and house format rows) |
+| Which component owns an Istar ecosystem task? | `references/istar-ops/SKILL.md` § Sources and boundaries (component index table) |
 | How is IstarClaw's agent runtime structured? | `references/agent-roles/SKILL.md` |
 
 ## Rules

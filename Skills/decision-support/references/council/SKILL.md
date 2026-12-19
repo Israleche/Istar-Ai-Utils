@@ -1,6 +1,6 @@
 ---
 name: council
-description: 'Query multiple AI models in parallel (OpenRouter free: nemotron, laguna, glm-5.2, gemma) and synthesize consensus and divergence. Use for architecture decisions, stalled debugging, security reviews or framework choices, when a single model bias may mislead. Do not use for trivial questions (it costs four calls). Repo: S:/GitHub/claude-council (hex, MIT).'
+description: 'Query multiple AI models in parallel (OpenRouter free: nemotron, laguna, glm-5.2, gemma) and synthesize consensus and divergence. Use for architecture decisions, stalled debugging, security decisions or plans to stress-test, or framework choices, when a single model bias may mislead. Do not use for trivial questions (it costs four calls). Repo: claude-council (hex, MIT).'
 ---
 
 # Council — multi-model second opinions
@@ -15,7 +15,7 @@ Varios modelos responden la misma pregunta en paralelo; la síntesis separa **en
 $env:OPENROUTER_API_KEY = [Environment]::GetEnvironmentVariable("OPENROUTER_API_KEY","User")
 $env:OPENROUTER_MODELS = [Environment]::GetEnvironmentVariable("OPENROUTER_MODELS","User")
 $env:COUNCIL_PROVIDERS = [Environment]::GetEnvironmentVariable("COUNCIL_PROVIDERS","User")
-Set-Location "S:\GitHub\claude-council"
+Set-Location $env:CLAUDE_COUNCIL_DIR   # clone local del repo; si no está, localizarlo en el workspace (nunca asumir la ruta)
 & "C:\Program Files\Git\bin\bash.exe" scripts/query-council.sh [FLAGS] "pregunta"
 ```
 

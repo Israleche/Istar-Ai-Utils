@@ -1,6 +1,6 @@
 ---
 name: autonomous-workflow
-description: "Run a non-trivial coding task end to end: inspect, plan, implement, verify, correct, and confirm, with a failure ladder and exit criteria. Use for multi-step features, refactors, migrations, or bug fixes that need unsupervised iteration."
+description: "Runs a non-trivial coding task end to end (inspect, plan, implement, verify, correct, confirm) as a meta-workflow only when no specific skill owns the task. Use for multi-step features, refactors, or bug fixes needing unsupervised iteration. Not for unclear bug cause (→debug-loop), stack migration (→project-lifecycle), review-only work (→code-review), or trivial one-edit tasks."
 ---
 
 # Autonomous workflow
@@ -19,17 +19,13 @@ The loop for work that spans more than one edit: inspect, plan, execute, verify,
 1. **Inspect** — shape, patterns, tests, and contracts. Never assume structure.
 2. **Plan** — one step in progress at a time; each step gets a verification criterion.
 3. **Execute** — smallest scoped edit, following the file's conventions.
-4. **Verify** — syntax, lint, tests, typecheck, build, smoke, in that order where applicable.
+4. **Verify** — per the global agent rules (verification levels V1–V6 in AGENTS.md §3); do not declare done without evidence that the check actually ran.
 5. **Correct** — read the actual error, fix the cause, rerun the full affected suite.
 6. **Confirm** — diff against scope; implementation and docs agree; report what actually ran.
 
 ## Failure ladder
 
-- Command missing: find the platform equivalent and continue.
-- Test fails: read the error, fix, rerun the suite.
-- Timeout: narrow scope or raise the timeout; report the exact command if still blocked.
-- Same approach fails three times: change strategy or delegate.
-- Missing credential: look in env/config; if absent, stop and ask for that one thing.
+Follow the global agent rules for verification and recovery (AGENTS.md §3, §5): change strategy or delegate after three failures with the same approach, and stop to ask only for a missing credential. The loop-specific delta is step 5 above: fix the cause, then rerun the full affected suite.
 
 ## Exit criteria
 
