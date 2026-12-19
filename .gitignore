@@ -23,3 +23,4 @@ IstarKit/adapters/opencode/dist/*
 build/
 desktop.ini
 *.user-backup
+MCPs/Istar-Control/tests/_*.py
