@@ -184,7 +184,7 @@ check("project-local MCP servers are recorded and present in opencode.json", () 
   const local = manifest.mcp.local_project
   assert.ok(local && typeof local === "object", "mcp.local_project missing")
   const names = Object.keys(local)
-  assert.ok(names.includes("istar-control"), "istar-control missing from mcp.local_project")
+  assert.ok(names.includes("istar-surf"), "istar-surf missing from mcp.local_project")
   const configured = new Set([...manifest.mcp.always_on, ...manifest.mcp.configured_off])
   for (const name of names) {
     assert.ok(!configured.has(name), `${name} is project-local but also in always_on/configured_off`)

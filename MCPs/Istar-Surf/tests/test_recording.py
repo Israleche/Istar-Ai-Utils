@@ -65,7 +65,7 @@ def test_redaction_by_key_is_recursive(tmp_path):
     [
         "sk-proj-abcdefghijklmnop1234",
         "ghp_" + "a" * 36,
-        "AKIAABCDEFGHIJKLMNOP",
+        "AKIAIOSFODNN7EXAMPLE",
         "Bearer abcdefghijklmnop",
         "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N",
     ],
