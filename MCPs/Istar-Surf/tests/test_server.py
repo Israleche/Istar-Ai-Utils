@@ -1,21 +1,25 @@
 import asyncio
 import base64
+import importlib.metadata
 import io
+import json
 import os
 import sys
 import tempfile
 import threading
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from PIL import Image as PILImage
 
 from istar_surf import guard as guard_module
-from istar_surf import recording, server
+from istar_surf import plugins, recording, server
 
 _ORIGINAL_WINDOW_IDENTITY = guard_module.Guard._window_identity
 
@@ -697,3 +701,223 @@ class RecordingToolTests(unittest.IsolatedAsyncioTestCase):
         for tool in (server.surf_recording_info, server.surf_recording_replay_dry):
             with self.subTest(tool=tool.__name__), self.assertRaises(FileNotFoundError):
                 await tool(missing)
+
+
+class IsolationModeTests(unittest.IsolatedAsyncioTestCase):
+    """The full/read-only/dry-run modes and their call-time gate."""
+
+    def setUp(self):
+        self._saved_mode = server.mode
+        server.mode = server.MODE_FULL
+
+    def tearDown(self):
+        server.mode = self._saved_mode
+
+    def test_resolve_mode_default_is_full(self):
+        for environ in ({}, {"ISTAR_SURF_MODE": ""}, {"ISTAR_SURF_MODE": " full "}):
+            with self.subTest(environ=environ):
+                self.assertEqual(server._resolve_mode([], environ), server.MODE_FULL)
+
+    def test_resolve_mode_from_environment_and_aliases(self):
+        for value in ("read-only", "read_only", "READONLY"):
+            with self.subTest(value=value):
+                self.assertEqual(
+                    server._resolve_mode([], {"ISTAR_SURF_MODE": value}), server.MODE_READ_ONLY
+                )
+        for value in ("dry-run", "dry_run"):
+            with self.subTest(value=value):
+                self.assertEqual(
+                    server._resolve_mode([], {"ISTAR_SURF_MODE": value}), server.MODE_DRY_RUN
+                )
+
+    def test_resolve_mode_flags_win_and_read_only_is_strictest(self):
+        self.assertEqual(
+            server._resolve_mode(["--read-only"], {"ISTAR_SURF_MODE": "full"}),
+            server.MODE_READ_ONLY,
+        )
+        self.assertEqual(
+            server._resolve_mode(["--dry-run"], {"ISTAR_SURF_MODE": "read-only"}),
+            server.MODE_DRY_RUN,
+        )
+        self.assertEqual(
+            server._resolve_mode(["--read-only", "--dry-run"], {}), server.MODE_READ_ONLY
+        )
+
+    def test_resolve_mode_rejects_unknown_values(self):
+        with self.assertRaises(ValueError) as raised:
+            server._resolve_mode([], {"ISTAR_SURF_MODE": "yolo"})
+        self.assertIn("ISTAR_SURF_MODE", str(raised.exception))
+
+    def test_main_resolves_flags_before_running(self):
+        with (
+            patch.object(sys, "argv", ["istar-surf", "--read-only"]),
+            patch.object(server.server, "run") as run,
+        ):
+            server.main()
+        self.assertEqual(server.mode, server.MODE_READ_ONLY)
+        run.assert_called_once_with(transport="stdio")
+
+    async def test_read_only_blocks_action_tools_with_a_clean_error(self):
+        server.mode = server.MODE_READ_ONLY
+        browser = MagicMock()
+        browser.click = AsyncMock(side_effect=AssertionError("browser action must not run"))
+        desktop_call = AsyncMock(side_effect=AssertionError("desktop action must not run"))
+        blocking_call = AsyncMock(side_effect=AssertionError("device action must not run"))
+        cases = (
+            (server.desktop_press_key, {"hwnd": 1, "key": "A"}),
+            (server.focus_window, {"hwnd": 1}),
+            (server.uia_invoke, {"hwnd": 1, "automation_id": "ok"}),
+            (server.browser_click, {"selector": "#go"}),
+            (server.surf_android_tap, {"serial": "emulator-5554", "x": 1, "y": 2}),
+            (
+                server.surf_android_start_app,
+                {"serial": "emulator-5554", "package_or_activity": "com.example"},
+            ),
+        )
+        with (
+            patch.object(server, "browser", browser),
+            patch.object(server, "_desktop_call", desktop_call),
+            patch.object(server, "_blocking_call", blocking_call),
+        ):
+            for tool, arguments in cases:
+                with self.subTest(tool=tool.__name__), self.assertRaises(ToolError) as raised:
+                    await tool(**arguments)
+                self.assertIn("read-only", str(raised.exception))
+                self.assertIn(tool.__name__, str(raised.exception))
+        desktop_call.assert_not_awaited()
+        blocking_call.assert_not_awaited()
+        browser.click.assert_not_awaited()
+
+    async def test_read_only_allows_read_tools(self):
+        from istar_surf.desktop import Window
+
+        server.mode = server.MODE_READ_ONLY
+        desktop = MagicMock()
+        desktop.list_windows.return_value = [Window(1, "title")]
+        with (
+            patch.object(server, "Desktop", return_value=desktop),
+            patch.object(server, "read_status", return_value={"state": "idle"}),
+        ):
+            self.assertEqual(await server.list_windows(), [{"hwnd": 1, "title": "title"}])
+            status = await server.control_status()
+        self.assertEqual(status["server"], "IstarSurf")
+        self.assertEqual(status["activity"], {"state": "idle"})
+
+    async def test_dry_run_previews_actions_without_calling_them(self):
+        server.mode = server.MODE_DRY_RUN
+        desktop_call = AsyncMock()
+        blocking_call = AsyncMock()
+        browser = MagicMock()
+        browser.click = AsyncMock()
+        with (
+            patch.object(server, "_desktop_call", desktop_call),
+            patch.object(server, "_blocking_call", blocking_call),
+            patch.object(server, "browser", browser),
+        ):
+            click = await server.desktop_click(hwnd=7, x=10, y=20)
+            key = await server.surf_android_key(serial="emulator-5554", key="home")
+            batch = await server.browser_run_batch([{"action": "click", "selector": "#go"}])
+            new_tab = await server.browser_new_tab()
+        desktop_call.assert_not_awaited()
+        blocking_call.assert_not_awaited()
+        browser.click.assert_not_awaited()
+        self.assertEqual(
+            json.loads(click),
+            {
+                "would_call": "desktop_click",
+                "args": {"hwnd": 7, "x": 10, "y": 20, "button": "left", "duration": 0.05},
+            },
+        )
+        self.assertEqual(json.loads(key)["args"], {"serial": "emulator-5554", "key": "home"})
+        self.assertEqual(batch[0]["would_call"], "browser_run_batch")
+        self.assertEqual(new_tab, {"would_call": "browser_new_tab", "args": {"url": None}})
+
+    async def test_dry_run_redacts_text_bearing_arguments(self):
+        server.mode = server.MODE_DRY_RUN
+        typed = json.loads(await server.desktop_type_text(hwnd=1, text="hunter2"))
+        self.assertEqual(typed["args"]["text"], "<redacted>")
+        batch = await server.browser_run_batch(
+            [{"action": "fill", "selector": "#password", "value": "hunter2"}]
+        )
+        self.assertEqual(batch[0]["args"]["steps"][0]["value"], "<redacted>")
+        self.assertEqual(batch[0]["args"]["steps"][0]["selector"], "#password")
+
+    async def test_dry_run_validates_arguments_like_full_mode(self):
+        server.mode = server.MODE_DRY_RUN
+        with self.assertRaises(TypeError):
+            await server.desktop_click(hwnd=1, x=2)  # y is required
+        with self.assertRaises(TypeError):
+            await server.desktop_click(1, 2, 3, "left", 0.05, "extra")  # too many
+
+    async def test_dry_run_keeps_read_tools_working(self):
+        from istar_surf.desktop import Window
+
+        server.mode = server.MODE_DRY_RUN
+        desktop = MagicMock()
+        desktop.list_windows.return_value = [Window(2, "title")]
+        with patch.object(server, "Desktop", return_value=desktop):
+            self.assertEqual(await server.list_windows(), [{"hwnd": 2, "title": "title"}])
+
+    async def test_full_mode_runs_the_implementation(self):
+        desktop_call = AsyncMock(return_value=None)
+        with patch.object(server, "_desktop_call", desktop_call):
+            result = await server.desktop_press_key(hwnd=1, key="A")
+        desktop_call.assert_awaited_once()
+        self.assertEqual(result, "Input sent; application outcome is not verified.")
+
+
+class _FakeEntryPoint:
+    """Minimal importlib.metadata.EntryPoint stand-in for plugin wiring."""
+
+    def __init__(self, name, loaded=None, *, error=None):
+        self.name = name
+        self._loaded = loaded
+        self._error = error
+        self.dist = SimpleNamespace(version="1.0.0")
+
+    def load(self):
+        if self._error is not None:
+            raise self._error
+        return self._loaded
+
+
+class PluginWiringTests(unittest.IsolatedAsyncioTestCase):
+    """server._register_plugin_tools wires plugin tools without ever aborting."""
+
+    async def test_plugin_tool_is_registered_on_the_served_server(self):
+        fresh = FastMCP("plugin-test")
+
+        @fresh.tool()
+        def core_echo() -> str:
+            return "core"
+
+        def register(registry):
+            registry.add_tool("plugin_echo", lambda: "plugin")
+
+        spec = plugins.PluginSpec("demo", "1.0", register)
+        entry_point = _FakeEntryPoint("demo", spec)
+        with patch.object(importlib.metadata, "entry_points", return_value=(entry_point,)):
+            registry = server._register_plugin_tools(fresh)
+        self.assertEqual(registry.errors, [])
+        names = {tool.name for tool in await fresh.list_tools()}
+        self.assertEqual(names, {"core_echo", "plugin_echo"})
+
+    async def test_broken_plugin_is_logged_and_startup_continues(self):
+        fresh = FastMCP("plugin-test")
+        entry_point = _FakeEntryPoint("broken", error=ImportError("missing dependency"))
+        with (
+            patch.object(importlib.metadata, "entry_points", return_value=(entry_point,)),
+            patch.object(server.logging, "warning") as warning,
+        ):
+            registry = server._register_plugin_tools(fresh)
+        self.assertEqual(len(registry.errors), 1)
+        self.assertIn("broken", registry.errors[0])
+        warning.assert_called()
+        self.assertEqual(await fresh.list_tools(), [])
+
+    async def test_startup_without_plugins_keeps_the_core_inventory(self):
+        registry = server._register_plugin_tools()
+        self.assertEqual(registry.errors, [])
+        tools = await server.server.list_tools()
+        self.assertEqual(len(tools), 70)
+        self.assertEqual(set(registry.tools()), {tool.name for tool in tools})

@@ -1,13 +1,17 @@
 """Local stdio MCP server for explicitly targeted desktop and browser control."""
 
 import asyncio
+import functools
+import inspect
 import io
+import json
 import logging
 import os
+import sys
 import tempfile
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal, TypedDict, get_origin
 
 from mcp.server.fastmcp import FastMCP, Image
 from mcp.server.fastmcp.exceptions import ToolError
@@ -28,6 +32,7 @@ from .media import (
     extract_frame,
     probe_media,
 )
+from .plugins import PluginRegistry, load_plugins
 from .recording import load_records, replay
 from .uia import (
     Selector,
@@ -226,6 +231,107 @@ _ANDROID_INPUT = ToolAnnotations(
     readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False
 )
 
+# Isolation modes bound what this process may do to the machine. The mode is
+# fixed at startup by ISTAR_SURF_MODE (default: full) or the --read-only and
+# --dry-run flags, and it gates every tool that is not annotated read-only:
+# read-only refuses the call, dry-run validates it and returns a preview
+# without running anything. It is an operator safety switch, not a sandbox:
+# it does not restrict the process's own filesystem or network access.
+MODE_FULL = "full"
+MODE_READ_ONLY = "read-only"
+MODE_DRY_RUN = "dry-run"
+MODES = (MODE_FULL, MODE_READ_ONLY, MODE_DRY_RUN)
+
+_MODE_ALIASES = {
+    "": MODE_FULL,
+    "full": MODE_FULL,
+    "read-only": MODE_READ_ONLY,
+    "readonly": MODE_READ_ONLY,
+    "dry-run": MODE_DRY_RUN,
+    "dryrun": MODE_DRY_RUN,
+}
+
+# Typed text is never echoed back, not even in a dry-run preview.
+_SENSITIVE_ARGUMENTS = frozenset({"text", "value", "prompt_text"})
+_REDACTED = "<redacted>"
+
+
+def _resolve_mode(argv: list[str] | None = None, environ=None) -> str:
+    """Resolve the isolation mode: flags first (strictest wins), then ISTAR_SURF_MODE.
+
+    Flags beat the environment variable, and an unknown value fails startup
+    instead of silently falling back to full.
+    """
+    args = sys.argv[1:] if argv is None else list(argv)
+    env = os.environ if environ is None else environ
+    if "--read-only" in args:
+        return MODE_READ_ONLY
+    if "--dry-run" in args:
+        return MODE_DRY_RUN
+    raw = str(env.get("ISTAR_SURF_MODE", "") or "").strip().lower().replace("_", "-")
+    if raw not in _MODE_ALIASES:
+        raise ValueError(f"unsupported ISTAR_SURF_MODE {raw!r}; use full, read-only or dry-run")
+    return _MODE_ALIASES[raw]
+
+
+mode = _resolve_mode()
+
+
+def _redact(value):
+    """Replace text-bearing arguments recursively so previews never echo them."""
+    if isinstance(value, dict):
+        return {
+            key: _REDACTED if key in _SENSITIVE_ARGUMENTS else _redact(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_redact(item) for item in value]
+    return value
+
+
+def _preview(name: str, arguments: dict, return_annotation) -> object:
+    """Build a dry-run preview that matches the tool's declared return type.
+
+    FastMCP validates a result against the return annotation, so text tools
+    get the JSON document as text, list tools get one preview element and
+    object tools get the preview itself.
+    """
+    preview = {"would_call": name, "args": _redact(arguments)}
+    if return_annotation is str:
+        return json.dumps(preview, sort_keys=True, default=str)
+    if get_origin(return_annotation) is list:
+        return [preview]
+    return preview
+
+
+def _mode_gated(function):
+    """Gate one state-changing tool behind the startup isolation mode.
+
+    Apply it under @server.tool: functools.wraps keeps the registered name,
+    docstring, schema and output type, and the wrapper decides at call time
+    whether the implementation may run.
+    """
+
+    name = function.__name__
+    signature = inspect.signature(function)
+    return_annotation = signature.return_annotation
+
+    @functools.wraps(function)
+    async def gated(*args, **kwargs):
+        bound = signature.bind(*args, **kwargs)
+        if mode == MODE_READ_ONLY:
+            raise ToolError(
+                f"{name} is disabled: IstarSurf runs in read-only mode "
+                "(ISTAR_SURF_MODE=read-only or --read-only); screenshots, observe, "
+                "dumps, device listing and recording reads still work."
+            )
+        if mode == MODE_DRY_RUN:
+            bound.apply_defaults()
+            return _preview(name, dict(bound.arguments), return_annotation)
+        return await function(*args, **kwargs)
+
+    return gated
+
 
 def _safe_text(value: str | None, limit: int = 200) -> str | None:
     """Collapse and bound externally supplied text; None-safe and non-fatal.
@@ -305,6 +411,7 @@ _activity_indicator = None
 
 
 @server.tool(annotations=_CONSENT)
+@_mode_gated
 async def control_request(
     hwnd: Hwnd,
     capabilities: Annotated[
@@ -355,6 +462,7 @@ async def control_request(
 
 
 @server.tool(annotations=_DESKTOP_CONTROL)
+@_mode_gated
 async def control_revoke(hwnd: Hwnd | None = None) -> dict:
     """Revoke the grant for one window, or for every window when hwnd is omitted."""
     guard = get_guard()
@@ -368,6 +476,7 @@ async def control_revoke(hwnd: Hwnd | None = None) -> dict:
 
 
 @server.tool(annotations=_DESKTOP_CONTROL)
+@_mode_gated
 async def control_stop() -> str:
     """Emergency stop: revoke every grant and block all desktop actions."""
     await asyncio.to_thread(get_guard().stop)
@@ -396,6 +505,7 @@ def _uia_selector(automation_id: str | None, control_type: int | None) -> Select
 
 
 @server.tool(annotations=_DESKTOP_CONTROL)
+@_mode_gated
 async def control_resume() -> str:
     """Clear the emergency stop; existing grants remain revoked and must be re-requested."""
     await asyncio.to_thread(get_guard().resume)
@@ -587,6 +697,7 @@ async def list_windows() -> list[WindowInfo]:
 
 
 @server.tool(annotations=_DESKTOP_CONTROL)
+@_mode_gated
 async def focus_window(hwnd: Hwnd) -> str:
     """Explicitly request foreground focus for a visible window handle."""
     await _desktop_call(
@@ -633,6 +744,7 @@ async def desktop_capture_window(hwnd: Hwnd) -> Image:
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def desktop_press_key(
     hwnd: Hwnd,
     key: Annotated[
@@ -658,6 +770,7 @@ async def desktop_press_key(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def desktop_press_keys(
     hwnd: Hwnd,
     keys: Annotated[
@@ -686,6 +799,7 @@ async def desktop_press_keys(
 
 
 @server.tool(annotations=_DESKTOP_CONTROL)
+@_mode_gated
 async def desktop_show_indicator(
     seconds: Annotated[
         float, Field(gt=0, le=60, description="Visible lifetime in seconds (0-60).")
@@ -701,6 +815,7 @@ async def desktop_show_indicator(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def desktop_type_text(
     hwnd: Hwnd,
     text: Annotated[
@@ -720,6 +835,7 @@ async def desktop_type_text(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def desktop_click(
     hwnd: Hwnd,
     x: Annotated[int, Field(ge=0, description="Client-area x in physical pixels.")],
@@ -739,6 +855,7 @@ async def desktop_click(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def desktop_move(
     hwnd: Hwnd,
     x: Annotated[int, Field(ge=0, description="Client-area x in physical pixels.")],
@@ -756,6 +873,7 @@ async def desktop_move(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def desktop_scroll(
     hwnd: Hwnd,
     x: Annotated[int, Field(ge=0, description="Client-area x in physical pixels.")],
@@ -776,6 +894,7 @@ async def desktop_scroll(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def desktop_drag(
     hwnd: Hwnd,
     x1: Annotated[int, Field(ge=0, description="Start x in the client area.")],
@@ -796,6 +915,7 @@ async def desktop_drag(
 
 
 @server.tool(annotations=_BROWSER_CONTROL)
+@_mode_gated
 async def browser_open(url: BrowserUrl, headless: bool = True) -> str:
     """Open an owned ephemeral browser at an HTTP(S) URL; local addresses are allowed."""
     async with browser_lock:
@@ -810,6 +930,7 @@ async def browser_open(url: BrowserUrl, headless: bool = True) -> str:
 
 
 @server.tool(annotations=_BROWSER_CONTROL)
+@_mode_gated
 async def browser_navigate(url: BrowserUrl) -> str:
     """Navigate the ephemeral browser to an HTTP(S) URL."""
     async with browser_lock:
@@ -824,6 +945,7 @@ async def browser_navigate(url: BrowserUrl) -> str:
 
 
 @server.tool(annotations=_BROWSER_CONTROL)
+@_mode_gated
 async def browser_back() -> str:
     """Navigate back in the owned browser session."""
     async with browser_lock:
@@ -845,6 +967,7 @@ async def browser_aria_snapshot(selector: SelectorText = "body", max_chars: MaxC
 
 
 @server.tool(annotations=_BROWSER_INPUT)
+@_mode_gated
 async def browser_press(
     key: Annotated[
         str,
@@ -862,6 +985,7 @@ async def browser_press(
 
 
 @server.tool(annotations=_BROWSER_INPUT)
+@_mode_gated
 async def browser_scroll(
     delta_x: Annotated[
         int, Field(ge=-2000, le=2000, description="Horizontal wheel delta (-2000 to 2000).")
@@ -877,6 +1001,7 @@ async def browser_scroll(
 
 
 @server.tool(annotations=_BROWSER_CONTROL)
+@_mode_gated
 async def browser_scroll_into_view(selector: SelectorText) -> str:
     """Scroll a matching element into view in the owned browser."""
     async with browser_lock:
@@ -900,6 +1025,7 @@ async def browser_screenshot() -> Image:
 
 
 @server.tool(annotations=_BROWSER_INPUT)
+@_mode_gated
 async def browser_click(selector: SelectorText) -> str:
     """Click an element in the ephemeral browser using a selector."""
     async with browser_lock:
@@ -908,6 +1034,7 @@ async def browser_click(selector: SelectorText) -> str:
 
 
 @server.tool(annotations=_BROWSER_INPUT)
+@_mode_gated
 async def browser_fill(
     selector: SelectorText,
     value: Annotated[
@@ -921,6 +1048,7 @@ async def browser_fill(
 
 
 @server.tool(annotations=_BROWSER_CONTROL)
+@_mode_gated
 async def browser_close() -> str:
     """Close and discard the owned ephemeral browser session."""
     async with browser_lock:
@@ -954,6 +1082,7 @@ async def browser_dialogs(limit: DialogLimit = None) -> dict:
 
 
 @server.tool(annotations=_BROWSER_INPUT)
+@_mode_gated
 async def browser_handle_dialog(accept: bool = True, prompt_text: DialogPrompt = None) -> str:
     """Answer the pending held dialog; accepting can trigger irreversible page actions."""
     async with browser_lock:
@@ -1015,6 +1144,7 @@ async def browser_current_title() -> str:
 
 
 @server.tool(annotations=_BROWSER_CONTROL)
+@_mode_gated
 async def browser_select_tab(index: TabIndex) -> str:
     """Make one open tab (index from browser_tabs) the current tab."""
     async with browser_lock:
@@ -1023,6 +1153,7 @@ async def browser_select_tab(index: TabIndex) -> str:
 
 
 @server.tool(annotations=_BROWSER_CONTROL)
+@_mode_gated
 async def browser_new_tab(url: BrowserUrl | None = None) -> dict:
     """Open a tab, optionally navigate it, make it current and return its index."""
     async with browser_lock:
@@ -1031,6 +1162,7 @@ async def browser_new_tab(url: BrowserUrl | None = None) -> dict:
 
 
 @server.tool(annotations=_BROWSER_CONTROL)
+@_mode_gated
 async def browser_close_tab(index: TabIndex | None = None) -> str:
     """Close one tab by index, or the current tab when omitted."""
     async with browser_lock:
@@ -1039,6 +1171,7 @@ async def browser_close_tab(index: TabIndex | None = None) -> str:
 
 
 @server.tool(annotations=_BROWSER_INPUT)
+@_mode_gated
 async def browser_run_batch(steps: BatchSteps) -> list[dict]:
     """Run 1-50 whitelisted browser steps in order, halting at the first failure.
 
@@ -1159,6 +1292,7 @@ async def uia_observe(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def uia_invoke(
     hwnd: Hwnd,
     automation_id: Annotated[
@@ -1197,6 +1331,7 @@ async def uia_invoke(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def uia_set_value(
     hwnd: Hwnd,
     value: Annotated[
@@ -1243,6 +1378,7 @@ async def uia_set_value(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def uia_toggle(
     hwnd: Hwnd,
     automation_id: Annotated[
@@ -1345,6 +1481,7 @@ async def uia_wait_for(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def uia_select(
     hwnd: Hwnd,
     automation_id: Annotated[
@@ -1364,6 +1501,7 @@ async def uia_select(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def uia_expand(
     hwnd: Hwnd,
     automation_id: Annotated[
@@ -1383,6 +1521,7 @@ async def uia_expand(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def uia_collapse(
     hwnd: Hwnd,
     automation_id: Annotated[
@@ -1402,6 +1541,7 @@ async def uia_collapse(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def uia_check(
     hwnd: Hwnd,
     automation_id: Annotated[
@@ -1421,6 +1561,7 @@ async def uia_check(
 
 
 @server.tool(annotations=_DESKTOP_INPUT)
+@_mode_gated
 async def uia_scroll(
     hwnd: Hwnd,
     automation_id: Annotated[
@@ -1707,6 +1848,7 @@ async def surf_android_dump_ui(serial: DeviceSerial | None = None) -> dict:
 
 
 @server.tool(annotations=_ANDROID_INPUT)
+@_mode_gated
 async def surf_android_tap(serial: DeviceSerial, x: AndroidCoordinate, y: AndroidCoordinate) -> str:
     """Tap one pixel coordinate on the device in its current orientation."""
     await _blocking_call(lambda: _android(serial).tap(x, y))
@@ -1714,6 +1856,7 @@ async def surf_android_tap(serial: DeviceSerial, x: AndroidCoordinate, y: Androi
 
 
 @server.tool(annotations=_ANDROID_INPUT)
+@_mode_gated
 async def surf_android_swipe(
     serial: DeviceSerial,
     x1: AndroidCoordinate,
@@ -1728,6 +1871,7 @@ async def surf_android_swipe(
 
 
 @server.tool(annotations=_ANDROID_INPUT)
+@_mode_gated
 async def surf_android_text(serial: DeviceSerial, text: AndroidText) -> str:
     """Type printable ASCII into the focused field; the text is not echoed back.
 
@@ -1739,6 +1883,7 @@ async def surf_android_text(serial: DeviceSerial, text: AndroidText) -> str:
 
 
 @server.tool(annotations=_ANDROID_INPUT)
+@_mode_gated
 async def surf_android_key(serial: DeviceSerial, key: AndroidKey) -> str:
     """Press one Android key by name (home, back, enter...) or keycode 0-512."""
     await _blocking_call(lambda: _android(serial).key(key))
@@ -1746,6 +1891,7 @@ async def surf_android_key(serial: DeviceSerial, key: AndroidKey) -> str:
 
 
 @server.tool(annotations=_ANDROID_INPUT)
+@_mode_gated
 async def surf_android_start_app(
     serial: DeviceSerial, package_or_activity: PackageOrActivity
 ) -> str:
@@ -1755,13 +1901,46 @@ async def surf_android_start_app(
 
 
 @server.tool(annotations=_ANDROID_INPUT)
+@_mode_gated
 async def surf_android_stop_app(serial: DeviceSerial, package: AndroidPackage) -> str:
     """Force-stop every process of a package; app data is kept."""
     output = await _blocking_call(lambda: _android(serial).stop_app(package))
     return _safe_text(output, limit=2000) or f"Stop requested for {package}."
 
 
+def _register_plugin_tools(target: FastMCP | None = None) -> PluginRegistry:
+    """Register tools advertised by installed ``istar_surf.plugins`` entry points.
+
+    The registry is seeded with the core tool names so a plugin can never
+    shadow one. Discovery, registration and wiring are best-effort: every
+    problem is logged and startup continues with the core tools.
+    """
+    mcp = server if target is None else target
+    core = {tool.name: tool.fn for tool in mcp._tool_manager.list_tools()}
+    registry = PluginRegistry(core_tools=core)
+    try:
+        loaded = load_plugins(registry)
+    except Exception:
+        logging.exception("Plugin discovery failed; continuing with core tools")
+        loaded = []
+    for error in registry.errors:
+        logging.warning("Plugin error: %s", error)
+    for name, tool in registry.tools().items():
+        if name in core:
+            continue
+        try:
+            mcp.add_tool(tool, name=name)
+        except Exception as error:
+            logging.warning("Plugin tool %r could not be registered: %s", name, error)
+    for spec in loaded:
+        logging.info("Loaded plugin %s %s", spec.name, spec.version)
+    return registry
+
+
 def main() -> None:
+    global mode
+    mode = _resolve_mode()
+    _register_plugin_tools()
     server.run(transport="stdio")
 
 

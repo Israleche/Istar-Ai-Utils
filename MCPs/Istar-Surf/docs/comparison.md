@@ -1,4 +1,4 @@
-# Istar-Control vs. hosted computer use (OpenAI Codex / Claude)
+# IstarSurf vs. hosted computer use (OpenAI Codex / Claude)
 
 As of November 2026. Vendor features change; dates and names below refer to the
 documentation fetched for this comparison. Verify current availability per model
@@ -6,7 +6,7 @@ and plan before relying on any vendor capability.
 
 ## At a glance
 
-| Dimension | Istar-Control (this project) | OpenAI Codex Computer Use | Anthropic computer use |
+| Dimension | IstarSurf (this project) | OpenAI Codex Computer Use | Anthropic computer use |
 | --- | --- | --- | --- |
 | Form factor | Open-source MCP server for OpenCode | Built into the ChatGPT desktop app (macOS/Windows); also the OpenAI Responses API (`tools: [{type:"computer"}]`) | Client-executed toolset (`computer_toolset_20260801`) inside the Claude API; the app runs the environment |
 | Environment | The user's live Windows desktop, no sandbox or VM | Local app on the target desktop; Windows is **foreground-only**; macOS can be background or locked-use | Reference environment is a Docker VM (X11/Mutter/Tint2, Xvfb); client-side, the environment is yours to choose |
@@ -22,7 +22,7 @@ and plan before relying on any vendor capability.
 
 ### Consent and containment
 
-- **Istar-Control** implements consent as a local grant: the window title,
+- **IstarSurf** implements consent as a local grant: the window title,
   process and requested capabilities are shown in a Windows dialog. Denial,
   timeout or error means no grant. Grants are HWND- and process-scoped, expire,
   and can be revoked at any time (`control_stop`). Session and per-minute
@@ -47,21 +47,21 @@ and plan before relying on any vendor capability.
 
 - Every computer-use agent waits on a screenshot/`tool_result` round trip.
   Codex on Windows and Claude in your loop are comparable in practice:
-  one action at a time, verify, then next action. Istar-Control has no
+  one action at a time, verify, then next action. IstarSurf has no
   turn-of-engine: its tools are synchronous, deterministic, and fast, but the
   **model is not built in**; any client (OpenCode) decides the loop.
 - Claude returns several member tools per turn ("batch actions"); run them in
   order, halt on the first failure. Codex exposes the loop through the
   Responses API; early examples bound it at 20 responses. Neither product
   exposes an open protocol like MCP: their loops are implementation details.
-- Istar-Control keeps the model-free decision local, which is good for bounded
+- IstarSurf keeps the model-free decision local, which is good for bounded
   fixture tests (see `godot/tick_harness.gd`) and wrong for open-ended tasks:
   somebody must still write the prompt/loop, and the MCP returns tool results,
   not goals.
 
 ### Where each one is the right call
 
-- **Istar-Control** — Windows desktops you already own, engineering tasks that
+- **IstarSurf** — Windows desktops you already own, engineering tasks that
   need Win32-specific capture (WGC), local media tooling, Godot fixture
   harnesses, compliance-friendly audit logs, or workflows that must run without
   vendor cloud APIs. It is the only option without vendor lock-in and the only
@@ -79,10 +79,10 @@ and plan before relying on any vendor capability.
 
 ### Known limitations and open gaps (honest)
 
-- None of the three isolates a misbehaving model. Istar-Control is on the live
+- None of the three isolates a misbehaving model. IstarSurf is on the live
   desktop **by design**; Codex is foreground-only on Windows; Claude needs you
   to choose and harden the environment.
-- Windows window handles can be recycled; Istar-Control mitigates with
+- Windows window handles can be recycled; IstarSurf mitigates with
   process-identity checks, but a handle-purchase race remains inherent to
   HWND-based selection.
 - WGC can return blank images for protected/accelerated content; Media tests do
@@ -90,4 +90,4 @@ and plan before relying on any vendor capability.
 - The public claims in this document ("foreground-only", "17 member tools",
   "toolset 20260801", "GPT-6 Astra") reflect vendor documentation as of
   November 2026 and may differ in later releases; none of them was exercised
-  end-to-end here — Istar-Control is the only system that runs on this machine.
+  end-to-end here — IstarSurf is the only system that runs on this machine.
