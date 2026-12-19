@@ -140,7 +140,9 @@
       "latex-academic",
       "prompt-engineering",
       "code-review",
-      "claude-api"
+      "claude-api",
+      "api-design",
+      "database"
     ],
     "hidden_local": [],
     "sources": {

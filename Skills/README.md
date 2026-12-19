@@ -2,7 +2,7 @@
 
 Curated, deduplicated skill set for this hub. It is the canonical source registered by the root `opencode.json` through `"skills": ["./Skills"]`.
 
-The machine also has installed skills under `~/.config/opencode/skills` and `~/.agents/skills`; those remain discoverable independently. This directory groups workflows into 37 top-level entries. Source material is copied under `references/`, but completeness, licensing, and runtime equivalence have not been established for every resource. `Skills.legacy-20261130` is retained as a local backup, not a replacement for source licenses.
+The machine also has installed skills under `~/.config/opencode/skills` and `~/.agents/skills`; those remain discoverable independently. This directory groups workflows into 39 top-level entries. Source material is copied under `references/`, but completeness, licensing, and runtime equivalence have not been established for every resource. `Skills.legacy-20261130` is retained as a local backup, not a replacement for source licenses.
 
 OpenCode stops discovery below each directory containing `SKILL.md`, so nested reference files are not additional skills. Explicit paths are resolved from the active working directory; `./Skills` is therefore valid when the working directory is this repository root. Global skills with different IDs remain available, and matching IDs are overridden by this explicit source.
 The root `README.md` is also registered as the flat ID `README` but has no description and is not advertised to the model.
@@ -56,10 +56,12 @@ The root `README.md` is also registered as the flat ID `README` but has no descr
 | `prompt-engineering` | Prompts for agents, tools, and skills | `prompt-engineering` |
 | `code-review` | Pre-merge review checklist | `code-review-checklist` |
 | `claude-api` | Claude/Anthropic API reference | `claude-api` |
+| `api-design` | REST contracts, naming, status codes, pagination, errors, versioning, idempotency | hub-authored |
+| `database` | Schema modeling, migrations, indexes, pooling, Postgres vs SQLite, RLS | hub-authored |
 
 ## Provenance and licensing (audit 2026-12-16)
 
-Every skill here is either authored for this hub, consolidates upstream material that keeps its license under `references/`, or is vendored from an upstream whose terms must be checked before redistribution. Audit of the 37 skills: 20 declare a license somewhere (10 only partially, at reference level), 14 are hub-authored (9 identified locally with no third-party material; 5 declared hub-authored by the owner on 2026-12-16), and 3 have a known origin without a vendored license.
+Every skill here is either authored for this hub, consolidates upstream material that keeps its license under `references/`, or is vendored from an upstream whose terms must be checked before redistribution. Audit of the 39 skills: 20 declare a license somewhere (10 only partially, at reference level), 16 are hub-authored (9 identified locally with no third-party material; 5 declared hub-authored by the owner on 2026-12-16; 2 hub-authored on 2026-12-18: `api-design`, `database`), and 3 have a known origin without a vendored license.
 
 - Known origin, license not vendored: `antislop`, `antislop-pixel` (upstream `miqdadbadjuber/anti-slop` is MIT, verified 2026-12-16) and `skill-authoring` (`references/optimizer` cites SkillOpt / Microsoft Research).
 - Hub-authored (declared by the owner 2026-12-16; no third-party license applies): `cli-delegation`, `decision-support`, `gda`, `latex-academic`, `web-research`. Do not add a third-party license claim to them without new evidence.

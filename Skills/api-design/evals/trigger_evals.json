@@ -1,0 +1,25 @@
+{
+  "skill": "api-design",
+  "cases": [
+    { "query": "Design the endpoints for a new invoices REST API: resources, methods, status codes.", "should_trigger": true },
+    { "query": "Should validation failures return 400 or 422? Review our API contract for consistency before launch.", "should_trigger": true },
+    { "query": "Cursor vs offset pagination for a public feed API that updates constantly?", "should_trigger": true },
+    { "query": "every endpoint returns errors in a different json shape lol, what should a consistent error envelope look like?", "should_trigger": true },
+    { "query": "How do I version our API without breaking the mobile apps already in the wild?", "should_trigger": true },
+    { "query": "POST /charges sometimes double-charges when clients retry. How should idempotency keys work here?", "should_trigger": true },
+    { "query": "Here's our draft OpenAPI contract — review it for naming, pagination and error-shape consistency.", "should_trigger": true },
+    { "query": "Is /getUserOrders okay or should it be /users/{id}/orders? Naming conventions for endpoints.", "should_trigger": true },
+    { "query": "A logged-in user tries to delete someone else's post — 401, 403 or 404? Evidence for the contract decision.", "should_trigger": true },
+    { "query": "Filtering and sorting conventions for the listing endpoint: is ?sort=-created_at a good pattern?", "should_trigger": true },
+    { "query": "Our API responses take 2 seconds. Profile it and find why it's slow.", "should_trigger": false },
+    { "query": "Pentest this API for broken access control and injection flaws.", "should_trigger": false },
+    { "query": "Make an Excel spreadsheet tracking all our API endpoints and owners.", "should_trigger": false },
+    { "query": "Write prose documentation and a README guide for our existing API.", "should_trigger": false },
+    { "query": "Build an MCP server that wraps this REST API as tools for agents.", "should_trigger": false },
+    { "query": "Research how Stripe designs its idempotency and error formats — gather sources on current best practice.", "should_trigger": false },
+    { "query": "Write a bash script that loops over these endpoints and prints their HTTP status codes.", "should_trigger": false },
+    { "query": "Help me branch and commit this OpenAPI spec change in git with a conventional commit.", "should_trigger": false },
+    { "query": "Design the Postgres tables and migrations behind this API — schema modeling, indexes, FK rules.", "should_trigger": false },
+    { "query": "Design the dashboard UI in React that will consume this API.", "should_trigger": false }
+  ]
+}

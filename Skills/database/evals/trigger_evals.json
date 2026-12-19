@@ -1,0 +1,25 @@
+{
+  "skill": "database",
+  "cases": [
+    { "query": "I need to model users, roles and permissions tables for a new app. How should I structure the schema and relations?", "should_trigger": true },
+    { "query": "Should we use Postgres or SQLite for a desktop app that stores its data locally on each machine?", "should_trigger": true },
+    { "query": "Review this migration: it renames a column and drops an old table in the same step. Is that safe to ship?", "should_trigger": true },
+    { "query": "How do I add row-level security in Postgres so each tenant can only see their own rows?", "should_trigger": true },
+    { "query": "Postgres keeps running out of connections under load. How should I set up connection pooling with PgBouncer?", "should_trigger": true },
+    { "query": "Write a migration that adds a NOT NULL column to a 50M row table without locking it forever.", "should_trigger": true },
+    { "query": "How do I structure migrations for SQLite given ALTER TABLE is so limited? Table-rebuild pattern?", "should_trigger": true },
+    { "query": "Normalization vs denormalization for an orders/invoices schema — where do I draw the line?", "should_trigger": true },
+    { "query": "whats wrong with using float for money columns and varchar ids everywhere lol, schema feels off", "should_trigger": true },
+    { "query": "When a user is deleted should their posts cascade-delete or restrict? Help me decide the FK on-delete rules.", "should_trigger": true },
+    { "query": "EXPLAIN ANALYZE shows a seq scan and the dashboard takes 8 seconds. Profile and speed up the queries.", "should_trigger": false },
+    { "query": "Pentest our Postgres instance: check if the port is exposed and probe for SQL injection.", "should_trigger": false },
+    { "query": "Audit our whole auth flow against OWASP and check the database credentials handling.", "should_trigger": false },
+    { "query": "Make an Excel pivot table from this exported spreadsheet of inventory data.", "should_trigger": false },
+    { "query": "Write a README that documents our database schema for new contributors.", "should_trigger": false },
+    { "query": "Document this migration in the changelog — prose only, explain what changed for users.", "should_trigger": false },
+    { "query": "Build an MCP server so the agent can query our production database.", "should_trigger": false },
+    { "query": "Write a PowerShell script to run nightly backups and rotate old database dump files.", "should_trigger": false },
+    { "query": "Our migration file has a git merge conflict. Help me resolve it and finish the rebase.", "should_trigger": false },
+    { "query": "Research the latest Postgres release notes and compare Postgres vs MySQL vs MariaDB in 2026.", "should_trigger": false }
+  ]
+}
