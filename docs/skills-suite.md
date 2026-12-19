@@ -6,7 +6,7 @@ State verified on 2026-11-30; hub curated count re-verified 2026-12-18 against `
 
 | Root | Count | Role |
 |---|---:|---|
-| `S:\Proyectos\Istar AI Utils\Skills` | 39 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root |
+| `S:\Proyectos\Istar AI Utils\Skills` | 39 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root; also registered as an explicit source in the global OpenCode config (`~/.config/opencode/opencode.json`, 2026-12-18), so the set is available from any working directory and its IDs override same-ID global skills |
 | `C:\Users\Isra\.config\opencode\skills` | 48 | Installed global skills |
 | `C:\Users\Isra\.agents\skills` | 49 | Installed agent skills (Anthropic, Strix, office, research) |
 | `S:\Proyectos\Istar AI Utils\Archive\IstarFormat-Skills-frozen-2026` | 20 | Frozen distribution with its own `Test-RepoDocs.ps1` check; not part of the curated set (moved 2026-12-09) |
