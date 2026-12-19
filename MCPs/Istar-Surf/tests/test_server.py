@@ -6,10 +6,12 @@ import sys
 import tempfile
 import threading
 import unittest
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
+from mcp.server.fastmcp.exceptions import ToolError
 from PIL import Image as PILImage
 
 from istar_surf import guard as guard_module
@@ -222,7 +224,7 @@ server.main()
 
     async def test_tool_schemas_are_narrowed_and_annotated(self):
         tools = {tool.name: tool for tool in await server.server.list_tools()}
-        self.assertEqual(len(tools), 59)
+        self.assertEqual(len(tools), 70)
         self.assertEqual(
             set(tools),
             {
@@ -273,8 +275,19 @@ server.main()
                 "media_audio_statistics",
                 "media_compare_frames",
                 "media_frame",
+                "surf_android_devices",
+                "surf_android_dump_ui",
+                "surf_android_key",
+                "surf_android_screenshot",
+                "surf_android_start_app",
+                "surf_android_stop_app",
+                "surf_android_swipe",
+                "surf_android_tap",
+                "surf_android_text",
                 "surf_recording_info",
                 "surf_recording_replay_dry",
+                "surf_vision_find_text",
+                "surf_vision_ocr",
                 "uia_check",
                 "uia_collapse",
                 "uia_expand",
@@ -367,6 +380,201 @@ server.main()
             branch for branch in control_type["anyOf"] if branch.get("type") == "integer"
         )
         self.assertEqual((integer_branch["minimum"], integer_branch["maximum"]), (50000, 60000))
+
+    async def test_vision_tools_are_annotated_and_narrowed(self):
+        tools = {tool.name: tool for tool in await server.server.list_tools()}
+        for name in ("surf_vision_ocr", "surf_vision_find_text"):
+            with self.subTest(tool=name):
+                self.assertTrue(tools[name].annotations.readOnlyHint)
+                self.assertFalse(tools[name].annotations.openWorldHint)
+        ocr_properties = tools["surf_vision_ocr"].inputSchema["properties"]
+        self.assertEqual(set(ocr_properties), {"path", "engine"})
+        self.assertEqual(ocr_properties["path"]["maxLength"], 4096)
+        self.assertEqual(
+            [branch.get("enum") for branch in ocr_properties["engine"]["anyOf"]],
+            [["windows", "tesseract"], None],
+        )
+        find = tools["surf_vision_find_text"].inputSchema
+        self.assertEqual(find["required"], ["path", "query"])
+        self.assertEqual(find["properties"]["query"]["maxLength"], 512)
+        self.assertFalse(find["properties"]["exact"]["default"])
+
+    async def test_android_tools_are_annotated_and_narrowed(self):
+        tools = {tool.name: tool for tool in await server.server.list_tools()}
+        for name in ("surf_android_devices", "surf_android_screenshot", "surf_android_dump_ui"):
+            with self.subTest(tool=name):
+                self.assertTrue(tools[name].annotations.readOnlyHint)
+                self.assertFalse(tools[name].annotations.openWorldHint)
+        for name in (
+            "surf_android_tap",
+            "surf_android_swipe",
+            "surf_android_text",
+            "surf_android_key",
+            "surf_android_start_app",
+            "surf_android_stop_app",
+        ):
+            with self.subTest(tool=name):
+                self.assertFalse(tools[name].annotations.readOnlyHint)
+                self.assertTrue(tools[name].annotations.destructiveHint)
+        tap = tools["surf_android_tap"].inputSchema
+        self.assertEqual(tap["required"], ["serial", "x", "y"])
+        self.assertEqual(
+            (tap["properties"]["x"]["minimum"], tap["properties"]["x"]["maximum"]), (0, 100000)
+        )
+        self.assertEqual(
+            tap["properties"]["serial"]["pattern"], r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        )
+        swipe = tools["surf_android_swipe"].inputSchema["properties"]
+        self.assertEqual(swipe["duration_ms"]["default"], 300)
+        self.assertEqual(
+            (swipe["duration_ms"]["minimum"], swipe["duration_ms"]["maximum"]), (1, 60000)
+        )
+        self.assertEqual(
+            tools["surf_android_text"].inputSchema["properties"]["text"]["maxLength"], 1000
+        )
+        key = tools["surf_android_key"].inputSchema["properties"]["key"]
+        self.assertEqual([branch["type"] for branch in key["anyOf"]], ["string", "integer"])
+        screenshot = tools["surf_android_screenshot"].inputSchema["properties"]
+        self.assertEqual(set(screenshot), {"serial", "path"})
+        self.assertIsNone(screenshot["path"]["default"])
+        self.assertIsNone(screenshot["serial"]["default"])
+
+    async def test_vision_summaries_are_bounded(self):
+        from istar_surf.vision import Box, Line, OcrResult
+
+        directory = tempfile.mkdtemp(prefix="istar-surf-vision-")
+        path = os.path.join(directory, "screen.png")
+        PILImage.new("RGB", (4, 4)).save(path)
+        result = OcrResult("fake", (4, 4), (Line("Save changes", Box(1, 1, 10, 5)),))
+        with patch.object(server, "ocr", return_value=result):
+            summary = await server.surf_vision_find_text(path, "save")
+            ocr_summary = await server.surf_vision_ocr(path, engine="windows")
+        self.assertEqual(summary["engine"], "fake")
+        self.assertEqual(summary["image_size"], [4, 4])
+        self.assertEqual(summary["match_count"], 1)
+        self.assertEqual(
+            summary["matches"],
+            [{"text": "Save changes", "bbox": [1, 1, 10, 5], "confidence": None}],
+        )
+        self.assertFalse(summary["matches_truncated"])
+        self.assertEqual(ocr_summary["line_count"], 1)
+        self.assertEqual(ocr_summary["text"], "Save changes")
+        many = OcrResult(
+            "fake",
+            (10, 10),
+            tuple(Line(f"line {index}", Box(0, index, 5, 1)) for index in range(300)),
+        )
+        bounded = server._ocr_summary(many)
+        self.assertEqual(bounded["line_count"], 300)
+        self.assertEqual(len(bounded["lines"]), server._OCR_LINE_LIMIT)
+        self.assertTrue(bounded["lines_truncated"])
+        self.assertLessEqual(len(bounded["text"]), server._OCR_TEXT_LIMIT)
+
+    async def test_vision_tools_reject_a_missing_image(self):
+        directory = tempfile.mkdtemp(prefix="istar-surf-vision-")
+        for path in (os.path.join(directory, "absent.png"), directory):
+            with self.subTest(path=path), self.assertRaises(ToolError) as raised:
+                await server.surf_vision_ocr(path)
+            self.assertIn("existing image file", str(raised.exception))
+        with self.assertRaises(ToolError):
+            await server.surf_vision_find_text(os.path.join(directory, "absent.png"), "text")
+
+    async def test_android_devices_serializes_device_info(self):
+        from istar_surf.android import DeviceInfo
+
+        device = MagicMock()
+        device.devices.return_value = [DeviceInfo("emulator-5554", "device", "Pixel", "sdk", 3)]
+        with patch.object(server, "AndroidDevice", return_value=device):
+            listed = await server.surf_android_devices()
+        self.assertEqual(
+            listed,
+            [
+                {
+                    "serial": "emulator-5554",
+                    "state": "device",
+                    "model": "Pixel",
+                    "product": "sdk",
+                    "transport_id": 3,
+                }
+            ],
+        )
+
+    async def test_android_errors_become_clean_tool_errors(self):
+        from istar_surf.android import NoDeviceError
+
+        with (
+            patch.object(
+                server,
+                "AndroidDevice",
+                side_effect=NoDeviceError("No authorized device is available"),
+            ),
+            self.assertRaises(ToolError) as raised,
+        ):
+            await server.surf_android_devices()
+        self.assertEqual(str(raised.exception), "No authorized device is available")
+
+    async def test_android_screenshot_in_memory_and_saved(self):
+        buffer = io.BytesIO()
+        PILImage.new("RGB", (2, 2)).save(buffer, format="PNG")
+        png = buffer.getvalue()
+
+        def fake_screenshot(path):
+            with open(path, "wb") as handle:
+                handle.write(png)
+            return Path(path)
+
+        device = MagicMock()
+        device.screenshot.side_effect = fake_screenshot
+        target = os.path.join(tempfile.mkdtemp(prefix="istar-surf-shot-"), "screen.png")
+        with patch.object(server, "AndroidDevice", return_value=device) as device_cls:
+            image = await server.surf_android_screenshot(serial="emulator-5554")
+            self.assertEqual(PILImage.open(io.BytesIO(image.data)).size, (2, 2))
+            saved = await server.surf_android_screenshot(path=target)
+        self.assertEqual(saved, {"saved": target})
+        with open(target, "rb") as handle:
+            self.assertEqual(handle.read(), png)
+        self.assertEqual(device_cls.call_args_list[0].args, ("emulator-5554",))
+        self.assertEqual(device_cls.call_args_list[1].args, (None,))
+        self.assertEqual(device.screenshot.call_args_list[1].args, (target,))
+
+    async def test_android_dump_ui_is_compact_and_bounded(self):
+        from istar_surf.android import Bounds, UiElement
+
+        element = UiElement(
+            "Sign in",
+            "com.example:id/button",
+            "android.widget.Button",
+            "com.example",
+            "",
+            Bounds(1, 2, 11, 22),
+            True,
+            0,
+        )
+        device = MagicMock()
+        device.dump_ui.return_value = [element]
+        with patch.object(server, "AndroidDevice", return_value=device):
+            dump = await server.surf_android_dump_ui(serial="emulator-5554")
+        self.assertEqual(dump["rotation"], 0)
+        self.assertEqual(dump["count"], 1)
+        self.assertEqual(
+            dump["elements"],
+            [
+                {
+                    "text": "Sign in",
+                    "resource_id": "com.example:id/button",
+                    "class_name": "android.widget.Button",
+                    "package": "com.example",
+                    "content_desc": "",
+                    "bounds": [1, 2, 11, 22],
+                    "center": [6, 12],
+                    "clickable": True,
+                }
+            ],
+        )
+        self.assertFalse(dump["elements_truncated"])
+        capped = server._ui_elements([element] * (server._UI_ELEMENT_LIMIT + 1))
+        self.assertEqual(len(capped["elements"]), server._UI_ELEMENT_LIMIT)
+        self.assertTrue(capped["elements_truncated"])
 
     async def test_control_request_forwards_timeout_and_sanitizes_title(self):
         os.environ.pop("ISTAR_SURF_AUTO_APPROVE", None)
