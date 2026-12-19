@@ -5,6 +5,7 @@ Start here when returning to the repository after time away.
 | Document | What it answers |
 |---|---|
 | [`ROADMAP.md`](ROADMAP.md) | Live register of ecosystem status, decisions and pending work; read before structural changes |
+| [`agent-compass.md`](agent-compass.md) | Compact ecosystem compass loaded as a global instruction in every session: where the hub's skills, agents, house format and docs live, and the working rules that apply everywhere |
 | [`claude-desktop-3p.md`](claude-desktop-3p.md) | How the Windows Claude Desktop app runs without a claude.ai account: FableAI gateway, pinned models, managed MCP servers, skills junction, ported agents and commands, plugins and troubleshooting |
 | [`opencode-setup.md`](opencode-setup.md) | What is actually configured right now: models, MCP servers, plugins, skills, agents, permissions and verification commands |
 | [`opencode-root.md`](opencode-root.md) | Block-by-block explanation of the tracked root `opencode.json` (`$schema`, `skills`, `plugins`, `mcp`) with a top-level key checklist (R11) |

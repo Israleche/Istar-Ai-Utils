@@ -8,7 +8,8 @@ Hub root: `S:/Proyectos/Istar AI Utils` (if `ISTAR_HUB_DIR` is set, use it).
 - The session catalog already exposes the curated skills and agents from the
   hub. Prefer loading an existing skill over reinventing its procedure.
 - Skills: `<hub>/Skills` - the canonical table is `Skills/README.md`
-  (39 entries: design, code, testing, security, docs, data, ops, research...).
+  (design, code, testing, security, docs, data, ops, research...; the
+  canonical count lives in that README).
 - Agents: `<hub>/Agents/agents` - the `istar-*` set; `istar` is the primary
   entrypoint and delegates to the rest.
 - House format: `<hub>/IstarFormat/AGENTS.md` - read it before writing
