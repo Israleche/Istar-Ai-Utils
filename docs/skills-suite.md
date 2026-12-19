@@ -13,7 +13,7 @@ State verified on 2026-11-30; hub curated count re-verified 2026-12-18 against `
 
 OpenCode lists permitted skills with descriptions unless autoinvocation is disabled. Only the Markdown body is loaded on demand. Discovery stops inside a directory containing `SKILL.md`, so nested reference `SKILL.md` files are not separate skills. Other global IDs remain discoverable; this project does not replace or disable them.
 
-Historical runtime observation (dated, not a current count): a runtime `/api/skill` query for the repository root returned 33 directory skills plus the flat `Skills/README.md` registered as `README` without a description (and therefore not advertised). The query returned no skills from the nested `references/` directories. Discovery outside this working directory can differ.
+Runtime observation 2026-12-18: the running session exposes all 39 curated hub skills by ID (verified through this session's skill catalog; no live configuration was read). Historical observation (2026-12-10, kept as history): a runtime `/api/skill` query for the repository root returned 33 directory skills plus the flat `Skills/README.md` registered as `README` without a description (and therefore not advertised), and no skills from the nested `references/` directories. Discovery outside this working directory can differ.
 
 ## What changed
 
