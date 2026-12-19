@@ -1,5 +1,5 @@
 ---
-description: "Generalist agent for anything that is not pure software development: research, system operations, data, documents, planning, automation and cross-domain tasks. Routes to the right specialist when the job is deep, and does it itself when it is not."
+description: "Primary entrypoint for most work: handles non-code domains directly (research, operations, data, documents, planning) and delegates deep work to istar-* specialists, including coding to istar-code. Knows when to work alone, when to delegate, and how to run streams in parallel."
 mode: primary
 ---
 
