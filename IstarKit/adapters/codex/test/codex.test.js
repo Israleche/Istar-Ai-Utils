@@ -58,9 +58,9 @@ function tempHome() {
   return fs.mkdtempSync(path.join(os.tmpdir(), "istar-codex-"))
 }
 
-function runInstall(home) {
+function runInstall(home, args = []) {
   const codexHome = path.join(home, ".codex")
-  execFileSync(process.execPath, [installJs], {
+  execFileSync(process.execPath, [installJs, ...args], {
     env: { ...process.env, USERPROFILE: home, CODEX_HOME: codexHome, ISTAR_AGENTS_SRC: path.join(home, "agents") },
     stdio: "pipe",
   })
@@ -156,6 +156,39 @@ test("install writes config.toml atomically with a .bak of the previous version"
     assert.ok(!fs.existsSync(configFile + ".tmp"), ".tmp left behind")
     assert.strictEqual(fs.readFileSync(configFile + ".bak", "utf8"), legacy)
     assert.match(fs.readFileSync(configFile, "utf8"), /# ---- end Istar setup ----/)
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+test("install --model survives a later install without --model", () => {
+  const home = tempHome()
+  try {
+    const configFile = runInstall(home)                      // managed block already present
+    runInstall(home, ["--model", "my-model"])                 // user picks a model
+    assert.match(fs.readFileSync(configFile, "utf8"), /^model = "my-model"$/m)
+    runInstall(home)                                          // later reinstall
+    const config = fs.readFileSync(configFile, "utf8")
+    assert.match(config, /^model = "my-model"$/m, "the user's model choice was dropped")
+    // it must live OUTSIDE the managed region, or the next rewrite drops it again
+    assert.ok(config.indexOf("model = ") < config.indexOf("# ---- Istar setup"))
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+test("install hoists a model line trapped inside the managed block", () => {
+  const home = tempHome()
+  try {
+    const configFile = runInstall(home)
+    const config0 = fs.readFileSync(configFile, "utf8")
+    // simulate a model line written INSIDE the managed region by an earlier installer
+    const markerEnd = config0.indexOf("\n", config0.indexOf("# ---- Istar setup")) + 1
+    fs.writeFileSync(configFile, config0.slice(0, markerEnd) + 'model = "trapped"\n' + config0.slice(markerEnd))
+    runInstall(home)
+    const config = fs.readFileSync(configFile, "utf8")
+    assert.match(config, /^model = "trapped"$/m)
+    assert.ok(config.indexOf("model = ") < config.indexOf("# ---- Istar setup"))
   } finally {
     fs.rmSync(home, { recursive: true, force: true })
   }

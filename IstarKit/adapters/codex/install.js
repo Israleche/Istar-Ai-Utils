@@ -113,8 +113,13 @@ put(helper, [
 const configFile = path.join(codexHome, "config.toml")
 let config = fs.existsSync(configFile) ? fs.readFileSync(configFile, "utf8") : ""
 if (model && !/^model\s*=/m.test(config)) {
+  // Insert OUTSIDE the managed block: a model line placed before the first
+  // table would land inside it (right after the start marker) and the next
+  // rewrite of the block would silently drop the user's choice.
   const firstTable = config.search(/^\[/m)
-  const at = firstTable === -1 ? config.length : firstTable
+  const markerAt = config.search(/^# ---- Istar setup/m)
+  let at = firstTable === -1 ? config.length : firstTable
+  if (markerAt !== -1 && markerAt < at) at = markerAt
   config = config.slice(0, at) + "model = " + basic(model) + "\n\n" + config.slice(at)
 }
 const marker = "# ---- Istar setup"
@@ -152,7 +157,12 @@ function mergeManagedBlock(config, block) {
     return base ? base + "\n\n" + block : block
   }
   const end = managedBlockEnd(lines, start)
-  const before = lines.slice(0, start).join("\n").replace(/\s*$/, "")
+  // A model line written inside the managed region by an earlier installer
+  // would be dropped with it: hoist it out first so the user's choice survives.
+  const beforeLines = lines.slice(0, start)
+  const hasModel = beforeLines.some((line) => /^\s*model\s*=/.test(line))
+  const hoisted = hasModel ? [] : lines.slice(start, end + 1).filter((line) => /^\s*model\s*=/.test(line))
+  const before = beforeLines.concat(hoisted).join("\n").replace(/\s*$/, "")
   let after = lines.slice(end + 1).join("\n")
   if (after && !after.startsWith("\n")) after = "\n" + after
   return (before ? before + "\n\n" : "") + block + after
