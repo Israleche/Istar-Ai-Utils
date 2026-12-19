@@ -228,7 +228,7 @@ server.main()
 
     async def test_tool_schemas_are_narrowed_and_annotated(self):
         tools = {tool.name: tool for tool in await server.server.list_tools()}
-        self.assertEqual(len(tools), 73)
+        self.assertEqual(len(tools), 74)
         self.assertEqual(
             set(tools),
             {
@@ -291,6 +291,7 @@ server.main()
                 "surf_models_list",
                 "surf_recording_info",
                 "surf_recording_replay_dry",
+                "surf_task_run",
                 "surf_task_run_dry",
                 "surf_task_validate",
                 "surf_vision_find_text",
@@ -830,6 +831,164 @@ class TaskAndModelsToolTests(unittest.IsolatedAsyncioTestCase):
         )
 
 
+class TaskRunToolTests(unittest.IsolatedAsyncioTestCase):
+    """surf_task_run: read-only-gated execution through the task runner."""
+
+    def setUp(self):
+        self._saved_mode = server.mode
+        server.mode = server.MODE_FULL
+
+    def tearDown(self):
+        server.mode = self._saved_mode
+
+    async def test_task_run_is_an_action_tool_with_narrowed_schema(self):
+        tools = {tool.name: tool for tool in await server.server.list_tools()}
+        run = tools["surf_task_run"]
+        self.assertFalse(run.annotations.readOnlyHint)
+        self.assertTrue(run.annotations.destructiveHint)
+        self.assertFalse(run.annotations.openWorldHint)
+        properties = run.inputSchema["properties"]
+        self.assertEqual(
+            (properties["steps"]["minItems"], properties["steps"]["maxItems"]), (1, 50)
+        )
+        max_steps = properties["max_steps"]
+        self.assertIsNone(max_steps["default"])
+        integer_branch = next(
+            branch for branch in max_steps["anyOf"] if branch.get("type") == "integer"
+        )
+        self.assertEqual((integer_branch["minimum"], integer_branch["maximum"]), (1, 50))
+        self.assertIsNone(properties["record_path"]["default"])
+        self.assertEqual(run.inputSchema["required"], ["goal", "steps"])
+
+    async def test_task_run_executes_a_read_only_plan_end_to_end(self):
+        from istar_surf.desktop import Window
+
+        desktop = MagicMock()
+        desktop.list_windows.return_value = [Window(7, "Editor")]
+        with patch.object(server, "Desktop", return_value=desktop):
+            result = await server.surf_task_run(
+                "inspect the desktop",
+                [
+                    {"tool": "control_status", "expect": {"server": "IstarSurf"}},
+                    {"tool": "list_windows"},
+                ],
+            )
+        self.assertEqual(set(result), {"status", "steps", "reason", "trace_path"})
+        self.assertEqual(result["status"], "done")
+        self.assertEqual(result["reason"], "ok")
+        self.assertIsNone(result["trace_path"])
+        self.assertEqual(
+            [step["tool"] for step in result["steps"]], ["control_status", "list_windows"]
+        )
+        self.assertEqual(
+            [step["index"] for step in result["steps"]],
+            [0, 1],
+        )
+        self.assertTrue(all(step["ok"] and step["attempts"] == 1 for step in result["steps"]))
+        self.assertTrue(all(step["summary"] == "ok" for step in result["steps"]))
+        desktop.list_windows.assert_called_once_with()
+
+    async def test_task_run_rejects_non_read_only_steps_before_execution(self):
+        desktop_call = AsyncMock(side_effect=AssertionError("desktop action must not run"))
+        read_status = MagicMock(side_effect=AssertionError("status must not be read"))
+        with (
+            patch.object(server, "_desktop_call", desktop_call),
+            patch.object(server, "read_status", read_status),
+        ):
+            result = await server.surf_task_run(
+                "click the button",
+                [
+                    {"tool": "control_status"},
+                    {"tool": "desktop_click", "args": {"hwnd": 1, "x": 0, "y": 0}},
+                    {"tool": "browser_close"},
+                ],
+            )
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["steps"], [])
+        self.assertIn("desktop_click", result["reason"])
+        self.assertIn("browser_close", result["reason"])
+        self.assertIn("not read-only", result["reason"])
+        desktop_call.assert_not_awaited()
+        read_status.assert_not_called()
+
+    async def test_task_run_rejects_an_unknown_tool(self):
+        result = await server.surf_task_run("go", [{"tool": "delete_everything"}])
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["steps"], [])
+        self.assertIn("unknown tool", result["reason"])
+
+    async def test_task_run_rejects_malformed_steps(self):
+        malformed = (
+            [{"args": {}}],
+            ["not a step"],
+            [{"tool": "list_windows", "extra": 1}],
+            [{"tool": "list_windows", "on_fail": ["retry"]}],
+        )
+        for steps in malformed:
+            with self.subTest(steps=steps), self.assertRaises(ToolError):
+                await server.surf_task_run("go", steps)
+
+    async def test_task_run_max_steps_is_bounded(self):
+        for max_steps in (0, 51, True, "3"):
+            with self.subTest(max_steps=max_steps), self.assertRaises(ValueError):
+                await server.surf_task_run("go", [{"tool": "control_status"}], max_steps=max_steps)
+        result = await server.surf_task_run(
+            "go",
+            [{"tool": "control_status"}, {"tool": "list_windows"}],
+            max_steps=1,
+        )
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("over the limit of 1", result["reason"])
+
+    async def test_task_run_record_path_writes_a_parseable_jsonl(self):
+        directory = tempfile.mkdtemp(prefix="istar-surf-task-run-")
+        path = os.path.join(directory, "trace.jsonl")
+        desktop = MagicMock()
+        desktop.list_windows.return_value = []
+        with patch.object(server, "Desktop", return_value=desktop):
+            result = await server.surf_task_run(
+                "trace it",
+                [{"tool": "list_windows"}, {"tool": "control_status"}],
+                record_path=path,
+            )
+        self.assertEqual(result["status"], "done")
+        self.assertEqual(result["trace_path"], path)
+        records, skipped = recording.load_records(path)
+        self.assertEqual(skipped, 0)
+        self.assertEqual(
+            [record["action"] for record in records], ["list_windows", "control_status"]
+        )
+        self.assertTrue(all(record["result"]["ok"] for record in records))
+
+    async def test_task_run_record_path_must_name_a_writable_file(self):
+        directory = tempfile.mkdtemp(prefix="istar-surf-task-run-")
+        with self.assertRaises(ValueError):
+            await server.surf_task_run("go", [{"tool": "control_status"}], record_path=directory)
+
+    async def test_task_run_is_refused_in_read_only_mode(self):
+        with patch.object(server, "mode", server.MODE_READ_ONLY):
+            with self.assertRaises(ToolError) as raised:
+                await server.surf_task_run("go", [{"tool": "control_status"}])
+        self.assertIn("surf_task_run", str(raised.exception))
+        self.assertIn("read-only", str(raised.exception))
+
+    async def test_task_run_is_previewed_in_dry_run_mode(self):
+        with patch.object(server, "mode", server.MODE_DRY_RUN):
+            preview = await server.surf_task_run("go", [{"tool": "control_status"}], max_steps=3)
+        self.assertEqual(
+            preview,
+            {
+                "would_call": "surf_task_run",
+                "args": {
+                    "goal": "go",
+                    "steps": [{"tool": "control_status"}],
+                    "max_steps": 3,
+                    "record_path": None,
+                },
+            },
+        )
+
+
 class IsolationModeTests(unittest.IsolatedAsyncioTestCase):
     """The full/read-only/dry-run modes and their call-time gate."""
 
@@ -1046,5 +1205,5 @@ class PluginWiringTests(unittest.IsolatedAsyncioTestCase):
         registry = server._register_plugin_tools()
         self.assertEqual(registry.errors, [])
         tools = await server.server.list_tools()
-        self.assertEqual(len(tools), 73)
+        self.assertEqual(len(tools), 74)
         self.assertEqual(set(registry.tools()), {tool.name for tool in tools})

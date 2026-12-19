@@ -11,6 +11,8 @@ uv sync --extra test --extra wgc
 uv run playwright install chromium
 ```
 
+OCR is optional: `--extra vision` installs the Windows.Media.Ocr projection (the `winrt-*` split packages, Windows only; the extra installs nothing on other platforms), while tesseract support needs `pytesseract` plus a `tesseract` executable on `PATH`. On this machine, after `uv sync --extra test --extra vision`, `istar_surf.vision.available_engines()` reports `('windows',)`; no tesseract executable is installed.
+
 `inspect_media` additionally requires `ffprobe` on `PATH`. The `surf_android_*` tools require `adb` (Android platform-tools) on `PATH` and a device with USB debugging authorized. The `surf_vision_*` tools use an optional OCR engine: the `winrt`/`winsdk` projection of Windows.Media.Ocr (plus a Windows OCR language pack) or `pytesseract` with a `tesseract` executable on `PATH`; without one they return a clean error. On this Windows ARM64 machine, the project virtual environment used an x64 Python executable under emulation (PE machine `0x8664`); a focused Godot window, physical arrow input and screen-crop capture were tested in that setup. A native ARM64 Python (`0xaa64`) independently enumerated the game window and mapped the right-arrow scan code; the complete MCP, screenshots, and input were not tested under native ARM64 Python. Mixed-DPI configurations and browser architecture remain unverified.
 
 ## OpenCode configuration
@@ -75,6 +77,7 @@ These are MCP tool names, not shell commands. The client supplies arguments usin
 | `surf_recording_info`, `surf_recording_replay_dry` | Summarize a JSONL recording (steps, skipped lines, action histogram) or replay it in dry-run mode with an echoing executor; no side effects. |
 | `surf_task_validate` | Validate a JSON task plan (`tool`, `args`, optional `expect`, `on_fail`, `max_retries`) against the registered tool names without running it; returns `valid`, `errors` and `step_count`. |
 | `surf_task_run_dry` | Validate a task plan and return a per-step preview (`index`, `tool`, `args` with text-bearing values redacted) without executing anything. |
+| `surf_task_run` | Execute a plan of **read-only** tools through the bounded task runner (retries, at most one heuristic replan, step budget default 25 / hard cap 50); optional `record_path` appends a redacted JSONL trace. |
 | `surf_models_list` | List the host-configured model registry (`ISTAR_SURF_MODELS`): count, load errors and each model's id, tier, location, capabilities, context limit and enabled flag; empty when unset. |
 | `surf_vision_ocr`, `surf_vision_find_text` | Recognize text in one local image with an optional OCR engine (`windows` or `tesseract`), or locate a query and return matches with pixel boxes; bounded summaries only, nothing written. |
 | `surf_android_devices`, `surf_android_screenshot`, `surf_android_dump_ui` | List adb devices, capture the screen (returned in memory, or saved as PNG when `path` is given), or dump the foreground UI hierarchy with bounds and rotation. |
@@ -82,6 +85,38 @@ These are MCP tool names, not shell commands. The client supplies arguments usin
 | `surf_android_start_app`, `surf_android_stop_app` | Start a package/activity (launcher activity resolved) or force-stop a package on one selected device. |
 
 The server also exposes the resource `istar-surf://guide` and the prompt `computer_use_workflow`.
+
+### Task runner
+
+`surf_task_run` executes a JSON plan through the bounded plan-execute-verify-recover loop in `task.py`: steps keep their optional `expect`, `on_fail` (`retry`, `replan`, `stop`) and `max_retries` route, `HeuristicPolicy` may replan once, and `max_steps` (default 25, hard cap 50) bounds both the plan length and the total attempts.
+
+It is an action tool (it can write the trace file), but it is **read-only-gated**: every step must name a tool registered on this server with `readOnlyHint: true`. A step naming an input, focus, browser-mutation, Android-control or unknown tool is rejected before the first call, and `reason` lists every offending step. The executor calls the tool implementations in-process (arguments validated against their schema), not over MCP. Because the tool itself is not annotated read-only, `ISTAR_SURF_MODE=read-only` refuses `surf_task_run` (use `surf_task_validate` / `surf_task_run_dry` there); its plan steps are read-only-gated in every mode.
+
+```json
+{
+  "goal": "inspect the desktop",
+  "steps": [
+    {"tool": "control_status", "expect": {"server": "IstarSurf"}},
+    {"tool": "list_windows"}
+  ],
+  "max_steps": 10,
+  "record_path": "C:\\Temp\\istar-surf-trace.jsonl"
+}
+```
+
+`record_path` must point at a file under a writable directory; the trace is appended as JSONL by `recording.Recorder` (secret-like keys and values are redacted before disk). The result is compact JSON:
+
+```json
+{
+  "status": "done",
+  "steps": [
+    {"index": 0, "tool": "control_status", "ok": true, "attempts": 1, "summary": "ok"},
+    {"index": 1, "tool": "list_windows", "ok": true, "attempts": 1, "summary": "ok"}
+  ],
+  "reason": "ok",
+  "trace_path": null
+}
+```
 
 ## Usage and safety
 
@@ -144,6 +179,7 @@ uv run --extra test --extra wgc python -m pytest
 ```
 
 Test results depend on the environment; passing tests do not prove real desktop input, browser access, or application outcomes on a particular machine.
+The real-engine OCR test is skipped unless an OCR engine is available: sync the `vision` extra on Windows to enable it.
 Set `GODOT_BIN` to a Godot 4 console executable to enable the isolated fixture integration tests.
 
 ## Research and remaining work

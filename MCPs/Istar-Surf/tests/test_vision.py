@@ -290,3 +290,8 @@ def test_real_engine_reads_synthetic_text():
     assert result.engine in ENGINES
     assert result.image_size == (480, 160)
     assert "hello" in result.text.casefold()
+    matches = find_text(result, "hello world")
+    assert matches
+    bbox = matches[0].bbox
+    assert bbox.w > 0 and bbox.h > 0
+    assert bbox.right <= image.width and bbox.bottom <= image.height

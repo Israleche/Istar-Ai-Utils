@@ -35,7 +35,7 @@ from .media import (
 )
 from .models import load_registry
 from .plugins import PluginRegistry, load_plugins
-from .recording import load_records, replay
+from .recording import Recorder, load_records, replay
 from .uia import (
     Selector,
     WindowTarget,
@@ -149,6 +149,16 @@ BatchSteps = Annotated[
 RecordingPath = Annotated[
     str,
     Field(min_length=1, max_length=4096, description="Local JSONL recording file path."),
+]
+TaskRecordPath = Annotated[
+    str | None,
+    Field(
+        min_length=1,
+        max_length=4096,
+        description=(
+            "Optional JSONL file for the redacted task trace; its directory must be writable."
+        ),
+    ),
 ]
 ImagePath = Annotated[
     str,
@@ -281,6 +291,11 @@ _BROWSER_INPUT = ToolAnnotations(
 # Android input goes through adb into a connected device, outside this host:
 # taps, swipes, typed text, key events and app start/stop change device state.
 _ANDROID_INPUT = ToolAnnotations(
+    readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False
+)
+# A task run dispatches a plan of read-only tools and can append a trace file:
+# it performs no input itself, but it is not a read-only tool either.
+_TASK_RUN = ToolAnnotations(
     readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=False
 )
 
@@ -1794,6 +1809,147 @@ async def surf_task_run_dry(steps: TaskSteps) -> list[dict]:
         {"index": index, "tool": step.tool, "args": _redact(step.args)}
         for index, step in enumerate(validated)
     ]
+
+
+_TASK_DEFAULT_MAX_STEPS = 25
+_TASK_MAX_STEPS = 50
+
+
+def _step_budget(max_steps: int | None) -> int:
+    """Validate the optional step budget: default 25, hard cap 50."""
+    if max_steps is None:
+        return _TASK_DEFAULT_MAX_STEPS
+    if (
+        isinstance(max_steps, bool)
+        or not isinstance(max_steps, int)
+        or not 1 <= max_steps <= _TASK_MAX_STEPS
+    ):
+        raise ValueError(f"max_steps must be an integer between 1 and {_TASK_MAX_STEPS}")
+    return max_steps
+
+
+def _record_target(record_path: str | None) -> Path | None:
+    """Resolve an optional trace path and require a writable directory."""
+    if record_path is None:
+        return None
+    target = Path(record_path).expanduser()
+    if target.is_dir():
+        raise ValueError("record_path must name a file, not a directory")
+    ancestor = target.parent
+    while not ancestor.exists() and ancestor != ancestor.parent:
+        ancestor = ancestor.parent
+    if not ancestor.is_dir() or not os.access(ancestor, os.W_OK):
+        raise ValueError("record_path must be under a writable directory")
+    return target.absolute()
+
+
+def _read_only_errors(plan: list[task.Step]) -> list[str]:
+    """List plan steps whose tool is unknown or not annotated read-only."""
+    tools = {tool.name: tool for tool in server._tool_manager.list_tools()}
+    errors: list[str] = []
+    for index, step in enumerate(plan):
+        resolved = tools.get(step.tool)
+        if resolved is None:
+            errors.append(f"step {index}: unknown tool {step.tool!r}")
+        elif resolved.annotations is None or not resolved.annotations.readOnlyHint:
+            errors.append(
+                f"step {index}: {step.tool!r} is not read-only; "
+                "surf_task_run only executes read-only tools"
+            )
+    return errors
+
+
+def _task_executor(loop: asyncio.AbstractEventLoop):
+    """Executor calling registered tool implementations in-process.
+
+    Each call validates its arguments against the tool schema and runs the
+    underlying callable on the server event loop: the task runner itself runs
+    in a worker thread, and shared asyncio locks and primitives stay bound to
+    the loop that owns them. The read-only check is repeated here so the
+    executor can never dispatch anything else, even if a plan changed.
+    """
+
+    def execute(name: str, args: dict[str, Any]) -> Any:
+        resolved = server._tool_manager.get_tool(name)
+        if resolved is None:
+            raise ToolError(f"unknown tool {name!r}")
+        if resolved.annotations is None or not resolved.annotations.readOnlyHint:
+            raise ToolError(f"tool {name!r} is not read-only")
+        coroutine = resolved.fn_metadata.call_fn_with_arg_validation(
+            resolved.fn, resolved.is_async, dict(args), None
+        )
+        return asyncio.run_coroutine_threadsafe(coroutine, loop).result()
+
+    return execute
+
+
+def _task_summary(result: task.TaskResult) -> dict:
+    """Compact JSON view of a TaskResult: status, per-step summaries, reason, trace path."""
+    return {
+        "status": result.status,
+        "steps": [
+            {
+                "index": item.index,
+                "tool": item.step.tool,
+                "ok": item.ok,
+                "attempts": item.attempts,
+                "summary": "ok" if item.ok else (item.error or "failed"),
+            }
+            for item in result.results
+        ],
+        "reason": result.reason,
+        "trace_path": result.trace_path,
+    }
+
+
+@server.tool(annotations=_TASK_RUN)
+@_mode_gated
+async def surf_task_run(
+    goal: Annotated[
+        str,
+        Field(
+            min_length=1,
+            max_length=2000,
+            description="What the plan should accomplish, recorded with the run.",
+        ),
+    ],
+    steps: TaskSteps,
+    *,
+    max_steps: Annotated[
+        int | None,
+        Field(
+            ge=1,
+            le=_TASK_MAX_STEPS,
+            description=(
+                "Step budget and plan-length limit for this run (1-50); omit for the default 25."
+            ),
+        ),
+    ] = None,
+    record_path: TaskRecordPath = None,
+) -> dict:
+    """Execute a plan of read-only IstarSurf tools with the bounded task runner.
+
+    Every step must name a registered tool annotated read-only (readOnlyHint);
+    steps naming anything else are rejected before the first call, and the
+    reason lists all of them. Steps run in order with their retry/replan
+    routes, at most one heuristic replan and a global step budget (default 25,
+    hard cap 50). The executor calls the tool implementations in-process, not
+    over MCP. With record_path the redacted trace is appended as JSONL by the
+    Recorder. Returns status, per-step summaries, reason and the trace path.
+    """
+    plan = _task_plan(steps)
+    errors = _read_only_errors(plan)
+    if errors:
+        return _task_summary(task.TaskResult(status="failed", reason="; ".join(errors)))
+    target = _record_target(record_path)
+    runner = task.TaskRunner(
+        _task_executor(asyncio.get_running_loop()),
+        policy=task.HeuristicPolicy(plan),
+        recorder=None if target is None else Recorder(target),
+        known_tools=_registered_tool_names(),
+        max_steps=_step_budget(max_steps),
+    )
+    return _task_summary(await asyncio.to_thread(runner.run, goal, plan))
 
 
 @server.tool(annotations=_READ_ONLY)
