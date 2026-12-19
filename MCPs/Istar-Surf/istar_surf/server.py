@@ -18,7 +18,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from . import task
+from . import identity, models, policy_http, task
 from .android import AndroidDevice, AndroidError
 from .bridge import CONTROL_RE, BridgeError, publish, read_status
 from .browser import BrowserSession
@@ -1883,9 +1883,18 @@ def _task_executor(loop: asyncio.AbstractEventLoop):
     return execute
 
 
-def _task_summary(result: task.TaskResult) -> dict:
-    """Compact JSON view of a TaskResult: status, per-step summaries, reason, trace path."""
-    return {
+def _task_summary(
+    result: task.TaskResult,
+    *,
+    policy_used: str | None = None,
+    policy_note: str | None = None,
+) -> dict:
+    """Compact JSON view of a TaskResult: status, per-step summaries, reason, trace path.
+
+    ``policy_used`` and ``policy_note`` describe the recovery policy that ran;
+    they are omitted for results produced before a policy was selected.
+    """
+    summary = {
         "status": result.status,
         "steps": [
             {
@@ -1900,6 +1909,79 @@ def _task_summary(result: task.TaskResult) -> dict:
         "reason": result.reason,
         "trace_path": result.trace_path,
     }
+    if policy_used is not None:
+        summary["policy_used"] = policy_used
+    if policy_note is not None:
+        summary["policy_note"] = policy_note
+    return summary
+
+
+_TASK_POLICY_KIND = "analysis"
+
+
+def _http_policy(registry: models.ModelRegistry) -> policy_http.HttpPolicy:
+    """Build the HTTP policy for the routed task kind and the registered tools."""
+    return policy_http.HttpPolicy.from_registry(
+        registry,
+        kind=_TASK_POLICY_KIND,
+        known_tools=_registered_tool_names(),
+    )
+
+
+async def _task_policy(choice: str, plan: list[task.Step]) -> tuple[task.Policy, str, str | None]:
+    """Resolve the recovery policy, reporting which one runs and why.
+
+    ``heuristic`` always uses :class:`task.HeuristicPolicy`. ``http`` builds
+    :class:`policy_http.HttpPolicy` from the model registry and endpoint and is
+    a clean ToolError when either is missing: an explicit request never falls
+    back silently. ``auto`` uses the HTTP policy only when both are configured
+    and otherwise degrades to the heuristic policy with a note.
+    """
+    if choice not in ("auto", "heuristic", "http"):
+        raise ValueError("policy must be 'auto', 'heuristic' or 'http'")
+    if choice == "heuristic":
+        return task.HeuristicPolicy(plan), "heuristic", None
+    registry = await asyncio.to_thread(models.load_registry, models.resolve_registry_path())
+    endpoint = identity.env("MODEL_ENDPOINT")
+    model = models.select_for_task(_TASK_POLICY_KIND, registry)
+    if choice == "http":
+        missing = []
+        if not endpoint:
+            missing.append(
+                "a model endpoint (ISTAR_SURF_MODEL_ENDPOINT or ISTAR_CONTROL_MODEL_ENDPOINT)"
+            )
+        if model is None:
+            missing.append(
+                f"a model for kind {_TASK_POLICY_KIND!r} in the registry "
+                "(ISTAR_SURF_MODELS or ISTAR_CONTROL_MODELS)"
+            )
+        if missing:
+            raise ToolError("policy='http' requires " + " and ".join(missing))
+        try:
+            return _http_policy(registry), "http", None
+        except policy_http.PolicyError as error:
+            raise ToolError(f"policy='http' is misconfigured: {error}") from None
+    if endpoint and model is not None:
+        try:
+            return _http_policy(registry), "http", None
+        except policy_http.PolicyError as error:
+            return (
+                task.HeuristicPolicy(plan),
+                "heuristic",
+                f"HTTP policy unavailable ({error}); using the heuristic policy",
+            )
+    missing = []
+    if not endpoint:
+        missing.append("no model endpoint (ISTAR_SURF_MODEL_ENDPOINT)")
+    if model is None:
+        missing.append(
+            f"no model for kind {_TASK_POLICY_KIND!r} in the registry (ISTAR_SURF_MODELS)"
+        )
+    return (
+        task.HeuristicPolicy(plan),
+        "heuristic",
+        "; ".join(missing) + "; using the heuristic policy",
+    )
 
 
 @server.tool(annotations=_TASK_RUN)
@@ -1926,30 +2008,51 @@ async def surf_task_run(
         ),
     ] = None,
     record_path: TaskRecordPath = None,
+    policy: Annotated[
+        Literal["auto", "heuristic", "http"],
+        Field(
+            description=(
+                "Recovery planner: auto (default) uses the HTTP model policy only when a "
+                "model endpoint and a registry model are configured, else heuristic; "
+                "heuristic always; http requires both and fails cleanly otherwise."
+            )
+        ),
+    ] = "auto",
 ) -> dict:
     """Execute a plan of read-only IstarSurf tools with the bounded task runner.
 
     Every step must name a registered tool annotated read-only (readOnlyHint);
     steps naming anything else are rejected before the first call, and the
     reason lists all of them. Steps run in order with their retry/replan
-    routes, at most one heuristic replan and a global step budget (default 25,
-    hard cap 50). The executor calls the tool implementations in-process, not
-    over MCP. With record_path the redacted trace is appended as JSONL by the
-    Recorder. Returns status, per-step summaries, reason and the trace path.
+    routes, at most one replan and a global step budget (default 25, hard cap
+    50). ``policy`` picks the replanner: ``heuristic`` (rule-based, no model),
+    ``http`` (an OpenAI-compatible model endpoint plus a registry model, both
+    required) or ``auto``, which uses HTTP only when ISTAR_SURF_MODEL_ENDPOINT
+    (legacy ISTAR_CONTROL_MODEL_ENDPOINT) and a model routed from
+    ISTAR_SURF_MODELS are configured and otherwise degrades to heuristic. The
+    executor calls the tool implementations in-process, not over MCP. With
+    record_path the redacted trace is appended as JSONL by the Recorder.
+    Returns status, per-step summaries, reason, the trace path, policy_used and
+    policy_note when the policy was degraded.
     """
     plan = _task_plan(steps)
     errors = _read_only_errors(plan)
     if errors:
         return _task_summary(task.TaskResult(status="failed", reason="; ".join(errors)))
     target = _record_target(record_path)
+    selected, policy_used, policy_note = await _task_policy(policy, plan)
     runner = task.TaskRunner(
         _task_executor(asyncio.get_running_loop()),
-        policy=task.HeuristicPolicy(plan),
+        policy=selected,
         recorder=None if target is None else Recorder(target),
         known_tools=_registered_tool_names(),
         max_steps=_step_budget(max_steps),
     )
-    return _task_summary(await asyncio.to_thread(runner.run, goal, plan))
+    return _task_summary(
+        await asyncio.to_thread(runner.run, goal, plan),
+        policy_used=policy_used,
+        policy_note=policy_note,
+    )
 
 
 @server.tool(annotations=_READ_ONLY)

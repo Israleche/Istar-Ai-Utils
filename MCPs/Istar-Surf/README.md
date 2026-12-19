@@ -77,7 +77,7 @@ These are MCP tool names, not shell commands. The client supplies arguments usin
 | `surf_recording_info`, `surf_recording_replay_dry` | Summarize a JSONL recording (steps, skipped lines, action histogram) or replay it in dry-run mode with an echoing executor; no side effects. |
 | `surf_task_validate` | Validate a JSON task plan (`tool`, `args`, optional `expect`, `on_fail`, `max_retries`) against the registered tool names without running it; returns `valid`, `errors` and `step_count`. |
 | `surf_task_run_dry` | Validate a task plan and return a per-step preview (`index`, `tool`, `args` with text-bearing values redacted) without executing anything. |
-| `surf_task_run` | Execute a plan of **read-only** tools through the bounded task runner (retries, at most one heuristic replan, step budget default 25 / hard cap 50); optional `record_path` appends a redacted JSONL trace. |
+| `surf_task_run` | Execute a plan of **read-only** tools through the bounded task runner (retries, at most one replan, step budget default 25 / hard cap 50); `policy` selects `auto` (default), `heuristic` or `http`; optional `record_path` appends a redacted JSONL trace. |
 | `surf_models_list` | List the host-configured model registry (`ISTAR_SURF_MODELS`): count, load errors and each model's id, tier, location, capabilities, context limit and enabled flag; empty when unset. |
 | `surf_vision_ocr`, `surf_vision_find_text` | Recognize text in one local image with an optional OCR engine (`windows` or `tesseract`), or locate a query and return matches with pixel boxes; bounded summaries only, nothing written. |
 | `surf_android_devices`, `surf_android_screenshot`, `surf_android_dump_ui` | List adb devices, capture the screen (returned in memory, or saved as PNG when `path` is given), or dump the foreground UI hierarchy with bounds and rotation. |
@@ -88,7 +88,17 @@ The server also exposes the resource `istar-surf://guide` and the prompt `comput
 
 ### Task runner
 
-`surf_task_run` executes a JSON plan through the bounded plan-execute-verify-recover loop in `task.py`: steps keep their optional `expect`, `on_fail` (`retry`, `replan`, `stop`) and `max_retries` route, `HeuristicPolicy` may replan once, and `max_steps` (default 25, hard cap 50) bounds both the plan length and the total attempts.
+`surf_task_run` executes a JSON plan through the bounded plan-execute-verify-recover loop in `task.py`: steps keep their optional `expect`, `on_fail` (`retry`, `replan`, `stop`) and `max_retries` route, the selected policy may replan once, and `max_steps` (default 25, hard cap 50) bounds both the plan length and the total attempts.
+
+The optional `policy` argument selects the replanner and is reported back as `policy_used` (`heuristic` or `http`), with `policy_note` explaining any degradation:
+
+| `policy` | Behaviour |
+| --- | --- |
+| `auto` (default) | Uses the HTTP model policy only when a model endpoint is configured **and** the registry resolves a model for the `analysis` kind; otherwise runs the rule-based `HeuristicPolicy` and says why in `policy_note`. |
+| `heuristic` | Always uses `HeuristicPolicy` (one replan that drops the failed step and already-succeeded tools), even when a model endpoint is set. |
+| `http` | Requires both a model endpoint and a routed registry model; otherwise the call fails with a clean `ToolError` naming what is missing (no silent fallback). |
+
+The HTTP policy (`policy_http.py`) sends one OpenAI-compatible `chat/completions` request per plan or replan, bounded by a timeout and with no internal retries (the runner owns recovery). Configuration comes from the environment: `ISTAR_SURF_MODEL_ENDPOINT` (API base, with or without `/v1`; legacy `ISTAR_CONTROL_MODEL_ENDPOINT`), `ISTAR_SURF_MODEL_API_KEY` (optional for local servers; legacy `ISTAR_CONTROL_MODEL_API_KEY`), and the model registry in `ISTAR_SURF_MODELS` (legacy `ISTAR_CONTROL_MODELS`) whose `analysis` routing picks the model id. No endpoint or no registry model means `auto` stays heuristic.
 
 It is an action tool (it can write the trace file), but it is **read-only-gated**: every step must name a tool registered on this server with `readOnlyHint: true`. A step naming an input, focus, browser-mutation, Android-control or unknown tool is rejected before the first call, and `reason` lists every offending step. The executor calls the tool implementations in-process (arguments validated against their schema), not over MCP. Because the tool itself is not annotated read-only, `ISTAR_SURF_MODE=read-only` refuses `surf_task_run` (use `surf_task_validate` / `surf_task_run_dry` there); its plan steps are read-only-gated in every mode.
 
@@ -100,11 +110,12 @@ It is an action tool (it can write the trace file), but it is **read-only-gated*
     {"tool": "list_windows"}
   ],
   "max_steps": 10,
+  "policy": "auto",
   "record_path": "C:\\Temp\\istar-surf-trace.jsonl"
 }
 ```
 
-`record_path` must point at a file under a writable directory; the trace is appended as JSONL by `recording.Recorder` (secret-like keys and values are redacted before disk). The result is compact JSON:
+`record_path` must point at a file under a writable directory; the trace is appended as JSONL by `recording.Recorder` (secret-like keys and values are redacted before disk). The result is compact JSON; `policy_used` is always present on a run and `policy_note` appears when the requested policy was degraded:
 
 ```json
 {
@@ -114,7 +125,9 @@ It is an action tool (it can write the trace file), but it is **read-only-gated*
     {"index": 1, "tool": "list_windows", "ok": true, "attempts": 1, "summary": "ok"}
   ],
   "reason": "ok",
-  "trace_path": null
+  "trace_path": null,
+  "policy_used": "heuristic",
+  "policy_note": "no model endpoint (ISTAR_SURF_MODEL_ENDPOINT); using the heuristic policy"
 }
 ```
 

@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -19,7 +20,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 from PIL import Image as PILImage
 
 from istar_surf import guard as guard_module
-from istar_surf import plugins, recording, server
+from istar_surf import models, plugins, recording, server
 
 _ORIGINAL_WINDOW_IDENTITY = guard_module.Guard._window_identity
 
@@ -831,6 +832,56 @@ class TaskAndModelsToolTests(unittest.IsolatedAsyncioTestCase):
         )
 
 
+_MODEL_ENV_KEYS = (
+    "ISTAR_SURF_MODEL_ENDPOINT",
+    "ISTAR_CONTROL_MODEL_ENDPOINT",
+    "ISTAR_SURF_MODEL_ID",
+    "ISTAR_CONTROL_MODEL_ID",
+    "ISTAR_SURF_MODEL_API_KEY",
+    "ISTAR_CONTROL_MODEL_API_KEY",
+    "ISTAR_SURF_MODELS",
+    "ISTAR_CONTROL_MODELS",
+)
+
+
+@contextmanager
+def _model_env(**values):
+    """Run with every model-related variable cleared, then the given values set."""
+    with patch.dict(os.environ):
+        for key in _MODEL_ENV_KEYS:
+            os.environ.pop(key, None)
+        os.environ.update(values)
+        yield
+
+
+def _analysis_registry():
+    """A registry whose reasoning-tier model serves the analysis task kind."""
+    return models.ModelRegistry.from_dict(
+        [
+            {
+                "id": "local-reasoner",
+                "tier": "reasoning",
+                "location": "local",
+                "context_limit": 8192,
+            }
+        ]
+    )
+
+
+class _FakePolicy:
+    """Minimal Policy double recording the replans the runner asks for."""
+
+    def __init__(self):
+        self.replans = []
+
+    def plan(self, goal):
+        return []
+
+    def replan(self, goal, history, failed):
+        self.replans.append(failed)
+        return None
+
+
 class TaskRunToolTests(unittest.IsolatedAsyncioTestCase):
     """surf_task_run: read-only-gated execution through the task runner."""
 
@@ -858,6 +909,9 @@ class TaskRunToolTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual((integer_branch["minimum"], integer_branch["maximum"]), (1, 50))
         self.assertIsNone(properties["record_path"]["default"])
+        policy = properties["policy"]
+        self.assertEqual(policy["default"], "auto")
+        self.assertEqual(policy["enum"], ["auto", "heuristic", "http"])
         self.assertEqual(run.inputSchema["required"], ["goal", "steps"])
 
     async def test_task_run_executes_a_read_only_plan_end_to_end(self):
@@ -865,7 +919,7 @@ class TaskRunToolTests(unittest.IsolatedAsyncioTestCase):
 
         desktop = MagicMock()
         desktop.list_windows.return_value = [Window(7, "Editor")]
-        with patch.object(server, "Desktop", return_value=desktop):
+        with _model_env(), patch.object(server, "Desktop", return_value=desktop):
             result = await server.surf_task_run(
                 "inspect the desktop",
                 [
@@ -873,10 +927,15 @@ class TaskRunToolTests(unittest.IsolatedAsyncioTestCase):
                     {"tool": "list_windows"},
                 ],
             )
-        self.assertEqual(set(result), {"status", "steps", "reason", "trace_path"})
+        self.assertEqual(
+            set(result),
+            {"status", "steps", "reason", "trace_path", "policy_used", "policy_note"},
+        )
         self.assertEqual(result["status"], "done")
         self.assertEqual(result["reason"], "ok")
         self.assertIsNone(result["trace_path"])
+        self.assertEqual(result["policy_used"], "heuristic")
+        self.assertIn("no model endpoint", result["policy_note"])
         self.assertEqual(
             [step["tool"] for step in result["steps"]], ["control_status", "list_windows"]
         )
@@ -965,6 +1024,94 @@ class TaskRunToolTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await server.surf_task_run("go", [{"tool": "control_status"}], record_path=directory)
 
+    async def test_task_run_auto_without_endpoint_degrades_to_heuristic(self):
+        desktop = MagicMock()
+        desktop.list_windows.return_value = []
+        with _model_env(), patch.object(server, "Desktop", return_value=desktop):
+            result = await server.surf_task_run("go", [{"tool": "control_status"}])
+        self.assertEqual(result["status"], "done")
+        self.assertEqual(result["policy_used"], "heuristic")
+        self.assertIn("no model endpoint", result["policy_note"])
+        self.assertIn("ISTAR_SURF_MODEL_ENDPOINT", result["policy_note"])
+
+    async def test_task_run_auto_with_endpoint_and_registry_uses_http_policy(self):
+        fake = _FakePolicy()
+        captured = {}
+        real_runner = server.task.TaskRunner
+
+        class CapturingRunner(real_runner):
+            def __init__(self, *args, **kwargs):
+                captured["policy"] = kwargs.get("policy")
+                super().__init__(*args, **kwargs)
+
+        desktop = MagicMock()
+        desktop.list_windows.return_value = []
+        with (
+            _model_env(ISTAR_SURF_MODEL_ENDPOINT="http://127.0.0.1:9/v1"),
+            patch.object(server.models, "load_registry", return_value=_analysis_registry()),
+            patch.object(
+                server.policy_http.HttpPolicy, "from_registry", return_value=fake
+            ) as build,
+            patch.object(server.task, "TaskRunner", CapturingRunner),
+            patch.object(server, "Desktop", return_value=desktop),
+        ):
+            result = await server.surf_task_run("go", [{"tool": "control_status"}])
+        self.assertIs(captured["policy"], fake)
+        self.assertEqual(result["status"], "done")
+        self.assertEqual(result["policy_used"], "http")
+        self.assertNotIn("policy_note", result)
+        build.assert_called_once()
+        self.assertEqual(build.call_args.kwargs["kind"], "analysis")
+        self.assertIn("control_status", build.call_args.kwargs["known_tools"])
+
+    async def test_task_run_auto_with_endpoint_but_no_registry_model_degrades(self):
+        desktop = MagicMock()
+        desktop.list_windows.return_value = []
+        with (
+            _model_env(ISTAR_SURF_MODEL_ENDPOINT="http://127.0.0.1:9/v1"),
+            patch.object(server.models, "load_registry", return_value=models.ModelRegistry()),
+            patch.object(server, "Desktop", return_value=desktop),
+        ):
+            result = await server.surf_task_run("go", [{"tool": "control_status"}])
+        self.assertEqual(result["policy_used"], "heuristic")
+        self.assertIn("ISTAR_SURF_MODELS", result["policy_note"])
+
+    async def test_task_run_http_without_endpoint_is_a_clean_tool_error(self):
+        with _model_env(), self.assertRaises(ToolError) as raised:
+            await server.surf_task_run("go", [{"tool": "control_status"}], policy="http")
+        message = str(raised.exception)
+        self.assertIn("policy='http'", message)
+        self.assertIn("ISTAR_SURF_MODEL_ENDPOINT", message)
+
+    async def test_task_run_http_without_a_registry_model_is_a_clean_tool_error(self):
+        with (
+            _model_env(ISTAR_SURF_MODEL_ENDPOINT="http://127.0.0.1:9/v1"),
+            patch.object(server.models, "load_registry", return_value=models.ModelRegistry()),
+            self.assertRaises(ToolError) as raised,
+        ):
+            await server.surf_task_run("go", [{"tool": "control_status"}], policy="http")
+        self.assertIn("ISTAR_SURF_MODELS", str(raised.exception))
+
+    async def test_task_run_heuristic_is_forced_even_with_an_endpoint(self):
+        desktop = MagicMock()
+        desktop.list_windows.return_value = []
+        with (
+            _model_env(ISTAR_SURF_MODEL_ENDPOINT="http://127.0.0.1:9/v1"),
+            patch.object(server.models, "load_registry", return_value=_analysis_registry()),
+            patch.object(
+                server.policy_http.HttpPolicy,
+                "from_registry",
+                side_effect=AssertionError("the HTTP policy must not be built"),
+            ),
+            patch.object(server, "Desktop", return_value=desktop),
+        ):
+            result = await server.surf_task_run(
+                "go", [{"tool": "control_status"}], policy="heuristic"
+            )
+        self.assertEqual(result["status"], "done")
+        self.assertEqual(result["policy_used"], "heuristic")
+        self.assertNotIn("policy_note", result)
+
     async def test_task_run_is_refused_in_read_only_mode(self):
         with patch.object(server, "mode", server.MODE_READ_ONLY):
             with self.assertRaises(ToolError) as raised:
@@ -984,6 +1131,7 @@ class TaskRunToolTests(unittest.IsolatedAsyncioTestCase):
                     "steps": [{"tool": "control_status"}],
                     "max_steps": 3,
                     "record_path": None,
+                    "policy": "auto",
                 },
             },
         )
