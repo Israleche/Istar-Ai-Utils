@@ -1,5 +1,5 @@
 ---
-name: istar-code-format
+name: istar-code-format-portable
 description: "Apply a project's code format standards to generated code. Use BEFORE writing code when the project defines formatting references: match indentation, naming, comments, structure, and error-handling patterns from the project's example files. Triggers on 'format code', 'follow my standards', or 'match the example'."
 ---
 

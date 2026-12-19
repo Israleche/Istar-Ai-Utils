@@ -10,7 +10,7 @@ Instructions for AI agents and humans working in THIS repository.
   divergence); the verification entrypoint of the hub that consumes this
   subtree checks both hashes match.
 - Specialist/team changes: edit the single file under `agents/`.
-- Skill changes: edit `skills/istar-code-format/SKILL.md`.
+- Skill changes: edit `skills/istar-code-format-portable/SKILL.md`.
 - Every code/config/agent change updates `CHANGELOG.md` in the SAME iteration.
 
 ## Rules

@@ -17,7 +17,7 @@ Thanks for your interest in improving the Istar Code agent kernel!
    - Kernel: edit `agents/istar-code.md`, then copy it to `istar-code.md`
      at the repo root (identical content, no divergence).
    - Specialist/team agent: edit the single file under `agents/`.
-   - Skill: edit `skills/istar-code-format/SKILL.md`.
+   - Skill: edit `skills/istar-code-format-portable/SKILL.md`.
 4. Bump the `version` field in BOTH `istar-code.md` and
    `agents/istar-code.md` frontmatter and add a
    `CHANGELOG.md` entry when the kernel changes.

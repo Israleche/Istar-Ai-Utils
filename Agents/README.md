@@ -76,7 +76,7 @@ agent-compatible environment, no build step required.
 
 | Skill | Path | Role |
 |-------|------|------|
-| istar-code-format | `skills/istar-code-format/SKILL.md` | Portable template binding a project's format references (repo-relative paths) |
+| istar-code-format-portable | `skills/istar-code-format-portable/SKILL.md` | Portable template binding a project's format references (repo-relative paths) |
 
 See [`istar-code.md`](istar-code.md) for the full flagship kernel and
 [`AGENTS.md`](AGENTS.md) for contributor conventions.
@@ -195,7 +195,7 @@ Istar-Agents/
 │   ├── general.md
 │   └── shipper.md
 ├── skills/
-│   └── istar-code-format/SKILL.md
+│   └── istar-code-format-portable/SKILL.md
 ├── scripts/
 │   └── sync-kernel.ps1           # Kernel copy + SHA256 sync check
 ├── .github/

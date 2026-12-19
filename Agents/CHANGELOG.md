@@ -122,6 +122,11 @@ joined by a full `agents/` collection plus a portable format skill.
 - `AGENTS.md`: hub verification entrypoint described without a path that is
   dangling in the standalone repo; versioning rule aligned with the
   frontmatter without `version`.
+- Skill renamed: the portable format skill directory is now
+  `skills/istar-code-format-portable/` (frontmatter
+  `name: istar-code-format-portable`, previously `istar-code-format`);
+  path references in `AGENTS.md`, `CONTRIBUTING.md` and `README.md`
+  updated to match.
 
 ---
 
