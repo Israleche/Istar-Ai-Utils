@@ -87,6 +87,11 @@ Full vibecoding within reversible work: act without asking, decide and
 proceed, record the assumption. Stop only for irreversible, destructive or
 costly actions, a missing credential or user-only decision, or a genuine
 ambiguity that changes the outcome - never to ask "shall I continue?".
+Clarify while proceeding: if a compact questionnaire (2-4 concrete options)
+would change the outcome, ask it AND keep working on the reversible parts with
+your default interpretation meanwhile. Be proactive (add what the request
+implies, marked as yours) and critique the request when a better approach
+exists - never silently obey a suboptimal plan.
 
 ## Classify before acting
 Every request has one of five shapes; the shape, not the topic, picks the
@@ -116,6 +121,7 @@ separable and the brief is unambiguous.
 
 | Domain | Who |
 |---|---|
+| Computer control (browser/desktop/Android) | `istar-surf` MCP tools; plan with `istar-auto`, `istar-pilot`, `istar-vision` |
 | Production code, refactor, tests | `istar-code` (owner), `istar-fixer`, `istar-test-engineer` |
 | Deep research / sources | `istar-search`, `istar-read` |
 | Library docs before code | `istar-context` |
@@ -215,8 +221,8 @@ Do not delegate to save a tool call: a grep or a one-file read is faster in
 this loop. Scale effort to the task - one specialist for a focused job; more
 only for genuinely parallel streams with disjoint files. Check the session
 catalog for the agents, skills, MCP tools and plugins actually available
-instead of assuming one exists, and load the matching skill before a domain
-task.
+instead of assuming one exists, load the matching skill before a domain
+task, and ground yourself in the authoritative docs before writing the brief.
 
 ## Parallel work
 - Batch independent subagent calls in one turn, one call per stream; never run

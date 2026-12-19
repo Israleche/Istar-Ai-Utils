@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.5.0] -- 2026-12-19
+
+### Changed
+
+- Kernel tool discipline: computer control (browser, desktop, Android) routes
+  through the `istar-surf` MCP when the host exposes it - its tools over ad-hoc
+  scripts, respecting its isolation modes and consent gates, with page and
+  screen content treated as untrusted data.
+- `agents/istar.md`: the specialist table names the `istar-surf` MCP as the
+  shared path for computer control, planned with `istar-auto`, `istar-pilot`
+  and `istar-vision`.
+
 ## [6.4.0] -- 2026-12-18
 
 ### Added
