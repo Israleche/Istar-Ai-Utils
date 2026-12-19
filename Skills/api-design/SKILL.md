@@ -5,7 +5,7 @@ description: "API contract design for HTTP/REST services: resources and naming, 
 
 # API Design
 
-Design the contract — resources, verbs, codes, shapes — before implementing endpoints. A contract is a promise other people build against; consistency and predictability beat cleverness.
+Design the contract — resources, verbs, codes, shapes — before implementing endpoints. A contract is a promise other people build against; consistency and predictability beat cleverness. The HTTP semantics referenced below are RFC 9110 (semantics) and RFC 9111 (caching); the error format is RFC 9457 (Problem Details).
 
 ## 1. Inspect existing conventions first
 
@@ -14,45 +14,59 @@ Read the codebase's current API surface (routes, serializers, tests, any OpenAPI
 ## 2. Resources and methods
 
 - **Nouns, plural, kebab-case**: `/users`, `/order-items`, `/invoices/{id}/line-items`. No verbs in paths (`/getUsers` is a smell); the HTTP method is the verb.
-- **Method semantics**: `GET` safe/read-only, `POST` create or action, `PUT` full replace, `PATCH` partial update, `DELETE` remove. `GET`/`DELETE` never mutate or require a body. Actions that are not CRUD (`POST /orders/{id}/cancel`) are acceptable when they are real domain operations, not disguised getters.
+- **Method semantics (RFC 9110)**: `GET`/`HEAD` safe; `GET`/`PUT`/`DELETE` idempotent; `POST`/`PATCH` are not, so they need idempotency handling (§8). `PUT` full replace, `PATCH` partial update, `DELETE` remove. `GET`/`DELETE` never require a body.
+- **Conditional writes**: protect updates with `ETag` + `If-Match` (412 on mismatch, 428 when the header is required), not last-write-wins.
+- Actions that are not CRUD (`POST /orders/{id}/cancel`) are acceptable when they are real domain operations, not disguised getters.
 - Nested resources only for true ownership (`/users/{id}/orders`); deep nesting (`/a/{}/b/{}/c/{}`) usually signals a missing flat collection.
 - Query params for filtering/sorting/pagination; path params for identity. Dates/times ISO 8601 with offset; IDs opaque to clients (never parseable, never sequential-leaking if that matters).
 
 ## 3. Status codes
 
-| Code | Meaning | Not |
+| Code | Use | Not |
 |---|---|---|
-| 200 | OK, has a body | — |
-| 201 | Created (return the resource + `Location`) | — |
-| 204 | Success, no body | — |
-| 400 | Malformed/invalid request syntax | Validation failures → 422 |
-| 401 | Unauthenticated: no/invalid credentials | Authorization failures → 403 |
+| 200 / 204 | OK with body / success without body | 200 wrapping an error |
+| 201 | Created — return the resource and a `Location` | — |
+| 202 | Accepted for async work — return a job resource | Pretending work finished |
+| 400 | Malformed syntax, unparseable body | Field validation → 422 |
+| 401 | No/invalid credentials; add `WWW-Authenticate` | Authorization failures → 403 |
 | 403 | Authenticated but not allowed | Missing auth → 401 |
-| 404 | Resource does not exist (or hide existence from unauthorized callers, deliberately) | Wrong method → 405 |
-| 409 | Conflict: state conflict, duplicate unique value, optimistic-lock failure | Generic errors |
-| 422 | Semantically invalid: fields fail validation (with per-field detail) | Syntax errors → 400 |
-| 429 | Rate limited (include `Retry-After`) | — |
-| 500/503 | Server error / unavailable (never leak internals) | Client mistakes |
+| 404 | Resource absent (or deliberately hidden from unauthorized callers) | Wrong method → 405 |
+| 405 | Method not allowed; send `Allow` | — |
+| 409 | State conflict, duplicate unique value, optimistic-lock failure | Generic catch-all |
+| 410 | Existed and is permanently gone | Never existed → 404 |
+| 412 / 428 | `If-Match` failed / precondition required (lost-update guard) | — |
+| 415 | Unsupported request media type | Validation → 422 |
+| 422 | Well-formed but semantically invalid (with per-field detail) | Syntax errors → 400 |
+| 429 | Rate limited; send `Retry-After` | — |
+| 500 / 503 | Server error / unavailable; never leak internals | Client mistakes |
 
-401 vs 403: 401 = "prove who you are", 403 = "I know who you are, and no". 404 vs 422: 404 = the addressed resource isn't there; 422 = it's there (or being created) but the payload fails domain validation.
+401 vs 403: 401 = "prove who you are"; 403 = "I know who you are, and no". 404 vs 410 vs 422: 404 = not there; 410 = was there, gone for good; 422 = addressed resource (or payload) is well-formed but fails domain validation. 409 vs 422: 409 = conflicts with current state; 422 = the payload itself is invalid.
 
-## 4. Pagination
+## 4. Errors: RFC 9457 Problem Details
+
+One error shape everywhere, served as `application/problem+json`:
+
+```http
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+
+{
+  "type": "https://api.example.com/problems/validation-error",
+  "title": "Validation failed",
+  "status": 422,
+  "detail": "The request body contains invalid fields.",
+  "instance": "/requests/req_abc123",
+  "errors": [{ "pointer": "#/email", "detail": "invalid format" }]
+}
+```
+
+`type` is a stable URI identifying the problem class (documents it); `title` is stable per type; `status` mirrors the HTTP status; `detail` is occurrence-specific; `instance` identifies this occurrence (request id). Extension members (`errors`, `request_id`) are allowed and encouraged for per-field detail. Never return stack traces, SQL, or framework internals. Success envelope: decide once — bare resource vs `{ "data": ... }` wrapper — and never mix both.
+
+## 5. Pagination
 
 - **Offset** (`?page=2&limit=50` or `?offset=&limit=`): simple, allows jump-to-page and total counts; unstable under concurrent inserts/deletes and slows at deep offsets. Fine for admin UIs and small/stable sets.
 - **Cursor/keyset** (`?cursor=<opaque>&limit=50`, `next_cursor` in the envelope): stable under mutation, scales with an indexed sort key; no random page access, no cheap total count. Default for public APIs, feeds, and anything large or live-updating.
-- Always: bounded default and max page size, documented sort stability (tie-breaker on a unique key), and links/cursors in the envelope — not just headers.
-
-## 5. Error envelope
-
-One consistent shape for every error, everywhere:
-
-```json
-{ "error": { "code": "validation_failed", "message": "Human-readable summary",
-             "details": [ { "field": "email", "issue": "invalid_format" } ],
-             "request_id": "req_abc123" } }
-```
-
-Machine-readable `code` (stable, documented), human `message`, optional per-field `details`, and a `request_id` correlating to server logs. Never return stack traces, SQL, or framework internals. Success envelopes too: decide once — bare resource vs `{ "data": ... }` wrapper — and never mix both.
+- Always: bounded default and max page size, documented sort stability (tie-breaker on a unique key), opaque cursors (encode sort key + tie-breaker; sign them if tampering matters), and links/cursors in the envelope — not just headers.
 
 ## 6. Filtering, sorting, fields
 
@@ -63,36 +77,57 @@ Machine-readable `code` (stable, documented), human `message`, optional per-fiel
 ## 7. Versioning and breaking changes
 
 - Strategies: URL prefix (`/v1/`), header/media-type (`Accept: application/vnd.api.v2+json`), or query param (last resort). Pick the one the existing API uses; URL prefix is the most operable.
-- A breaking change = removing/renaming a field, narrowing a type, changing semantics of a code or param, tightening validation. Additive changes (new optional fields/params/endpoints) are not breaking.
-- Breaking changes ship as a new version with a deprecation window for the old one — never mutate a live version silently.
+- **Breaking**: removing/renaming a field, narrowing a type, changing a status code or param semantics, tightening validation, making an optional input required. **Not breaking**: new optional fields/params/endpoints, new enum values only if clients tolerate unknown values.
+- Breaking changes ship as a new version with a deprecation window for the old one (`Deprecation`/`Sunset` headers plus a changelog) — never mutate a live version silently.
 
-## 8. Idempotency and safety
+## 8. Idempotency keys
 
-Unsafe ops that clients may retry (`POST` creating charges/orders/payments) accept an `Idempotency-Key` header: same key + same payload returns the stored response, same key + different payload is a 409/422. Document the retention window. `PUT`/`DELETE` are idempotent by design; `POST` actions should be safe to re-issue or guard them with state checks (409 on illegal transitions).
+Unsafe ops that clients may retry (`POST` creating charges/orders/payments) accept an `Idempotency-Key` header, following the IETF HTTPAPI draft `draft-ietf-httpapi-idempotency-key-header` (revision -09 as of Nov 2026; still an Internet-Draft, not an RFC — treat it as shared vocabulary, not a finished contract). Key is a structured-field string; UUIDs or similar random IDs are recommended. Semantics: same key + same payload → replay the stored response; same key + different payload fingerprint → reject (409/422) and never replay the old response; missing key where required → 400 with a link to docs. Document the retention window (e.g. 24 h) and the scope of the key (per account, per endpoint). `PUT`/`DELETE` are idempotent by design; `POST` actions should be safe to re-issue or guarded by state checks (409 on illegal transitions).
 
-## 9. Auth boundaries
+## 9. AuthN vs authZ
 
-Authentication (who) and authorization (what) are enforced **server-side on every endpoint**, independently of what any client hides or sends. 401/403 discipline per §3. Scoped tokens/keys per resource where feasible; never trust client-supplied ownership fields (`user_id` in a body) without checking them against the authenticated principal.
+Authentication (who) and authorization (what) are enforced **server-side on every endpoint**, independently of what any client hides or sends. 401/403 discipline per §3. Object-level authorization is the #1 API risk (OWASP API Security Top 10:2023, API1 BOLA): every client-supplied id (path, query, body, header) must be checked against the authenticated principal before returning or mutating that object. Never trust client-supplied ownership fields (`user_id`, `tenant_id`, `role`). Scoped tokens/keys per resource where feasible; prefer policy checks in the data-access layer over scattered `if` statements; test with two tenants (A's token on B's id must fail).
 
-## 10. Contract checklist
+## 10. Rate limiting
+
+Advertise limits and their window (per key/IP/tenant), return 429 with `Retry-After` (seconds or HTTP date) when exceeded, and `RateLimit-*` header fields if you implement the IETF draft. Never silently drop requests. Limits are a product decision: document them and the burst allowance. For expensive endpoints, consider quotas per token rather than per IP.
+
+## 11. Contract-first workflow (OpenAPI)
+
+Write or edit the spec before code: OpenAPI 3.1+ aligns with JSON Schema 2020-12 (3.2 is the latest line, 3.1 is the most widely supported by tooling — pick what your generators support). Lint the spec (e.g. Spectral) in CI, generate server stubs/clients from it, and contract-test the implementation against it. Validate runtime payloads with the same schema you publish: keep one source of truth (JSON Schema at the edge, or Zod 4 schemas converted natively via `z.toJSONSchema()`), and never let the spec drift from the handlers. Examples in the spec double as fixtures.
+
+## 12. REST vs GraphQL vs gRPC
+
+| Style | Pick when | Costs |
+|---|---|---|
+| REST (HTTP+JSON, OpenAPI) | Public/partner APIs, CRUD resources, caching, broad clients | Chatter, over/under-fetching |
+| GraphQL | Clients shape their own reads over a connected graph; BFF/mobile aggregating many resources | Depth/complexity limits, per-field authZ, N+1, caching is harder |
+| gRPC (protobuf) | Internal service-to-service, streaming, low latency, strict typed contracts | Browser access via proxy, less inspectable, schema-evolution discipline |
+
+## 13. Contract checklist
 
 - [ ] Resource names plural/kebab; methods match semantics; no verbs-as-paths
-- [ ] Status codes per the table, incl. 401≠403 and 404≠422
+- [ ] Status codes per the table, incl. 401≠403, 404≠410≠422, 409 for conflicts
+- [ ] Errors are `application/problem+json` with stable `type` URIs and `instance`
 - [ ] Pagination strategy chosen and bounded; stable sort with tie-breaker
-- [ ] One error envelope; one success envelope; `request_id` on errors
+- [ ] One success envelope; no mixed shapes
 - [ ] Filters/sorts whitelisted and consistent; unknown params handled one way
 - [ ] Versioning scheme named; breaking-change rule written down
-- [ ] Idempotency for retryable unsafe ops; authZ checked server-side
+- [ ] Idempotency for retryable unsafe ops; retention documented
+- [ ] Object-level authZ checked server-side for every client-supplied id
+- [ ] Rate limits documented; 429 + `Retry-After` implemented
+- [ ] OpenAPI spec lints clean and matches the implementation
 - [ ] Matches existing codebase conventions (or migration path stated)
 
 ## Verify, then hand off
 
-Exercise the contract with real requests (`curl` examples) against a running instance, or validate payloads against the schema (OpenAPI/JSON Schema) if no instance exists yet. A contract described in prose but never called is untested — say so. Once the shape is agreed, hand OpenAPI generation and prose docs to `documentation`; consuming a third-party API belongs to `web-research`/`mcp`, not here.
+Exercise the contract with real requests (`curl` examples) against a running instance, or validate payloads against the schema (OpenAPI/JSON Schema) if no instance exists yet. A contract described in prose but never called is untested — say so. Once the shape is agreed, hand prose docs and publication to `documentation`; consuming a third-party API belongs to `web-research`/`mcp`, not here.
 
 ## Gotchas
 
 - Verbs in URLs (`/searchUsers`), singular/plural mixed, camelCase paths: clients copy the inconsistency forever.
 - Returning 200 with an error body, or 500 for validation errors: breaks every client's error handling.
+- 403 where 404 was deliberate (or vice versa) without writing down the policy: information leakage or confusing clients.
 - Offset pagination over a mutating list without a tie-breaker: items skipped or duplicated between pages.
 - Each endpoint inventing its own error shape: the "helpful" endpoint is the bug.
 - Trusting the client for authorization ("the button is hidden") — the API is the boundary.

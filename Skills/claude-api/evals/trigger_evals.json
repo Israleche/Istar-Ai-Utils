@@ -16,7 +16,7 @@
     {"query": "GPT-5 pricing dropped — update our OpenAI usage estimator and model constants.", "should_trigger": false},
     {"query": "Switch my local ollama setup from Llama 3 to mistralai/mistral-small and benchmark the latency.", "should_trigger": false},
     {"query": "Which AI model should I pick for a general chatbot? Just give me a recommendation.", "should_trigger": false},
-    {"query": "Explain embeddings vs fine-tuning at a high level, no specific provider in mind.", "should_trigger": false},
+    {"query": "Debug why my FastMCP server in Python doesn't expose its tools during the client handshake.", "should_trigger": false},
     {"query": "My OpenAI function calling returns empty arguments sometimes (gpt-5-mini) — debug the JSON schema.", "should_trigger": false},
     {"query": "We're using cohere embeddings via langchain_cohere — add batching and rerank, keep it Cohere.", "should_trigger": false},
     {"query": "Implement SSE streaming in my Express API so the frontend gets progress events.", "should_trigger": false},

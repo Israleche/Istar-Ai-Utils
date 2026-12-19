@@ -4,18 +4,20 @@ import os
 import shutil
 import sys
 import tempfile
-import time
 
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+
+pytest.importorskip("winpty", reason="pywinpty not installed")
+pytest.importorskip("pyte", reason="pyte not installed")
 
 from tui_driver import DOWN, ENTER, ESC, UP, TuiDriver  # noqa: E402
 
 REPO = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
-PROYECTOS = os.path.join(REPO, "Proyectos-PS1-de-Ejemplo")
+PROYECTOS = os.path.join(REPO, "IstarFormat", "Proyectos-PS1-de-Ejemplo")
 SCRIPT = os.path.join(PROYECTOS, "Agent-Tui.ps1")
 
 PWSH = shutil.which("pwsh") or os.path.expandvars(
@@ -41,12 +43,11 @@ def _bar_hello_count(snap):
 
 
 def _wait_bar_hello(d, n, timeout=10.0):
-    end = time.time() + timeout
-    while time.time() < end:
-        if _bar_hello_count(d.snapshot()) >= n:
-            return True
-        time.sleep(0.3)
-    raise TimeoutError("bar-hello count did not reach %d\n%s" % (n, d.snapshot()))
+    d.wait_until(
+        lambda snap: _bar_hello_count(snap) >= n,
+        timeout=timeout,
+        desc="bar-hello count >= %d" % n,
+    )
 
 
 def test_turn_history_and_exit():
@@ -54,8 +55,7 @@ def test_turn_history_and_exit():
     home = _spawn(d)
     try:
         d.wait_for(r"tab complete", timeout=30)
-        time.sleep(1.0)
-        assert "38;2;92;156;245" in d.raw, "24-bit accent path inactive"
+        d.wait_for(r"38;2;92;156;245", timeout=30)  # 24-bit accent path active
         d.send(f"hello{ENTER}")
         d.wait_for(r"On it\.", timeout=25)  # streamed agent reply
         d.wait_for(r"» sonnet", timeout=25)  # turn fully done before next keys

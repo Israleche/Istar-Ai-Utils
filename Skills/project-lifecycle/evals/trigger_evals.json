@@ -1,0 +1,25 @@
+{
+  "skill": "project-lifecycle",
+  "cases": [
+    {"query": "Scaffold a new TypeScript service from scratch: package.json, tsconfig, tests and CI.", "should_trigger": true},
+    {"query": "Set up a fresh Python project with uv, ruff and pytest.", "should_trigger": true},
+    {"query": "Start a new Rust workspace with two crates and a GitHub Actions workflow.", "should_trigger": true},
+    {"query": "Migrate this repo from JavaScript to TypeScript.", "should_trigger": true},
+    {"query": "Upgrade Next 14 to Next 15 across the whole app.", "should_trigger": true},
+    {"query": "We're swapping Express for Fastify. Plan the migration and set up the new structure.", "should_trigger": true},
+    {"query": "Switch the monorepo to pnpm workspaces and add turbo.", "should_trigger": true},
+    {"query": "Move this project from webpack to vite.", "should_trigger": true},
+    {"query": "Python 3.11 to 3.12 upgrade touching dozens of modules.", "should_trigger": true},
+    {"query": "Refactor the monolith into modules without breaking the public API.", "should_trigger": true},
+    {"query": "Fix this one bug in the parser.", "should_trigger": false},
+    {"query": "Build the whole invoice feature end to end: model, API, UI, tests.", "should_trigger": false},
+    {"query": "Review this PR diff before merge.", "should_trigger": false},
+    {"query": "Swap axios for fetch in this single file.", "should_trigger": false},
+    {"query": "What does this function do? Explain it, don't change anything.", "should_trigger": false},
+    {"query": "Add a button to the settings page.", "should_trigger": false},
+    {"query": "Explain the difference between monorepo and polyrepo.", "should_trigger": false},
+    {"query": "Write a README for the existing project.", "should_trigger": false},
+    {"query": "Profile the slow build and reduce the bundle size.", "should_trigger": false},
+    {"query": "Set up an MCP server that wraps my REST API as tools.", "should_trigger": false}
+  ]
+}

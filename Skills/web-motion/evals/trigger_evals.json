@@ -1,0 +1,26 @@
+{
+  "skill": "web-motion",
+  "cases": [
+    {"query": "add a scroll-triggered fade-in to these cards with GSAP", "should_trigger": true},
+    {"query": "mi hero se siente muerto, quiero un parallax sutil al hacer scroll", "should_trigger": true},
+    {"query": "which animation library should I use for a page transition in Next.js?", "should_trigger": true},
+    {"query": "animate this modal in and out with framer motion variants", "should_trigger": true},
+    {"query": "smooth scrolling feels janky on Safari, is Lenis the right fix?", "should_trigger": true},
+    {"query": "review my motion: durations, easing and stagger across this page", "should_trigger": true},
+    {"query": "make sure all animations respect prefers-reduced-motion", "should_trigger": true},
+    {"query": "play a Rive state machine when the user hovers the button", "should_trigger": true},
+    {"query": "embed a Spline 3D scene and sync it with scroll", "should_trigger": true},
+    {"query": "micro-interaction: button press should feel tactile, spring based", "should_trigger": true},
+
+    {"query": "this landing page looks bland, give it a bolder visual direction", "should_trigger": false},
+    {"query": "what's it called when a popover bounces open?", "should_trigger": false},
+    {"query": "set up our color tokens and dark theme", "should_trigger": false},
+    {"query": "install shadcn dialog and date picker components", "should_trigger": false},
+    {"query": "write a Playwright test that clicks through the checkout flow", "should_trigger": false},
+    {"query": "the page takes 4s to load, profile the bundle size", "should_trigger": false},
+    {"query": "review this UI for generic AI look and copy quality", "should_trigger": false},
+    {"query": "format this PowerShell menu with the Istar box style", "should_trigger": false},
+    {"query": "add slide transitions to my PowerPoint deck", "should_trigger": false},
+    {"query": "research the current pricing of animation libraries and cite sources", "should_trigger": false}
+  ]
+}

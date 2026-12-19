@@ -58,6 +58,19 @@ Choose 3-5 traits that describe your brand:
 | Legal | More formal | "In accordance with..." |
 | Sales | More confident | "You'll see results..." |
 
+## Voice to Visual Mapping
+
+Voice is not only copy: each trait should show up in the visual system, or the brand reads as two different brands.
+
+| Voice trait | Typography | Color | Shape / motion |
+|-------------|------------|-------|----------------|
+| Confident | Larger display scale, tight tracking | One strong accent, high contrast | Sharp corners, short durations |
+| Friendly | Rounded sans, generous line height | Warm accents, softer contrast | Large radius, springy easing |
+| Technical | Mono for data, compact body | Muted neutrals, one signal color | Small radius, linear easing |
+| Premium | High-contrast serif or refined sans | Low chroma, deep neutrals | Generous spacing, slow fade |
+
+Use this mapping when defining primitives: the palette and type scale should be traceable back to the voice chart, and the token names should still describe purpose, not the trait.
+
 ## Voice Testing
 
 Ask these questions:

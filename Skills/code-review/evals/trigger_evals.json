@@ -1,0 +1,25 @@
+{
+  "skill": "code-review",
+  "cases": [
+    {"query": "Review this PR before I merge it, please.", "should_trigger": true},
+    {"query": "Can you go over my diff? I want a second pair of eyes before committing.", "should_trigger": true},
+    {"query": "Revisa el cambio que acabo de hacer en src/auth.ts y dime si hay algo malo.", "should_trigger": true},
+    {"query": "Do a self-review of the changes in this branch, checklist style.", "should_trigger": true},
+    {"query": "Look at this patch for me: correctness, security, anything I missed.", "should_trigger": true},
+    {"query": "I opened a PR with the payments refactor, review it and tell me if it's safe to merge.", "should_trigger": true},
+    {"query": "Before deploy, review the last commit for security issues and missing tests.", "should_trigger": true},
+    {"query": "Check my uncommitted changes for bugs and leftover debug code.", "should_trigger": true},
+    {"query": "Code review on this diff please: severity levels and a concrete fix for each finding.", "should_trigger": true},
+    {"query": "Give this function a critical read-through: any edge cases I'm missing?", "should_trigger": true},
+    {"query": "Find and exploit a SQL injection in this staging app and write the PoC.", "should_trigger": false},
+    {"query": "Benchmark this endpoint and tell me the p95 latency before and after the cache change.", "should_trigger": false},
+    {"query": "Build the invite-by-email feature end to end: API, UI, tests, and make sure it runs.", "should_trigger": false},
+    {"query": "Reformat this PowerShell menu in Istar house format with the banner and colors.", "should_trigger": false},
+    {"query": "My app crashes on startup with this stack trace, find out why.", "should_trigger": false},
+    {"query": "Explain what this regex does, step by step.", "should_trigger": false},
+    {"query": "Fix the typo in the error message on line 42.", "should_trigger": false},
+    {"query": "Write unit tests for the parseDate function.", "should_trigger": false},
+    {"query": "Rebase this branch onto main and resolve the conflicts.", "should_trigger": false},
+    {"query": "Update the README to document the new endpoint.", "should_trigger": false}
+  ]
+}

@@ -10,7 +10,7 @@ This document provides Python-specific best practices and examples for implement
 
 ### Key Imports
 ```python
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 from typing import Optional, List, Dict, Any
 from enum import Enum
@@ -34,13 +34,18 @@ async def tool_function(params: InputModel) -> str:
 
 ## MCP Python SDK and FastMCP
 
-The official MCP Python SDK provides FastMCP, a high-level framework for building MCP servers. It provides:
+Two current packages expose the same high-level style:
+
+- **Official MCP Python SDK v2**: `from mcp.server import MCPServer` (the class formerly named `FastMCP`). The old `mcp.server.fastmcp` import path is gone in v2, as is the handshake-only client pattern (`mcp.Client` replaces the raw transport + `ClientSession` + `initialize()` wiring).
+- **Standalone FastMCP** (`fastmcp`, v4): `from fastmcp import FastMCP`. The examples in this guide use this package; the concepts map one-to-one onto `MCPServer`.
+
+Both provide:
 - Automatic description and inputSchema generation from function signatures and docstrings
 - Pydantic model integration for input validation
 - Decorator-based tool registration with `@mcp.tool`
 
 **For complete SDK documentation, use WebFetch to load:**
-`https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md`
+`https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md` (v2 docs: `https://py.sdk.modelcontextprotocol.io/`) and `https://gofastmcp.com/docs/` for standalone FastMCP.
 
 ## Server Naming Convention
 
@@ -71,7 +76,7 @@ Tools are defined using the `@mcp.tool` decorator with Pydantic models for input
 
 ```python
 from pydantic import BaseModel, Field, ConfigDict
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 
 # Initialize the MCP server
 mcp = FastMCP("example_mcp")
@@ -224,6 +229,19 @@ def _handle_api_error(e: Exception) -> str:
     return f"Error: Unexpected error occurred: {type(e).__name__}"
 ```
 
+For expected business failures, raise `ToolError` with a safe, actionable message: it reaches the model as `isError: true` (unlike an arbitrary exception, whose message is masked by default). Set `mask_error_details=True` on the server to keep unexpected internal messages out of responses, and log details to stderr.
+
+```python
+from fastmcp.exceptions import ToolError
+
+@mcp.tool
+def count_days(start_date: date, end_date: date) -> int:
+    """Count the days in a date range."""
+    if start_date >= end_date:
+        raise ToolError("start_date must be before end_date. Please correct the date range.")
+    return (end_date - start_date).days
+```
+
 ## Shared Utilities
 
 Extract common functionality into reusable functions:
@@ -344,7 +362,7 @@ from typing import Optional, List, Dict, Any
 from enum import Enum
 import httpx
 from pydantic import BaseModel, Field, field_validator, ConfigDict
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 
 # Initialize the MCP server
 mcp = FastMCP("example_mcp")
@@ -480,7 +498,7 @@ if __name__ == "__main__":
 FastMCP can automatically inject a `Context` parameter into tools for advanced capabilities like logging, progress reporting, resource reading, and user interaction:
 
 ```python
-from mcp.server.fastmcp import FastMCP, Context
+from fastmcp import FastMCP, Context
 
 mcp = FastMCP("example_mcp")
 
@@ -489,40 +507,71 @@ async def advanced_search(query: str, ctx: Context) -> str:
     '''Advanced tool with context access for logging and progress.'''
 
     # Report progress for long operations
-    await ctx.report_progress(0.25, "Starting search...")
+    await ctx.report_progress(progress=25, total=100)
 
-    # Log information for debugging
-    await ctx.log_info("Processing query", {"query": query, "timestamp": datetime.now()})
+    # Log information for debugging (protocol logging is deprecated at 2026-07-28;
+    # prefer stderr for anything you will rely on in production)
+    await ctx.info(f"Processing query: {query}")
 
     # Perform search
     results = await search_api(query)
-    await ctx.report_progress(0.75, "Formatting results...")
+    await ctx.report_progress(progress=75, total=100)
 
-    # Access server configuration
-    server_name = ctx.fastmcp.name
+    # Access request information
+    request_id = ctx.request_id
 
     return format_results(results)
-
-@mcp.tool()
-async def interactive_tool(resource_id: str, ctx: Context) -> str:
-    '''Tool that can request additional input from users.'''
-
-    # Request sensitive information when needed
-    api_key = await ctx.elicit(
-        prompt="Please provide your API key:",
-        input_type="password"
-    )
-
-    # Use the provided key
-    return await api_call(resource_id, api_key)
 ```
 
 **Context capabilities:**
-- `ctx.report_progress(progress, message)` - Report progress for long operations
-- `ctx.log_info(message, data)` / `ctx.log_error()` / `ctx.log_debug()` - Logging
-- `ctx.elicit(prompt, input_type)` - Request input from users
-- `ctx.fastmcp.name` - Access server configuration
+- `ctx.report_progress(progress, total)` - Report progress for long operations
+- `ctx.debug()` / `ctx.info()` / `ctx.warning()` / `ctx.error()` - Protocol logging (deprecated at 2026-07-28)
 - `ctx.read_resource(uri)` - Read MCP resources
+- `ctx.request_id`, `ctx.client_id` - Request information
+- `ctx.elicit(...)` - Request input from users, on handshake-era connections only
+
+### Elicitation Across Protocol Eras
+
+On handshake-era connections (≤ `2025-11-25`), a running tool can call `ctx.elicit()` and wait for the answer. On `2026-07-28` there is no back-channel: the tool returns an `InputRequiredResult`, the client answers, and the call is retried with the answers attached (multi-round-trip). Write the tool as a guard when you target both eras:
+
+```python
+from fastmcp import FastMCP, Context
+from mcp.types import InputRequiredResult, ElicitRequest, ElicitRequestFormParams
+
+mcp = FastMCP("Booking Server")
+
+def ask(key: str, message: str, field: str, request_state: str | None = None) -> InputRequiredResult:
+    """Build an InputRequiredResult that elicits a single text field."""
+    params = ElicitRequestFormParams(
+        message=message,
+        requested_schema={
+            "type": "object",
+            "properties": {field: {"type": "string"}},
+            "required": [field],
+        },
+    )
+    elicitation = ElicitRequest(method="elicitation/create", params=params)
+    return InputRequiredResult(
+        result_type="input_required",
+        input_requests={key: elicitation},
+        request_state=request_state,
+    )
+
+@mcp.tool
+async def book_flight(ctx: Context) -> str | InputRequiredResult:
+    responses = ctx.input_responses
+    if responses is None:
+        return ask("destination", "Where would you like to fly?", "destination")
+    if "destination" in responses:
+        destination = responses["destination"].content["destination"]
+        return ask("date", f"When would you like to fly to {destination}?", "date",
+                   request_state=f"dest={destination}")
+    destination = ctx.request_state.split("=", 1)[1]
+    date = responses["date"].content["date"]
+    return f"Booked a flight to {destination} on {date}"
+```
+
+Each round is a fresh execution: keep everything you need in `request_state`, and check `action` (`accept`/`decline`/`cancel`) before reading `content`. The same pattern carries sampling and roots requests, though sampling is deprecated; call an LLM directly from the server when it owns the model.
 
 ### Resource Registration
 
@@ -586,6 +635,21 @@ async def get_user_detailed(user_id: str) -> DetailedUser:
     return DetailedUser(**user)
 ```
 
+FastMCP derives an `outputSchema` from the return annotation and sends `structuredContent` alongside the text block. Output schemas must be object types. For full control return `ToolResult`:
+
+```python
+from fastmcp.tools import ToolResult
+
+@mcp.tool
+def advanced_tool() -> ToolResult:
+    """Tool with explicit content, structured data and error flag."""
+    return ToolResult(
+        content="Found 42 matches",
+        structured_content={"count": 42},
+        is_error=False,
+    )
+```
+
 ### Lifespan Management
 
 Initialize resources that persist across requests:
@@ -618,7 +682,7 @@ async def query_data(query: str, ctx: Context) -> str:
 
 ### Transport Options
 
-FastMCP supports two main transport mechanisms:
+FastMCP supports stdio, Streamable HTTP, and the legacy SSE transport (deprecated):
 
 ```python
 # stdio transport (for local tools) - default
@@ -627,12 +691,28 @@ if __name__ == "__main__":
 
 # Streamable HTTP transport (for remote servers)
 if __name__ == "__main__":
-    mcp.run(transport="streamable_http", port=8000)
+    mcp.run(transport="http", host="127.0.0.1", port=9000)
 ```
 
 **Transport selection:**
 - **stdio**: Command-line tools, local integrations, subprocess execution
 - **Streamable HTTP**: Web services, remote access, multiple clients
+- **SSE**: legacy only; do not use for new servers
+
+Bind locally to `127.0.0.1` unless you are behind a deliberate deployment boundary, and validate `Origin`/`Host` headers when serving HTTP locally.
+
+### Timeouts
+
+Give each tool a timeout so one hung upstream call cannot pin a worker:
+
+```python
+@mcp.tool(timeout=30.0)
+async def fetch_data(url: str) -> dict:
+    """Fetch data with a 30-second timeout."""
+    ...
+```
+
+A timeout returns an MCP error naming the tool and duration. Async tools cancel at their next checkpoint; synchronous worker threads cannot be interrupted, so a timeout on sync code is a report, not a stop. Combine it with an HTTP client timeout for the upstream call.
 
 ---
 
@@ -697,10 +777,13 @@ Before finalizing your Python MCP server implementation, ensure:
 - [ ] Pydantic models handle input validation (no manual validation needed)
 
 ### Advanced Features (where applicable)
-- [ ] Context injection used for logging, progress, or elicitation
+- [ ] Context injection used for progress, resources or elicitation
+- [ ] Elicitation written as a multi-round-trip guard for `2026-07-28` clients (and `ctx.elicit()` only for legacy)
 - [ ] Resources registered for appropriate data endpoints
 - [ ] Lifespan management implemented for persistent connections
-- [ ] Structured output types used (TypedDict, Pydantic models)
+- [ ] Structured output types used (TypedDict, Pydantic models, ToolResult)
+- [ ] Per-tool timeout set and paired with an upstream HTTP timeout
+- [ ] No logging to stdout; error details masked from clients
 - [ ] Appropriate transport configured (stdio or streamable HTTP)
 
 ### Code Quality

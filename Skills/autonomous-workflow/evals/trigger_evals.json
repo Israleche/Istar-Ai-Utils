@@ -20,6 +20,6 @@
     {"query": "Fix this typo in the error message on line 42.", "should_trigger": false},
     {"query": "Change the button label from Save to Save changes, that's it.", "should_trigger": false},
     {"query": "What does this function do? Explain it, don't touch anything.", "should_trigger": false},
-    {"query": "What's the difference between a mutex and a semaphore? Quick explanation pls.", "should_trigger": false}
+    {"query": "Just write the implementation plan for the invites feature and stop there — don't code anything yet.", "should_trigger": false}
   ]
 }

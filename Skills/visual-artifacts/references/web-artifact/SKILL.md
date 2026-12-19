@@ -38,6 +38,12 @@ This creates a fully configured project with:
 - ✅ Parcel configured for bundling (via .parcelrc)
 - ✅ Node 18+ compatibility (auto-detects and pins Vite version)
 
+**Reproducibility and hygiene**:
+- Keep the generated project outside this skill directory (workspace temp or a sibling folder).
+- Commit the lockfile and reinstall with `--frozen-lockfile`; never bump dependencies to `@latest`.
+- The init script pins Tailwind 3.4.1 and Vite deliberately; upgrade only on purpose.
+- After bundling, remove node_modules and dist so only the source and `bundle.html` remain.
+
 ### Step 2: Develop Your Artifact
 
 To build the artifact, edit the generated files. See **Common Development Tasks** below for guidance.

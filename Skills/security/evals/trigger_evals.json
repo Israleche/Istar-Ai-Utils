@@ -1,0 +1,25 @@
+{
+  "skill": "security",
+  "cases": [
+    { "query": "Pentest our staging web app before launch — two test accounts and an admin are seeded.", "should_trigger": true },
+    { "query": "Security-review this repo and find real vulnerabilities, not lint noise.", "should_trigger": true },
+    { "query": "Map our last assessment to the OWASP Top 10:2025 categories.", "should_trigger": true },
+    { "query": "Test our REST API for BOLA and broken function-level authorization.", "should_trigger": true },
+    { "query": "Add an automated security gate to our GitHub Actions pull-request workflow.", "should_trigger": true },
+    { "query": "We have a Strix report with three highs. Fix them and prove the exploits are dead.", "should_trigger": true },
+    { "query": "Run a managed pentest of app.acme.com on app.strix.ai.", "should_trigger": true },
+    { "query": "White-box audit of ./services/payments for SSRF and auth bypass.", "should_trigger": true },
+    { "query": "Is our AI chat feature exposed to prompt injection? Security-test the LLM app.", "should_trigger": true },
+    { "query": "We're filling a customer security questionnaire — run an appsec assessment across our stack and rank what to fix.", "should_trigger": true },
+    { "query": "Review this pull request for naming and readability issues.", "should_trigger": false },
+    { "query": "This landing page feels generic and AI-made. Make the copy and UI less sloppy.", "should_trigger": false },
+    { "query": "Research the differences between the OWASP Top 10:2021 and 2025 editions and summarize sources.", "should_trigger": false },
+    { "query": "Explain how JWT signatures work and when to use refresh tokens.", "should_trigger": false },
+    { "query": "Write unit tests for the login form validation.", "should_trigger": false },
+    { "query": "Set up Dependabot version updates and auto-merge for patch releases.", "should_trigger": false },
+    { "query": "Design a dark-mode settings page in React.", "should_trigger": false },
+    { "query": "Profile our API and fix the slow N+1 query.", "should_trigger": false },
+    { "query": "Write a SECURITY.md policy and a responsible disclosure page.", "should_trigger": false },
+    { "query": "Convert this PEM certificate to PFX with openssl.", "should_trigger": false }
+  ]
+}

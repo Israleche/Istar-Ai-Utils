@@ -10,16 +10,20 @@ import os
 import shutil
 import sys
 import tempfile
-import time
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
-from tui_driver import DOWN, ENTER, ESC, UP, TuiDriver  # noqa: E402
+pytest.importorskip("winpty", reason="pywinpty not installed")
+pytest.importorskip("pyte", reason="pyte not installed")
+
+from tui_driver import ENTER, ESC, UP, TuiDriver  # noqa: E402
 
 REPO = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
-PROYECTOS = os.path.join(REPO, "Proyectos-PS1-de-Ejemplo")
+PROYECTOS = os.path.join(REPO, "IstarFormat", "Proyectos-PS1-de-Ejemplo")
 SCRIPT = os.path.join(PROYECTOS, "Agent-Tui.ps1")
 
 PWSH = shutil.which("pwsh") or os.path.expandvars(
@@ -48,9 +52,9 @@ def test_torture_paths():
     try:
         d.wait_for(r"tab complete", timeout=30)
 
-        # 1. Up on empty history: must not crash, prompt stays live.
+        # 1. Up on empty history: must not crash. Steps 2-4 would fail on a
+        # dead loop, so no sleep-and-hope between them.
         d.send(UP)
-        time.sleep(1.0)
 
         # 2. Mid-line editing then Esc: ghost placeholder repaints.
         d.send("ab")
@@ -58,13 +62,10 @@ def test_torture_paths():
         d.send(BACKSPACE)
         d.send("X")
         d.send(ESC)
-        time.sleep(1.0)
-        assert "Ask anything" in d.snapshot(), d.snapshot()
+        d.wait_for(r"Ask anything")
 
-        # 3. Enter on empty line: loop survives.
+        # 3. Enter on empty line: loop survives (proved by step 4's reply).
         d.send(ENTER)
-        time.sleep(1.0)
-        assert "Ask anything" in d.snapshot(), d.snapshot()
 
         # 4. Unknown slash.
         d.send(f"/nope{ENTER}")
@@ -74,7 +75,6 @@ def test_torture_paths():
         d.send(f"/models{ENTER}")
         d.wait_for(r"Select model", timeout=10)
         d.send(ESC)
-        time.sleep(1.0)
         d.send(f"hi{ENTER}")
         d.wait_for(r"· #1", timeout=25)
 
@@ -139,12 +139,10 @@ def test_typeahead_becomes_next_input():
     try:
         d.wait_for(r"tab complete", timeout=30)
         d.send(f"hello again{ENTER}")
-        time.sleep(0.5)
+        d.wait_for(r"Thinking", timeout=15)  # turn is running: next keys land mid-turn
         d.send("zz")  # typed mid-turn: must prefill next prompt, not vanish
         d.wait_for_count(r"» sonnet", 1, timeout=25)  # turn fully done
-        time.sleep(1.0)  # let the next prompt paint with the prefill
-        snap = d.snapshot()
-        assert "zz" in snap, snap
+        d.wait_until(lambda snap: "zz" in snap, timeout=10, desc="prefill painted")
         d.send(ESC)
         d.send(f"/exit{ENTER}")
         d.wait_for(r"Bye\.", timeout=10)

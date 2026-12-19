@@ -1,0 +1,25 @@
+{
+  "skill": "performance",
+  "cases": [
+    { "query": "Our landing page LCP is 4.2s on mobile and INP is 480ms. Profile it and tell me what to fix first.", "should_trigger": true },
+    { "query": "The dashboard API p95 went from 200ms to 2s after the last release. Find the bottleneck and prove the fix.", "should_trigger": true },
+    { "query": "This Postgres query takes 8 seconds. Read the EXPLAIN ANALYZE output and tell me what to change.", "should_trigger": true },
+    { "query": "Our Next.js bundle grew by 300KB. Analyze it and cut what is not necessary.", "should_trigger": true },
+    { "query": "Set up a performance budget in CI so PRs cannot regress LCP or bundle size.", "should_trigger": true },
+    { "query": "The React search box feels janky when typing. How do I find and fix the slow interaction?", "should_trigger": true },
+    { "query": "Our list endpoint fires N+1 queries. How do I detect and eliminate them?", "should_trigger": true },
+    { "query": "CLS jumped to 0.3 after we added a banner. How do I find what is shifting and reserve the space?", "should_trigger": true },
+    { "query": "Should we put Redis in front of this endpoint? Help me design the caching and the invalidation.", "should_trigger": true },
+    { "query": "Write a benchmark that compares these two sort implementations before we pick one.", "should_trigger": true },
+    { "query": "The app crashes when I click save. Here is the stack trace, find the bug.", "should_trigger": false },
+    { "query": "Design the schema for users, orders and invoices with the right foreign keys and on-delete rules.", "should_trigger": false },
+    { "query": "Our JWT verification accepts expired tokens. Review the auth code and fix it.", "should_trigger": false },
+    { "query": "Pentest the API: check whether it is exposed and probe for SQL injection.", "should_trigger": false },
+    { "query": "Write a README that explains our caching architecture to new contributors.", "should_trigger": false },
+    { "query": "Build a PowerShell script that rotates log files every night.", "should_trigger": false },
+    { "query": "Resolve this merge conflict in package-lock.json and finish the rebase.", "should_trigger": false },
+    { "query": "Build an MCP server that exposes our metrics to the agent.", "should_trigger": false },
+    { "query": "Create an Excel pivot table from this CSV export of inventory data.", "should_trigger": false },
+    { "query": "Redesign this settings page; it feels bland and cluttered.", "should_trigger": false }
+  ]
+}

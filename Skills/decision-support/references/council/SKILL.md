@@ -15,7 +15,11 @@ Varios modelos responden la misma pregunta en paralelo; la síntesis separa **en
 $env:OPENROUTER_API_KEY = [Environment]::GetEnvironmentVariable("OPENROUTER_API_KEY","User")
 $env:OPENROUTER_MODELS = [Environment]::GetEnvironmentVariable("OPENROUTER_MODELS","User")
 $env:COUNCIL_PROVIDERS = [Environment]::GetEnvironmentVariable("COUNCIL_PROVIDERS","User")
-Set-Location $env:CLAUDE_COUNCIL_DIR   # clone local del repo; si no está, localizarlo en el workspace (nunca asumir la ruta)
+if (-not $env:CLAUDE_COUNCIL_DIR) {   # nunca asumir la ruta: localizar el clone en el workspace
+  $env:CLAUDE_COUNCIL_DIR = (Get-ChildItem . -Directory -Filter claude-council -Recurse -Depth 2 |
+    Select-Object -First 1).FullName
+}
+Set-Location $env:CLAUDE_COUNCIL_DIR
 & "C:\Program Files\Git\bin\bash.exe" scripts/query-council.sh [FLAGS] "pregunta"
 ```
 
@@ -34,6 +38,16 @@ Roster actual (4 seats OpenRouter free): nemotron-3-super-120b, laguna-s-2.1, gl
 --async + result <job-id>            # background para queries largas
 --no-cache                           # fuerza respuestas frescas
 ```
+
+## Síntesis (qué separar, nunca promediar)
+
+1. **Consenso**: qué afirman varios seats de forma independiente. Si todos coinciden, nombra la suposición compartida sobre la que descansa el acuerdo.
+2. **Divergencia**: dónde discrepan y por qué (evidencia distinta, supuesto distinto o valores distintos).
+3. **Señal única**: el punto que levantó un solo seat y los demás no refutaron; suele ser el blind spot.
+4. **Blind spot del grupo**: steelman de lo que nadie dijo + premortem ("si esto falla en 6 meses, ¿por qué?").
+5. **Recomendación**: una opción, sus tradeoffs y el trigger que la revertiría.
+
+Los seats responden en paralelo y sin verse: la primera ronda no se contamina. Con `--debate`, máximo 2 rondas: más rondas tienden a uniformar las respuestas sin mejorar la decisión. Si el consenso aparece demasiado rápido, sospecha sycophancy antes que acierto.
 
 ## Reglas
 

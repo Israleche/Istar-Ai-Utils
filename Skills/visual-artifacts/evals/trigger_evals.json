@@ -1,0 +1,25 @@
+{
+  "skill": "visual-artifacts",
+  "cases": [
+    {"query": "Design a print-ready tour poster for a jazz festival in Lisbon, A2 PDF.", "should_trigger": true},
+    {"query": "Make generative art with p5.js: a seeded flow field with a dark palette.", "should_trigger": true},
+    {"query": "I need a YouTube channel banner, 2560x1440, bold typography.", "should_trigger": true},
+    {"query": "Build an 8-slide HTML pitch deck for our seed round.", "should_trigger": true},
+    {"query": "Give me one consistent theme (colors + fonts) for my slides and a one-page report.", "should_trigger": true},
+    {"query": "Make a Slack emoji GIF of a bouncing star, small enough to upload.", "should_trigger": true},
+    {"query": "Create a complex HTML artifact with shadcn components, tabs and local state.", "should_trigger": true},
+    {"query": "Turn this essay into a 6-page zine as a PDF with a strong visual system.", "should_trigger": true},
+    {"query": "Instagram story banner for a coffee shop launch, 1080x1920, warm tones.", "should_trigger": true},
+    {"query": "Design a minimal poster series and export PNGs at 300 DPI.", "should_trigger": true},
+    {"query": "Generate a .docx quarterly report from this spreadsheet.", "should_trigger": false},
+    {"query": "Write the README and API docs for my new library.", "should_trigger": false},
+    {"query": "Critique the UX of my settings page - too many boxes screaming at me.", "should_trigger": false},
+    {"query": "Define primitive, semantic and component tokens for our design system.", "should_trigger": false},
+    {"query": "Reproduce this Figma screenshot 1:1 pixel for pixel.", "should_trigger": false},
+    {"query": "Add a GSAP scroll animation to the hero section.", "should_trigger": false},
+    {"query": "What's that bouncy popover animation called? I want to prompt it correctly.", "should_trigger": false},
+    {"query": "Install a premium shadcn dropdown block into components/ui.", "should_trigger": false},
+    {"query": "Audit contrast, focus states and keyboard access on this form.", "should_trigger": false},
+    {"query": "Fix the failing backend tests and optimize the slow endpoint.", "should_trigger": false}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "skill": "istar-code-format",
+  "cases": [
+    {"query": "Write a new Istar house-style PowerShell TUI menu with a banner and a progress bar.", "should_trigger": true},
+    {"query": "Reformat this .ps1 to match IstarFormat: 4-space indent, comment help block, explicit try/catch.", "should_trigger": true},
+    {"query": "Add an ANSI Shadow banner to my script using ABECEDARIO_ASCII.txt.", "should_trigger": true},
+    {"query": "The menu flickers on every keypress; repaint only the changed rows instead of redrawing everything.", "should_trigger": true},
+    {"query": "Make this TUI degrade from box-drawing to pure ASCII on a console without VT support.", "should_trigger": true},
+    {"query": "Copy the ECO theme block from Istar-Ecosystem.ps1 into my tool without dot-sourcing it.", "should_trigger": true},
+    {"query": "Match my project's existing code format from these example files before generating more code.", "should_trigger": true},
+    {"query": "This .ps1 renders box characters as garbage in Windows PowerShell 5.1; is it saved as UTF-8 with BOM?", "should_trigger": true},
+    {"query": "Use el formato de Istar para este script de PowerShell.", "should_trigger": true},
+    {"query": "For a new Istar PS1, should I start from Mini-Tui-Starter or Istar-Pack?", "should_trigger": true},
+    {"query": "Pick a web stack for my new marketing site and scaffold the landing page.", "should_trigger": false},
+    {"query": "Update the IstarCloud token palette in Frontend/web/shared/tokens.css.", "should_trigger": false},
+    {"query": "Write a quick PowerShell script that renames 500 files in a folder by date.", "should_trigger": false},
+    {"query": "Review my bash deploy script for quoting bugs.", "should_trigger": false},
+    {"query": "Set up pytest with pywinpty and pyte to test arrow-key navigation in our TUI.", "should_trigger": false},
+    {"query": "Debug why our ConPTY test asserts on the wrong screen buffer.", "should_trigger": false},
+    {"query": "Design a shadcn dashboard with better hierarchy and spacing.", "should_trigger": false},
+    {"query": "Optimize this SQL query with an index, it's slow on 2M rows.", "should_trigger": false},
+    {"query": "Write a Python CLI with argparse and rich progress bars.", "should_trigger": false},
+    {"query": "Run the Test-RepoDocs checker and fix the web docs it flags.", "should_trigger": false}
+  ]
+}

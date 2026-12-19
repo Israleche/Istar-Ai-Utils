@@ -22,7 +22,7 @@ exist at `IstarFormat/` root:
 1. Read the **target repo's** `AGENTS.md`/`README.md` first (hub root
    `AGENTS.md` § "Before changing anything"). Its manifests, lockfile,
    runtime, and deploy target beat every snapshot in this hub.
-2. Then route: `Web/README.md` → target product design system / Lab examples
+2. Then route: `IstarFormat/Web/README.md` → target product design system / Lab examples
    → `ENCYCLOPEDIA_WEB.md` matching `§` → `Stack-Web.md` recipes.
 3. Mother rule (`Stack-Web.md`): **fit the rendering model and team first;
    add tools only to solve a real requirement.** Beauty rule: hierarchy →
@@ -95,10 +95,11 @@ reconnect, and auth rules.
 
 Anti-pattern core (§15): random stacking — do not add a library because a
 local skill mentions it; choose from the actual project's manifests
-(`Web/README.md` routing step 2). Local datasets to search *before* designing
-from scratch: `DESIGN_STACKS.md` §3 (`ui-ux-pro-max/data/*.csv` in the frozen
-archive: styles, palettes, typography, UX guidelines, icons, motion presets,
-chart types, per-stack CSVs) — search a single value, never load the dataset.
+(`IstarFormat/Web/README.md` routing step 2). Local datasets to search *before* designing
+from scratch: `DESIGN_STACKS.md` §3
+(`Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/data/*.csv`: styles,
+palettes, typography, UX guidelines, icons, motion presets, chart types,
+per-stack CSVs) — search a single value, never load the dataset.
 
 ## IstarClaw layers (snapshot — verify in the target checkout)
 
@@ -115,6 +116,10 @@ Distilled from `IstarFormat/Stack-IstarClaw.md` (snapshot re-checked
 | API-served web | Static panel/setup/device pages under `src/web/`, `src/panel/` | `src/main.py`, `src/web/`, `src/panel/` |
 | Registry | Node.js + Ajv | `registry/package.json` |
 | Player | Separate web product, own Worker + static UI | `player/`, `player/worker/` |
+
+Paths in the last column are relative to the `<IstarClaw repo>` checkout
+(`../IstarClaw` here), not the hub; re-run `Test-Path` in that checkout
+before relying on one, since the snapshot can lag the live repo.
 
 Do not conflate the web surfaces: private `portal/` ≠ FastAPI-served
 `src/web`+`src/panel` ≠ Tauri renderer (`app-desktop/src/renderer/`) ≠

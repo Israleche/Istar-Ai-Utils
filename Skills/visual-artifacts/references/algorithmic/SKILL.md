@@ -132,6 +132,12 @@ To create gallery-quality computational art that lives and breathes, use the alg
 
 ### TECHNICAL REQUIREMENTS
 
+**p5.js version**:
+- Pin an exact 2.x release (2.4.0 at the time of writing); never `@latest`.
+- p5.js 2.x is current and 1.x is no longer maintained. In 2.x `preload()` is gone: load assets with `async`/`await` inside `setup()`.
+- `createVector()` needs explicit dimensions: `createVector(0, 0)`, not `createVector()`.
+- `textWidth()` is now the tight bounding box; use `fontWidth()` for advance width. Data helpers such as `append()`, `concat()` and `sort()` were removed in favor of native JavaScript.
+
 **Seeded Randomness (Art Blocks Pattern)**:
 ```javascript
 // ALWAYS use a seed for reproducibility
@@ -277,7 +283,7 @@ The `templates/viewer.html` file is the foundation. It contains the exact struct
 <html>
 <head>
   <!-- p5.js from CDN - always available -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
   <style>
     /* All styling inline - clean, minimal */
     /* Canvas on top, controls below */

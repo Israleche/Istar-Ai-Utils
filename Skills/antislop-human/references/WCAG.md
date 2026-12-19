@@ -2,6 +2,8 @@
 
 > Reference for antislop. Adapted from the MIT-licensed web-quality-skills by Addy Osmani (https://github.com/addyosmani/web-quality-skills); see LICENSE-web-quality-skills in the skill folder.
 
+Conformance target for this hub: **WCAG 2.2 Level AA**. Level A is the floor, AA is the bar, AAA is guidance. A large-text exemption in 1.4.3 means 18pt (24px) regular or 14pt (18.66px) bold, not "any heading".
+
 ## Success criteria by level
 
 ### Level A (minimum)
@@ -119,6 +121,20 @@
 | **Added** | 3.3.7 Redundant Entry | A |
 | **Added** | 3.3.8 Accessible Authentication (Minimum) | AA |
 | **Added** | 3.3.9 Accessible Authentication (Enhanced) | AAA |
+
+Notes on the additions:
+
+- **2.4.11** (AA): no focused element may be entirely hidden by author-created content such as sticky headers. **2.4.12** (AAA) asks that no part of it is hidden.
+- **2.5.7**: any function that uses dragging needs a single-pointer alternative (buttons, click-to-place, or a keyboard path).
+- **2.5.8**: 24×24 CSS px, or a 24px-diameter circle centered on the target that does not overlap another target. Exceptions: inline links in a sentence, controls sized by the user agent and not modified, and essential targets.
+- **3.3.8**: login must not require a cognitive function test (puzzle, memorized code) unless an alternative or assistance exists; allow paste and password managers.
+- **3.3.7**: do not ask for the same information twice in one flow; auto-populate or let the user select it.
+- **3.2.6**: help mechanisms (chat, contact, FAQ) keep the same relative order across pages.
+- **4.1.1 removed**: duplicate IDs and malformed markup remain HTML defects, but they are no longer a WCAG 2.2 failure.
+
+## Automated tools vs. this list
+
+axe-core and pa11y check a subset mechanically: accessible names, labels, contrast it can resolve, landmark structure, ARIA validity, `lang`, and document title. They cannot judge focus order, keyboard behavior, what a screen reader announces, reading order, reflow, or whether `alt` text is meaningful. Treat a clean automated run as a smoke test, never as conformance.
 
 ## Sources
 

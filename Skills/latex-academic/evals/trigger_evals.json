@@ -1,0 +1,25 @@
+{
+  "skill": "latex-academic",
+  "cases": [
+    {"query": "My thesis chapter won't compile: ! Undefined control sequence on line 42, help me find it.", "should_trigger": true},
+    {"query": "Set up a latexmk + biber build for a biblatex thesis on Windows.", "should_trigger": true},
+    {"query": "Citations show as [?] in my PDF even though the keys exist in refs.bib.", "should_trigger": true},
+    {"query": "Convert my markdown notes into a submission-ready LaTeX PDF with pandoc.", "should_trigger": true},
+    {"query": "Which template should I use for an IEEE conference paper, and how do I keep its layout intact?", "should_trigger": true},
+    {"query": "How do I build a booktabs table with siunitx decimal alignment?", "should_trigger": true},
+    {"query": "Add subfigures with subcaption and reference them with cleveref.", "should_trigger": true},
+    {"query": "Overleaf compile times out on the free plan; what are my zero-install options?", "should_trigger": true},
+    {"query": "Tectonic vs TeX Live for reproducible CI builds of a paper?", "should_trigger": true},
+    {"query": "My bibliography is empty and the log says 'Please (re)run Biber on the file'.", "should_trigger": true},
+    {"query": "Convert my markdown notes to Word for the supervisor.", "should_trigger": false},
+    {"query": "Design a conference poster as an HTML page.", "should_trigger": false},
+    {"query": "Write a README for this thesis repository.", "should_trigger": false},
+    {"query": "Build an HTML slide deck summarizing our paper.", "should_trigger": false},
+    {"query": "Create an Excel spreadsheet tracking my citations and their venues.", "should_trigger": false},
+    {"query": "Summarize this PDF paper into markdown notes.", "should_trigger": false},
+    {"query": "Write a Python script that recompiles every .tex file nightly in CI.", "should_trigger": false},
+    {"query": "Fix the CSS on my project's docs page.", "should_trigger": false},
+    {"query": "Turn this scanned PDF into an editable Word file.", "should_trigger": false},
+    {"query": "Proofread this markdown blog post for typos.", "should_trigger": false}
+  ]
+}

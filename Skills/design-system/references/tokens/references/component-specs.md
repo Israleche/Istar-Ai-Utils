@@ -2,6 +2,21 @@
 
 Detailed specs for core components with states and variants.
 
+## Spec anatomy
+
+Every component spec answers the same blocks, in this order:
+
+1. **Purpose** - when to use it and when not to.
+2. **Anatomy** - parts, slots and required children (icon, label, helper text).
+3. **Variants × sizes** - the full matrix, each cell mapped to tokens.
+4. **States** - default, hover, active, focus-visible, disabled, loading, error.
+5. **Tokens consumed** - semantic and component tokens only.
+6. **Content rules** - label length, casing, empty and error copy.
+7. **Accessibility contract** - role, keyboard, focus order, announcements.
+8. **Do / Don't** - one visual or code example each.
+
+The per-component tables below follow this structure where applicable.
+
 ## Button
 
 ### Variants

@@ -9,14 +9,21 @@ import os
 import shutil
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+
+pytest.importorskip("winpty", reason="pywinpty not installed")
+pytest.importorskip("pyte", reason="pyte not installed")
 
 from tui_driver import DOWN, ENTER, ESC, TuiDriver  # noqa: E402
 
 REPO = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
-SCRIPT = os.path.join(REPO, "Proyectos-PS1-de-Ejemplo", "Mini-Tui-Starter.ps1")
+SCRIPT = os.path.join(
+    REPO, "IstarFormat", "Proyectos-PS1-de-Ejemplo", "Mini-Tui-Starter.ps1"
+)
 
 PWSH = shutil.which("pwsh") or os.path.expandvars(
     r"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"

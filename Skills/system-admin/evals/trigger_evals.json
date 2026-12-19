@@ -1,0 +1,25 @@
+{
+  "skill": "system-admin",
+  "cases": [
+    {"query": "The Print Spooler keeps dying on my Windows box — check the service, look at the event log, and fix it.", "should_trigger": true},
+    {"query": "Add a scheduled task that runs cleanup.ps1 every night at 3 and make sure it runs even if the machine was off.", "should_trigger": true},
+    {"query": "Set an inbound firewall rule for port 8080 scoped to the local subnet only, and verify it.", "should_trigger": true},
+    {"query": "Back up this registry key before changing the Explorer setting, then change it and verify the new value.", "should_trigger": true},
+    {"query": "My C: drive is almost full. Diagnose it in the right order and clean only safe stuff.", "should_trigger": true},
+    {"query": "Create a systemd timer that runs the backup daily with a random delay and catch-up if the machine was off.", "should_trigger": true},
+    {"query": "Harden this nginx unit: dedicated user, ProtectSystem, NoNewPrivileges, and verify it still starts.", "should_trigger": true},
+    {"query": "Set up a 3-2-1 backup for my project folder, and check the VSS writers before snapshotting.", "should_trigger": true},
+    {"query": "Disable this startup app and list what starts at logon, but don't delete anything.", "should_trigger": true},
+    {"query": "The Ubuntu server's /var is filling up; find what's using it and clean the journal safely.", "should_trigger": true},
+    {"query": "Write a PowerShell script that parses the build log and emails a summary.", "should_trigger": false},
+    {"query": "Refactor this bash function so it handles quoting and empty arguments correctly.", "should_trigger": false},
+    {"query": "Click through the printer settings dialog and set the new printer as default.", "should_trigger": false},
+    {"query": "Take a screenshot of the open Device Manager window and tell me the driver version.", "should_trigger": false},
+    {"query": "Design a landing page for our admin tool with a hero, pricing and FAQ.", "should_trigger": false},
+    {"query": "Set up a GitHub Actions workflow that runs the test suite on Ubuntu runners.", "should_trigger": false},
+    {"query": "Write a docker-compose file for a local Postgres and Redis stack.", "should_trigger": false},
+    {"query": "Explain how registry hives are structured internally, just the concepts.", "should_trigger": false},
+    {"query": "Create a Python script that watches disk usage and posts to Slack when it crosses 90%.", "should_trigger": false},
+    {"query": "Review this Terraform plan for our cloud VPC before we apply it.", "should_trigger": false}
+  ]
+}

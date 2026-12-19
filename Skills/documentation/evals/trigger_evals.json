@@ -1,0 +1,25 @@
+{
+  "skill": "documentation",
+  "cases": [
+    { "query": "Write a README for this repo so a new dev can install and run it in one sitting.", "should_trigger": true },
+    { "query": "Draft an ADR for switching from REST to gRPC: context, options, decision, consequences.", "should_trigger": true },
+    { "query": "Document our /invoices endpoint: params, request example, response schema and error table.", "should_trigger": true },
+    { "query": "Write an incident runbook for the 'disk full' alert with triage, mitigation, escalation and rollback.", "should_trigger": true },
+    { "query": "Turn these meeting notes into a technical spec with goals, non-goals and open questions.", "should_trigger": true },
+    { "query": "Help me co-author a proposal for the new indexing service; interview me first and build it section by section.", "should_trigger": true },
+    { "query": "Our docs read like an AI wrote them. Remove the tells and tighten the prose.", "should_trigger": true },
+    { "query": "Write the weekly status update for leadership: what shipped, what's next, what's blocked.", "should_trigger": true },
+    { "query": "The quickstart is stale: update the commands and output so they match the current CLI.", "should_trigger": true },
+    { "query": "Write an API reference page for the webhooks part of our SDK.", "should_trigger": true },
+    { "query": "Turn this report into a Word document with a table of contents.", "should_trigger": false },
+    { "query": "Write my thesis chapter in LaTeX with BibTeX references.", "should_trigger": false },
+    { "query": "Design a conference poster as a print-ready PDF.", "should_trigger": false },
+    { "query": "Write a system prompt for our support agent.", "should_trigger": false },
+    { "query": "Design the REST endpoints for our billing API: resources, status codes, error envelope.", "should_trigger": false },
+    { "query": "Create a new skill for our repo with a SKILL.md and evals.", "should_trigger": false },
+    { "query": "Explain how transformers work, conversationally.", "should_trigger": false },
+    { "query": "Write a conventional commit message for this diff.", "should_trigger": false },
+    { "query": "Write a bash script that lints every markdown file in the repo.", "should_trigger": false },
+    { "query": "Audit this landing page for contrast and keyboard accessibility.", "should_trigger": false }
+  ]
+}

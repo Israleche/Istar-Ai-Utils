@@ -1,0 +1,25 @@
+{
+  "skill": "computer-use",
+  "cases": [
+    {"query": "Open the VPN client on my desktop, connect, and screenshot it to confirm it says Connected.", "should_trigger": true},
+    {"query": "Control my Android phone: open Settings, toggle Wi-Fi off and back on, and show me each screen.", "should_trigger": true},
+    {"query": "This legacy WinForms app has no API or CLI — fill in the form and click Export for me.", "should_trigger": true},
+    {"query": "Use the istar-control MCP to click Save in Notepad and verify the file dialog appeared.", "should_trigger": true},
+    {"query": "The installer is a native wizard with no silent flags; click through it and stop before the final confirm.", "should_trigger": true},
+    {"query": "Take a screenshot of my desktop, find the Slack window and type 'hello' into the message box, don't send.", "should_trigger": true},
+    {"query": "My emulator is stuck on the lock screen: unlock it, open Chrome and go to example.com.", "should_trigger": true},
+    {"query": "Automate Spotify desktop: search for an album and click the first result.", "should_trigger": true},
+    {"query": "Something looks wrong with my screen layout — capture the screen and tell me which windows are overlapping.", "should_trigger": true},
+    {"query": "Drive the Android settings app to disable notifications for a package, and ask me before applying.", "should_trigger": true},
+    {"query": "Write a Playwright script that clicks through my web app checkout flow.", "should_trigger": false},
+    {"query": "Scrape this site with Firecrawl and save it as markdown.", "should_trigger": false},
+    {"query": "Fix the bug in my PowerShell script that sends keystrokes to a window.", "should_trigger": false},
+    {"query": "Explain how Windows UI Automation works, I'm deciding between UIA and FlaUI.", "should_trigger": false},
+    {"query": "Run adb devices and print the connected serials.", "should_trigger": false},
+    {"query": "Schedule a cron job that opens the app every morning.", "should_trigger": false},
+    {"query": "Review this C# code that calls SendKeys for security issues.", "should_trigger": false},
+    {"query": "Set up scrcpy on a new machine — installation instructions only.", "should_trigger": false},
+    {"query": "Which is better for testing React forms, Playwright or Cypress?", "should_trigger": false},
+    {"query": "Delete the temp files in %TEMP% to free disk space.", "should_trigger": false}
+  ]
+}

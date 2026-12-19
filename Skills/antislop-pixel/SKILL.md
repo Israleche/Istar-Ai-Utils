@@ -1,6 +1,6 @@
 ---
 name: antislop-pixel
-description: "Use when the user provides a screenshot, live link or screen recording and asks for a 1:1 reproduction or a measured design.md extraction. Runs Step 0 preflight readiness checks first, adapts keyframes to cover long scrolls cleanly, keeps debug artifacts in .antislop-pixel/, and enforces calibrated pixel, structural, and zoom gates. Not for redesigns in place."
+description: "Reproduce a web UI 1:1 (Reference Website) or extract a measured design.md spec from screenshot(s), a live link or a screen recording, with Step 0 preflight, adaptive scroll keyframes and calibrated pixel, structural and zoom gates. Use when the user supplies a visual reference and wants a pixel-faithful rebuild, a measured design spec, or a visual-regression gate on a rebuilt page. Not for general UI design direction or critique (frontend-design), copy, accessibility or slop audits (antislop), or token/brand system work (design-system)."
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch
 ---
 # antislop-pixel
@@ -35,6 +35,7 @@ Do not use it to redesign an existing site in place. A reference build replaces 
 
 - **One requested output only:** produce **only** what the user asked for: Output A (**Reference Website**: `index.html` + `styles.css`) **or** Output B (**`design.md`**). Never generate both outputs at once unless the user explicitly asks for both.
 - **Step 0 Readiness & Confirmation Check:**
+  - **Preflight checklist (run in order, stop at the first FAIL):** inputs readable (each image opens and is `>= 320x240` device px) -> canvas pair fixed once (DSF + CSS viewport, reused by reference and `render.py`) -> tools checked with `scripts/doctor.py` -> mode time/quota confirmed -> exactly one output chosen (Output A or Output B) and a reference (or `DESIGN.md` / `design.md`) present -> `<target>/.antislop-pixel/` created for every intermediate file.
   - **Tools & script paths:** every helper script lives in the `scripts/` folder next to this `SKILL.md` (resolve `<skill_dir>` via `${CLAUDE_SKILL_DIR}` when available, or point directly at the installed `antislop-pixel` skill folder; use `python3` on macOS/Linux and `python` on Windows). Run `<skill_dir>/scripts/doctor.py` once per machine to check local tools; if anything listed in `requirements.txt` or `doctor.py` is missing, show the missing items and get the user's approval before installing them.
   - **Screenshot Mode (Human-first & Non-blocking):** inspect all provided screenshots visually (`read_file`) first; `shots.py` is a lightweight helper that cleans OS scrollbars and emits `PASS` / `WARN` (never blocking on scroll gaps).
     - Only **`FAIL`** (corrupt/unreadable/tiny `<320px` image) blocks execution.
@@ -58,6 +59,12 @@ Do not use it to redesign an existing site in place. A reference build replaces 
   - Use `<header>`, `<nav>`, `<main>`, `<a href="#">`, `<button>`, `<input>`, `<ul>`, `<h1>`.
   - Lay out with `flex` and `grid` (`max-width` + auto margins). Never fix `width`/`height` on `html`/`body` or put `overflow: hidden` on them; hide scrollbars visually (`scrollbar-width: none`, `::-webkit-scrollbar { display: none; }`) while staying scrollable.
   - Zero JS is required for single static screenshots. For interactive multi-state pages (`--states`, multi-screenshot, or recording interactions), keep inline JS strictly thin (`<= 15` lines) for `?state=N` query switching plus real `click` / `mouseenter` / `focus` triggers.
+- **Deterministic capture (a screenshot must be reproducible before it is judged):**
+  - Fix the canvas pair once: CSS viewport + `device_scale_factor`. Never mix a reference captured at one DSF with a render at another; glyph metrics scale with DSF and every gate drifts.
+  - Wait for `document.fonts.ready`, then for two consecutive identical screenshots. A frame captured mid font-swap is the most common false failure.
+  - Disable animations, transitions and the caret at capture time (`render.py` injects that CSS and passes `animations="disabled", caret="hide"`), and emulate reduced motion.
+  - Freeze or mask anything time- or random-derived (clock, counters, carousels). A changing timestamp is not a layout bug.
+  - Keep one browser build and one OS per comparison; cross-OS font hinting is noise no threshold removes.
 - **`antislop`:** do not apply `antislop` during a Reference Website clone. Offer the `antislop` audit once after the gate passes.
 
 ---
@@ -83,6 +90,7 @@ Goal: fast turnaround with clean visual fidelity: do **not** run exhaustive mill
    python "<skill_dir>/scripts/record.py" <video> <target>/.antislop-pixel
    ```
    `record.py` tracks continuous frame-by-frame vertical scroll across the whole recording, adaptively selects overlapping keyframes (`--max-kf 0` default covers `<= 0.72×` viewport height per step up to `20` frames + state pauses so no middle section becomes an empty gap), auto-crops OS scrollbars, writes `.antislop-pixel/ref*.png`, `recording.json`, and `targets.json`, and runs `PREFLIGHT: PASS/FAIL` (exits `3` if tracking broke or scroll gaps `> 1×` viewport remain). Mask any transient browser status bar (`#d2e2fc` URL preview at bottom-left) in that keyframe's masks if present.
+   Overlap rationale: a `0.72×` viewport step leaves ~28% overlap, the minimum for reliable scroll stitching; smaller steps mean more frames. If `PREFLIGHT: FAIL` reports a gap larger than one viewport, re-record more slowly or raise `--max-kf`; the preflight reason prints the frame count the coverage estimate needs.
 2. **Measure:** run `<skill_dir>/scripts/measure.py` on each `.antislop-pixel/ref*.png`.
 3. **Build real scrolling page + motion:** build `<target>/index.html` and `<target>/styles.css` containing all visible sections top-to-bottom cleanly (no blind white spacer blocks), interactive states (`body.state-N` triggered on hover/click/focus + `?state=N`), and observed CSS `@keyframes`/`transition` durations.
 4. **Verify all keyframes with `--batch` (cap = 5 fix passes):**
@@ -141,16 +149,45 @@ python "<skill_dir>/scripts/spec.py" <target>/.antislop-pixel --out <target>/des
   3. `diff.py --scale 1.0 --tol 16 --target 6.0` reports **`PASS`**, separating real structural gaps from unavoidable system-font glyph anti-aliasing differences (add `--exact-pixel` when proprietary fonts match locally).
 - **All Modes:** Reproduced SVG icons visually inspected at **4×** (`Image.NEAREST`) match silhouette, inner holes, and stroke weight.
 
+**Threshold calibration (why these numbers, not vibes):**
+
+- `diff.py --tol` is a per-pixel L1 RGB distance (`0-765`), not a percentage. `12` allows ~4 per channel, below visible drift on flat fills; offline `16` absorbs fallback-font anti-aliasing. Raising `--tol` to hide a font mismatch also hides real text changes; mask the region or fix the font instead.
+- `--target` is a share of non-masked pixels, so it is portable across viewports; an absolute pixel budget is not.
+- `--scale 0.5` is diagnostic only: downsampling averages a 1px shift away, so it never gates.
+- Zoom `110%` and `90%` exercise reflow in both directions; a layout that only fits at `100%` fails one of them.
+- `measure.py --offline` relaxes to structural parity (`3px` blocks, `4px` text, `0.96-1.04` median ratio) because fallback fonts change glyph widths, not boxes. Use `--exact-pixel` only when the reference fonts are available locally.
+- SSIM is a diagnostic, not a gate: its mean hides a one-word change on a tall page and it is blind to hue at equal luminance. `diff.py --ssim` prints the mean and the worst window; read the worst window.
+
 ---
 
-## 5. Report and Handoff
+## 5. Failure Triage
+
+Read the worst cells and the worst text/block rows before changing anything.
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Text edges fringe, boxes align, median ratio ~1 | Font substitution or hinting | Load the reference font or run `--offline`; never raise `--tol` |
+| Median width ratio `< 0.97` or `> 1.03` | Wrong `font-size` / `font-family` | Correct the type token and re-measure |
+| Every block offset by the same dx/dy | Spacing or wrong `scroll_y` | Fix the box model or the keyframe offset |
+| Solid rectangle mismatch with sharp edges | Missing asset, placeholder size or background | Check `masks.json`, the media box and the background |
+| Color-only patch, same geometry | Wrong color token or opacity | Compare the measured hex values |
+| Repeating horizontal band | Scroll offset wrong | Recompute from `recording.json` / `shots.json` |
+| Diff concentrated at a mask edge | Mask too small | Enlarge the mask in device px |
+| Whole page shifted by a scrollbar width | OS scrollbar not cropped | Re-run the crop in `shots.py` / `record.py` |
+| Everything differs at once | Wrong DSF or viewport | Fix the canvas pair before anything else |
+
+Cap discipline: 5 fix passes for `--batch`, 3 per state for `--link`. At the cap, report `Gate: FAIL` with numbers and worst regions instead of loosening the gate.
+
+---
+
+## 6. Report and Handoff
 
 | Field | Value |
 |---|---|
 | Preflight | `PASS` or `FAIL` (skipped sections / crop gaps, if any) |
 | Canvas | device px, machine DSF, browser zoom, CSS viewport |
 | Gate | `PASS` or `FAIL` (exact mode: `link` / `offline-structural` / `exact-pixel`) |
-| Mismatch | masked % (gate), raw %, worst cells (`--scale 1.0` & `--scale 0.5`) |
+| Mismatch | masked % (gate), raw %, worst cells (`--scale 1.0` & `--scale 0.5`), worst window and SSIM when run |
 | Text & Blocks | OCR backend, median ratio, structural & 1px outliers, unmatched blocks |
 | Zoom check | `clean` at 110% & 90%, or exact warnings |
 | Real page | real inputs, buttons, links, state triggers |

@@ -749,7 +749,7 @@ client.messages.create(
 )
 ```
 
-That is: switch the model to Claude Opus 5.5 and set `speed="fast"` as a top-level request parameter, no beta flag (Claude Opus 5, in research preview, also needs the beta endpoint and the `fast-mode-2026-02-01` flag; per-language form in SKILL.md § Fast Mode). Opus 4.7 and Opus 4.8 fast mode have also been removed, so do not land on either. Do **not** leave the code on a retired `-fast` model string - the failure mode differs by version: `claude-opus-4-6-fast` is retired and the API **silently falls back** to standard Opus 4.6 (no error - the caller loses fast-mode speed without noticing); `claude-opus-4-7-fast` and `speed="fast"` on Opus 4.7 or Opus 4.8 instead return an **API error** (hard failure - requests break outright rather than degrading). Either way, migrate to a supported fast-mode model (Claude Opus 5.5 by default) now.
+That is: switch the model to Claude Opus 5.5 and set `speed="fast"` as a top-level request parameter, no beta flag (Claude Opus 5, in research preview, also needs the beta endpoint and the `fast-mode-2026-02-01` flag; per-language form in `references/fast-mode.md`). Opus 4.7 and Opus 4.8 fast mode have also been removed, so do not land on either. Do **not** leave the code on a retired `-fast` model string - the failure mode differs by version: `claude-opus-4-6-fast` is retired and the API **silently falls back** to standard Opus 4.6 (no error - the caller loses fast-mode speed without noticing); `claude-opus-4-7-fast` and `speed="fast"` on Opus 4.7 or Opus 4.8 instead return an **API error** (hard failure - requests break outright rather than degrading). Either way, migrate to a supported fast-mode model (Claude Opus 5.5 by default) now.
 
 ### Behavioral shifts (prompt-tunable)
 

@@ -134,6 +134,29 @@ Override semantic tokens for dark theme:
 }
 ```
 
+## Theme Strategy
+
+- **Semantic layer = theme API.** Themes override semantic (and optionally component) tokens; primitives and component CSS never change per theme.
+- **Selector:** `.dark` class or `[data-theme="dark"]` attribute; keep exactly one mechanism per project.
+- **Native UI:** set `color-scheme: light` / `color-scheme: dark` per theme so form controls, scrollbars and system colors follow.
+- **`light-dark()`:** usable for values that only flip with the scheme (`color: light-dark(var(--gray-900), var(--gray-50))`) when `color-scheme` is set. Token names stay identical; only the resolved value changes.
+- **Parity check:** every semantic token defined in light must exist in dark (even if it maps to the same primitive).
+
+## Contrast Verification
+
+Check token pairs, not individual colors, in every theme and state.
+
+| Pair | Minimum (WCAG 2.2 AA) |
+|------|----------------------|
+| Body text on its surface | 4.5:1 |
+| Large text (≥18pt or ≥14pt bold) | 3:1 |
+| UI boundaries, icons, focus indicators | 3:1 (SC 1.4.11) |
+| Placeholder / disabled / error text | as close as possible; disabled controls are exempt but must read as disabled |
+
+- Verify hover, active, focus-visible, selected and destructive pairs, not only the default state.
+- Compute from the final rendered colors: alpha, opacity and overlays change the result.
+- Tools: the contrast checker in the `antislop-human` skill, or any WCAG contrast calculator.
+
 ## Naming Convention
 
 ```
@@ -145,6 +168,15 @@ Examples:
 --button-bg-hover         # component-property-state
 --space-section-sm        # category-semantic-variant
 ```
+
+Rules:
+
+1. **Purpose over appearance:** `--color-danger`, not `--color-red`; `--text-muted`, not `--text-gray-500`.
+2. **Stable and honest:** a name must not lie after a theme change; avoid values in names (`--blue-500`) outside the primitive layer.
+3. **One job per token:** if two names map to the same value, keep one and migrate the other.
+4. **States are suffixes:** `-hover`, `-active`, `-focus-visible`, `-disabled`, `-loading`, `-error`.
+5. **Pair foreground with its surface:** `--color-surface` + `--color-surface-foreground` (shadcn convention: `primary` / `primary-foreground`).
+6. **Deprecate, don't rename silently:** keep the old name as an alias with a migration note.
 
 ## Categories
 
@@ -208,17 +240,34 @@ After (three-layer):
 
 ## W3C DTCG Alignment
 
-Token JSON format (W3C Design Tokens Community Group):
+The Design Tokens Community Group format is a **Draft Community Group Report**, not a W3C standard; check the current draft at https://www.designtokens.org/tr/drafts/format/ before implementing.
+
+Token JSON format (DTCG, `$`-prefixed properties, `.tokens.json` extension):
 
 ```json
 {
   "color": {
     "blue": {
       "600": {
-        "$value": "#2563EB",
-        "$type": "color"
+        "$type": "color",
+        "$description": "Brand blue, 600 step",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.145, 0.388, 0.922],
+          "hex": "#2563EB"
+        }
       }
+    }
+  },
+  "button": {
+    "background": {
+      "$description": "Alias of the semantic action color",
+      "$value": "{color.action}"
     }
   }
 }
 ```
+
+- `$value` (required), `$type` (inheritable from groups), `$description`, `$extensions`, `$deprecated`.
+- Aliases use `{group.token}` syntax (JSON Pointer is also supported in the 2025.10 draft).
+- Composite types: `shadow`, `typography`, `border`, `transition`, `gradient`, `strokeStyle`.

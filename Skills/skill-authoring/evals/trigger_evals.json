@@ -1,0 +1,22 @@
+[
+  {"query": "I keep running the same release checklist every week - can you turn it into a skill for my agent?", "should_trigger": true},
+  {"query": "Write a SKILL.md that teaches the agent our internal API conventions and the gotchas we always forget.", "should_trigger": true},
+  {"query": "My skill never fires unless I name it explicitly; can you fix the description?", "should_trigger": true},
+  {"query": "This skill triggers on everything, even unrelated prompts. Make the description more precise.", "should_trigger": true},
+  {"query": "Run evals on this skill and tell me whether it actually beats running without it.", "should_trigger": true},
+  {"query": "Optimize my skill description with a train/test split so it doesn't overfit.", "should_trigger": true},
+  {"query": "Review my skill folder: frontmatter, reference paths, and line count.", "should_trigger": true},
+  {"query": "Should I create a new skill for this or extend the existing one?", "should_trigger": true},
+  {"query": "My SKILL.md is 700 lines; restructure it with progressive disclosure.", "should_trigger": true},
+  {"query": "A workflow repeated three times with stable steps - should it become a skill, and if so, write it?", "should_trigger": true},
+  {"query": "Write the system prompt for a code-review subagent I'm spawning.", "should_trigger": false},
+  {"query": "Which skills and MCP servers are installed on this machine right now?", "should_trigger": false},
+  {"query": "My context is 90% full - compress the conversation and hand off to another model.", "should_trigger": false},
+  {"query": "Build an MCP server that exposes GitHub issues as tools.", "should_trigger": false},
+  {"query": "How does OpenCode load skills at runtime - where does it search for them?", "should_trigger": false},
+  {"query": "Set up memory so you remember our naming conventions across sessions.", "should_trigger": false},
+  {"query": "Review this pull request for security vulnerabilities.", "should_trigger": false},
+  {"query": "Translate this README into Spanish and polish the tone.", "should_trigger": false},
+  {"query": "Schedule a cron job that runs my backup script every night.", "should_trigger": false},
+  {"query": "My dev server crashes on port 3000 - debug it.", "should_trigger": false}
+]

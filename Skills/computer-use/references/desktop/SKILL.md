@@ -61,11 +61,36 @@ $w.AppActivate("Nombre Ventana")        # foco a la app
 $w.SendKeys("texto a escribir{ENTER}")  # ver docs SendKeys: {TAB} ^c (ctrl+c) %f (alt+f)
 ```
 
+`SendKeys` interpreta `+ ^ % ~ ( ) { } [ ]` como sintaxis: para texto literal con esos
+caracteres, escápalos con `{}` o pega desde el portapapeles
+(`Set-Clipboard -Value $texto; $w.SendKeys("^v")`) — más fiable para texto largo o unicode.
+
 ### Alternativa de foco/ventanas
 
 ```powershell
 (Get-Process | Where-Object { $_.MainWindowTitle }) | Select-Object ProcessName, MainWindowTitle
 ```
+
+### Verificar el foco antes de enviar input
+
+`AppActivate` no garantiza que esa ventana siga al frente cuando llega la acción (diálogos,
+notificaciones, otra app robando el foco). Comprueba la ventana en primer plano:
+
+```powershell
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public class Fg {
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+}
+"@
+$h = [Fg]::GetForegroundWindow(); [uint32]$procId = 0
+[void][Fg]::GetWindowThreadProcessId($h, [ref]$procId)
+(Get-Process -Id $procId).ProcessName   # debe ser la app esperada
+```
+
+El mouse es input global físico: el click cae en lo que esté en esas coordenadas, no en
+"la app activada". Si el foco no coincide, re-activa y re-verifica antes de clickear/teclear.
 
 ## Reglas del loop (patrón Anthropic, evidencia oficial)
 
@@ -76,6 +101,26 @@ $w.SendKeys("texto a escribir{ENTER}")  # ver docs SendKeys: {TAB} ^c (ctrl+c) %
 5. **Teclado > mouse** para dropdowns/scroll problemáticos (PageDown, Tab, Alt+F4, Win+tecla).
 6. **Zoom**: para texto pequeño, capturar solo la región (CropRect) y analizar a resolución completa.
 7. **Máx iteraciones**: cap duro de ~15 loops; si no converge, reportar y pedir ayuda humana.
+8. **Una acción por turno**: no batchear a ciegas. Solo agrupa acciones que no dependen de la respuesta
+   de la UI (p. ej. escribir un texto completo) y termina cada batch con screenshot.
+9. **Esperar condición, no solo delay**: tras actuar, espera a que el estado cambie (elemento nuevo,
+   `ValuePattern` distinto, título de ventana) con timeout y reintento corto.
+
+### Esperas y reintentos
+
+Los `Start-Sleep` fijos son solo el mínimo; cuando la UI carga, hace falta polling con timeout:
+
+```powershell
+$deadline = (Get-Date).AddSeconds(8)
+do {
+  $el = $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+  if (-not $el) { Start-Sleep -Milliseconds 300 }
+} while (-not $el -and (Get-Date) -lt $deadline)
+if (-not $el) { throw "elemento no apareció en 8s: ¿ventana equivocada o diálogo bloqueando?" }
+```
+
+Poll cada 200-500 ms, timeout 5-10 s; si expira, re-inspectar el screenshot antes de reintentar la
+acción (puede haber un diálogo modal, otro foco, o la app ocupada).
 
 ## Seguridad (no negociable — riesgos únicos de computer use)
 
@@ -95,6 +140,10 @@ $w.SendKeys("texto a escribir{ENTER}")  # ver docs SendKeys: {TAB} ^c (ctrl+c) %
 | Path sin GUI existe (API/CLI/config) | **usar el path sin GUI** — computer use es último recurso |
 
 ### UIA sin MCP (reemplazo de ufo-computer)
+
+Antes de escribir el script, inspecciona el árbol real con **Accessibility Insights for Windows**
+(herramienta recomendada por Microsoft) o `Inspect.exe` del Windows SDK: te da `AutomationId`,
+`Name`, `ControlType` y los patrones que soporta cada control. Sin eso, estás adivinando selectores.
 
 ```powershell
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -117,6 +166,16 @@ releyendo `Current.BoundingRectangle` o el `ValuePattern` después de cada acci�
 si la app no expone UIA (canvas, juegos, escritorio remoto), cae a screenshot +
 user32 de esta misma skill.
 
+**Preferir patrones semánticos sobre clicks:** botón → `InvokePattern.Invoke()`;
+campo de texto → `ValuePattern.SetValue()`; tab/item de lista → `SelectionItemPattern.Select()`.
+Usa `TryGetCurrentPattern` y comprueba que el patrón exista antes de actuar. Si el control no
+expone ningún patrón útil, el click por coordenadas es un fallback explícito: verifica antes que
+la ventana correcta está al frente, nunca degradar la acción en silencio.
+
+**Selectores estables:** `AutomationId` > `Name` (el Name cambia con el idioma y el estado) >
+`ClassName` (frágil). Relee el árbol después de diálogos, cambio de pestaña o navegación: los
+elementos cacheados quedan obsoletos.
+
 ## Scripts listos (verificados en vivo 2026-09-03)
 
 En `references/desktop/scripts/` (relativo a `Skills/computer-use/`):
@@ -128,7 +187,16 @@ Gotchas encontrados en testing real:
 1. **DPI scaling**: sin `SetProcessDPIAware()`, CopyFromScreen captura el espacio virtual escalado (1280x800 en vez de 1920x1200) → coordenadas todas mal. El script ya lo aplica.
 2. **El cursor no sale en CopyFromScreen**: hay que dibujarlo explícitamente con `Cursor.Current.Draw()` — el script ya lo hace. Alternativa de verificación: las coordenadas que devuelve el script (`cursorX/cursorY` = GetCursorPos real).
 3. El modelo de visión puede negarse a estimar si algo no es visible (bien — honestidad > alucinación) y diagnosticar la causa (detectó solo el recorte DPI y la ausencia de cursor sin que se lo dijéramos).
+4. **Multi-monitor**: `cu-screenshot.ps1` captura solo la pantalla primaria (`PrimaryScreen`); el snippet de arriba usa `VirtualScreen` (todas). Si hay varios monitores, captura por monitor y suma su offset, o adapta el script a `VirtualScreen`.
+
+### Coordenadas, DPI y visión
+
+- El modelo de visión recibe la imagen posiblemente reducida (límites típicos ~1.15 MP o ~3.75 MP según modelo): **redimensiona antes de analizar** y aplica el mismo factor, invertido, a las coordenadas devueltas (`real = analizada × real/análisis`) en ambos ejes. Un único factor explícito en el loop.
+- Si los clicks fallan siempre con el mismo offset, casi siempre es mismatch de escala (captura vs. imagen enviada), no un error del modelo.
+- Captura y click deben correr en el mismo espacio de coordenadas físicas: `SetProcessDPIAware()` en el proceso que captura (ya en el script) y en el que inyecta input si calcula posiciones.
+- Pon la instrucción de texto **antes** de la imagen en el prompt de visión ("dónde está X" → imagen): mejora la precisión de coordenadas.
+- A 4K/150% DPI, verifica un click con un elemento conocido (p. ej. la barra de título) antes de confiar en la escala.
 
 ## Premium path (opcional, si alguna vez se requiere máxima precisión)
 
-Claude API `computer_toolset_20260801`: 17 tools nativas (screenshot, zoom, clicks, drag, scroll, key+repeat, hold_key, batch actions con halt-on-failure), requiere entorno sandbox Linux/Docker (referencia: `anthropic-quickstarts/computer-use-demo`) y API key de Anthropic. El loop de esta skill replica la misma mecánica con pwsh+zai-vision sin costo extra.
+Claude API `computer_toolset_20260801`: 17 tools nativas (screenshot, zoom, clicks, drag, scroll, key+repeat, hold_key, batch actions con halt-on-failure), requiere entorno sandbox Linux/Docker (referencia: https://github.com/anthropics/anthropic-quickstarts, carpeta computer-use-demo) y API key de Anthropic. El loop de esta skill replica la misma mecánica con pwsh+zai-vision sin costo extra.

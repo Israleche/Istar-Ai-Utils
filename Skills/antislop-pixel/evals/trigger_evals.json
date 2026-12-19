@@ -1,0 +1,25 @@
+{
+  "skill": "antislop-pixel",
+  "cases": [
+    {"query": "Here's a screenshot of a pricing page — rebuild it 1:1 as index.html + styles.css.", "should_trigger": true},
+    {"query": "Recreate this landing page from the live URL pixel for pixel.", "should_trigger": true},
+    {"query": "Extract a design.md from these three dashboard screenshots: colors, type scale, spacing.", "should_trigger": true},
+    {"query": "I recorded a scroll through our app; turn it into a matching scrolling page.", "should_trigger": true},
+    {"query": "Clone this page from the screen recording, including the sticky header.", "should_trigger": true},
+    {"query": "This PNG is the reference: build the page and verify it with the pixel gate.", "should_trigger": true},
+    {"query": "Capture https://example.com and freeze it into a static HTML/CSS copy.", "should_trigger": true},
+    {"query": "Make a measured design spec from this mobile screenshot.", "should_trigger": true},
+    {"query": "I only have a hero screenshot; reproduce just that section exactly.", "should_trigger": true},
+    {"query": "Diff my rebuilt page against the reference screenshot and tell me what's off.", "should_trigger": true},
+    {"query": "Redesign this landing page so it feels premium and less template-y.", "should_trigger": false},
+    {"query": "Critique the hierarchy and spacing of my dashboard, where should the eye go first?", "should_trigger": false},
+    {"query": "Audit this UI for AI slop and generic user-facing copy.", "should_trigger": false},
+    {"query": "Check contrast, keyboard focus and ARIA on this form.", "should_trigger": false},
+    {"query": "Build a design token system: primitive, semantic and component layers for three brands.", "should_trigger": false},
+    {"query": "Write Playwright tests for the checkout flow on localhost:3000.", "should_trigger": false},
+    {"query": "Generate a poster PNG from this brief.", "should_trigger": false},
+    {"query": "Convert this docx to PDF.", "should_trigger": false},
+    {"query": "Describe what's in this screenshot for me.", "should_trigger": false},
+    {"query": "Implement a GSAP scroll animation for my hero section.", "should_trigger": false}
+  ]
+}

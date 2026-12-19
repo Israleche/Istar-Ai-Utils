@@ -1,6 +1,6 @@
 ---
 name: git
-description: "Non-trivial git: branches, rebase and squash, conflicts, cherry-pick, bisect, stash, reflog recovery, worktrees, and Conventional Commits. Use for any git work beyond add/commit/push, or when writing or fixing a commit message."
+description: "Non-trivial git: branch hygiene, merge vs rebase decisions, conflicts with rerere, rebase --onto, range-diff, cherry-pick, automated bisect, stash and reflog recovery, worktrees, maintenance and Conventional Commits. Use when a git operation spans more than one commit or branch, when history must be rewritten or recovered, or when writing or fixing a commit message. Not for ordinary add/commit/push, for debugging a bug whose cause is unknown (debug-loop), for authoring shell scripts around git (shell), or for building a feature end to end (autonomous-workflow)."
 ---
 
 # Git
@@ -11,21 +11,25 @@ One entry point for non-trivial git work and for commit messages.
 
 | Task | Read |
 |---|---|
-| Branching model, merge vs rebase, conflicts, squash, cherry-pick, bisect, stash, reflog, worktrees | `references/operations/SKILL.md` |
-| Multi-branch workflow, conflict resolution, history cleanup | `references/workflow/SKILL.md` |
-| Commit message format and staging | `references/commits/SKILL.md` |
+| Safe preflight, branch hygiene, merge vs rebase, conflicts + rerere, rebase `--onto`, range-diff, stash, reflog recovery, worktrees, bisect automation, maintenance, destructive-command guardrails | `references/operations/SKILL.md` |
+| Feature branch, syncing with main, PR loop with `gh`, hotfix/release, cherry-pick | `references/workflow/SKILL.md` |
+| Conventional Commits, trailers, staging, fixup commits | `references/commits/SKILL.md` |
 
 ## Commit contract
 
-- Commit contract (Conventional Commits, ≤72 chars, `git status` + `git diff --cached` before committing, new commit over `--amend`, never commit secrets/`.env`): follow the global agent rules (AGENTS.md §7) and `references/commits/SKILL.md` for message generation. One logical change per commit; do not mix formatting with behavior.
+Follow the global rules (AGENTS.md §7) and `references/commits/SKILL.md`: `git status` and `git diff --cached` before committing, one logical change per commit, a new commit over `--amend` once pushed, never commit secrets or `.env`.
 
 ## Safety
 
-- Git-specific delta: ask before deleting a branch with unpushed work; inspect before destructive commands and prefer `--dry-run` where available; preserve unrelated changes in the working tree. Destructive/publish actions (`push --force`, `reset --hard`, publish/deploy) follow the global ask-first rule in AGENTS.md §7.
+Git-specific delta on top of the global ask-first rule (AGENTS.md §7):
+
+- Inspect first (`git status`, `git diff`, `git log`), then act; use `--dry-run`/`-n` where offered.
+- `push --force`, `reset --hard`, `branch -D`, history rewrites and `worktree remove --force` require explicit user intent, never inferred.
+- Rewriting a pushed branch: `--force-with-lease --force-if-includes` only, never plain `--force`.
+- Lost work is usually still in `git reflog`: recover before running `gc --prune=now` or `reflog expire`.
 
 ## References
 
-- `references/operations/` — advanced git operations.
-- `references/workflow/` — branch and history workflows.
-- `references/commits/` — Conventional Commits generator.
-
+- `references/operations/` - advanced git operations and recovery.
+- `references/workflow/` - branch and PR workflows.
+- `references/commits/` - Conventional Commits generator.

@@ -16,6 +16,7 @@ Exit codes:
 """
 import argparse
 import json
+import math
 import pathlib
 import subprocess
 import sys
@@ -407,8 +408,10 @@ def assess_preflight(info, crop, css_w, css_h, times, kf_scrolls, kf_kinds, trac
             max_gap_css = gap
             worst_pair = (a, b)
     if max_gap_css > css_h * 0.98:
+        needed = int(math.ceil(track_meta["max_scroll_css"] / max(0.72 * css_h, 1))) + 1
         reasons.append(
-            f"Uncovered scroll gap of {max_gap_css:.0f}px (exceeds one viewport of {css_h}px) between Y={worst_pair[0]:.0f}..{worst_pair[1]:.0f}; capture more keyframes or scroll more slowly."
+            f"Uncovered scroll gap of {max_gap_css:.0f}px (exceeds one viewport of {css_h}px) between Y={worst_pair[0]:.0f}..{worst_pair[1]:.0f}; "
+            f"coverage needs about {needed} scroll keyframes but {len(scroll_only)} were selected. Re-record more slowly or raise --max-kf."
         )
 
     status = "FAIL" if reasons else "PASS"

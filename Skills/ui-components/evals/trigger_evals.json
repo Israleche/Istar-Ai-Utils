@@ -1,0 +1,25 @@
+{
+  "skill": "ui-components",
+  "cases": [
+    {"query": "Add shadcn dialog, select and form field primitives to this Next app and wire them to our theme tokens.", "should_trigger": true},
+    {"query": "Install a KokonutUI AI tool approval component into the React dashboard.", "should_trigger": true},
+    {"query": "We need a premium animated pricing section from 21st.dev for the landing page.", "should_trigger": true},
+    {"query": "`shadcn add` fails with a 404 from the registry, can you debug the components.json setup?", "should_trigger": true},
+    {"query": "Set up the @kokonutui registry in components.json, install the utils and add particle-button.", "should_trigger": true},
+    {"query": "Find a Skiper UI dynamic island component and integrate it into the navbar.", "should_trigger": true},
+    {"query": "Review this copied component: hardcoded colors, missing sub-components, wrong icon imports.", "should_trigger": true},
+    {"query": "Configure a private shadcn registry with an auth header and install a block from it.", "should_trigger": true},
+    {"query": "The dialog has no accessible title and focus doesn't return after closing; fix the component.", "should_trigger": true},
+    {"query": "Pick the right component source for an AI chat input with attachments and tool calls, then install it.", "should_trigger": true},
+    {"query": "Design a landing page from scratch with a bolder type scale and a clearer visual hierarchy.", "should_trigger": false},
+    {"query": "Create a design token system for three brands: primitive, semantic and component layers.", "should_trigger": false},
+    {"query": "Reproduce this screenshot 1:1, pixel perfect, here's the Figma export.", "should_trigger": false},
+    {"query": "Restyle the IstarClaw frontend following IstarFormat Web/ tokens and the house layout.", "should_trigger": false},
+    {"query": "Implement a GSAP scroll timeline with pinned sections and parallax layers.", "should_trigger": false},
+    {"query": "What's the term for that bouncy popover animation? I want to prompt it correctly.", "should_trigger": false},
+    {"query": "Write the FastAPI endpoint and Postgres migration for saving component favorites.", "should_trigger": false},
+    {"query": "Fix the failing Rust build in src-tauri and rerun cargo test.", "should_trigger": false},
+    {"query": "Review this PR for security issues in the auth middleware, no UI involved.", "should_trigger": false},
+    {"query": "Explain what Tailwind CSS utility classes are and how they work.", "should_trigger": false}
+  ]
+}

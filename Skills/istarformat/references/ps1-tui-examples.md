@@ -11,6 +11,8 @@ Distillate only. Canonical sources (repo-relative to hub root):
   techniques, §18–§19 Agent-Tui; §1–§11 presentation vocabulary.
 - `IstarFormat/Proyectos-PS1-de-Ejemplo/README.md` — example/helper index.
 - `IstarFormat/ABECEDARIO_ASCII.txt` — banner glyphs and width table.
+- `IstarFormat/TUI_SURVEY.md` — professional TUI map + portable top-10, for
+  choosing a new pattern outside the encyclopedia.
 
 Priority when sources conflict: example files > `AGENTS.md` +
 `Code Format Standards.md` > language conventions > generic practices.

@@ -19,6 +19,11 @@ A toolkit providing utilities and knowledge for creating animated GIFs optimized
 - Colors: 48-128 (fewer = smaller file size)
 - Duration: Keep under 3 seconds for emoji GIFs
 
+**Custom emoji limits (Slack Help):**
+- Under 128 KB per emoji; square canvas with a transparent background works best
+- JPG, PNG or GIF; GIFs can include up to 50 frames
+- Run the validators before delivering; if the file fails, cut colors, frames or dimensions
+
 ## Core Workflow
 
 ```python
@@ -120,7 +125,7 @@ builder.save('out.gif', num_colors=48, optimize_for_emoji=True, remove_duplicate
 ```
 
 ### Validators (`core.validators`)
-Check if GIF meets Slack requirements:
+Check if GIF meets Slack requirements (dimensions, 128 KB size and 50-frame cap for emoji):
 ```python
 from core.validators import validate_gif, is_slack_ready
 

@@ -20,6 +20,31 @@ Reference these guidelines when:
 - Refactoring existing React/Next.js code
 - Optimizing bundle size or load times
 
+## 2026 Notes (read before applying the rules)
+
+The rule catalog below predates React Compiler and INP. Two corrections:
+
+### React Compiler changes the memoization advice
+
+- React Compiler 1.0 is stable (October 2025). Next.js 16 exposes it as the stable `reactCompiler: true` option in `next.config.ts` (with `babel-plugin-react-compiler` as a dev dependency): opt-in, not default, and it raises build time because it runs on Babel.
+- With the compiler enabled, write plain components and drop routine `useMemo`, `useCallback` and `React.memo`. Keep them when (a) a genuinely expensive pure computation is proven hot by profiling, (b) a third-party hook or library compares references, or (c) reference identity is an API contract with a non-React system (WebSocket, Worker, RxJS). Leave existing manual memoization alone unless you can re-measure after removing it.
+- `"use no memo"` opts a component out; `"use memo"` forces it. The React DevTools "Memo" badge shows when the compiler optimized a component.
+- Without the compiler (most non-Next setups), the classic rule still holds: measure first, memoize only what profiling shows.
+
+### Core Web Vitals in 2026
+
+- Field targets at p75: LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1. INP replaced FID in March 2024.
+- Lighthouse is lab data: on a normal run it scores TBT as the INP proxy and measures INP only in timespan (user flow) mode. CrUX/PageSpeed field data decides whether a page passes.
+- LCP splits into TTFB, resource load delay, resource load time and element render delay; fix the largest phase first. Never lazy-load the LCP image: give it `fetchpriority="high"` and a preload when discovery is late.
+- Hydration cost is a real budget item: prefer Server Components, `next/dynamic` for heavy client widgets, and load third-party scripts after hydration.
+
+### Profiling workflow (React / Next.js)
+
+1. Field: `web-vitals/attribution`. `onINP` exposes `interactionTarget`, `inputDelay`, `processingDuration`, `presentationDelay`; `onLCP` exposes `element`, `resourceLoadDelay`, `elementRenderDelay`.
+2. Lab: Chrome DevTools Performance -> record the slow interaction -> Interactions track -> long task (>50 ms) -> Bottom-Up sorted by self time.
+3. Bundle: `npx next analyze` (Turbopack, Next.js 16.1+) or `next build --analyze` (16.5+); `@next/bundle-analyzer` only works with `next build --webpack`.
+4. Fix the dominant phase, then re-record the same interaction and keep the before/after numbers.
+
 ## Rule Categories by Priority
 
 | Priority | Category | Impact | Prefix |

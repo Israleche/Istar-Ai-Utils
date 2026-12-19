@@ -1,0 +1,25 @@
+{
+  "skill": "antislop",
+  "cases": [
+    {"query": "Build a settings page for our app: forms, empty/loading/error states, and a working theme toggle.", "should_trigger": true},
+    {"query": "Audit this landing page for AI slop: gradients, fake stats, generic CTAs, the usual suspects.", "should_trigger": true},
+    {"query": "Write the hero copy and CTA for our pricing page, specific to the product, no buzzwords.", "should_trigger": true},
+    {"query": "Clean up the comments in this module: drop the ones that just restate the code, keep the constraint notes.", "should_trigger": true},
+    {"query": "Review this React component before merge: does every button actually do something, and are the states covered?", "should_trigger": true},
+    {"query": "Fix the navbar so every link points to a real section, and remove the ones that go nowhere.", "should_trigger": true},
+    {"query": "Give me the Delivery Gate report for this dashboard screen I just built.", "should_trigger": true},
+    {"query": "The copy on this page reads like AI: fix the tone and remove the em dashes.", "should_trigger": true},
+    {"query": "Is this design generic? If I swapped the logo and product name, would it still feel unique?", "should_trigger": true},
+    {"query": "The modal ignores prefers-reduced-motion and has no disabled states. Fix the affordances, then check the page against the antislop rules.", "should_trigger": true},
+    {"query": "Run a WCAG 2.2 contrast audit on our color tokens and report every failing foreground/background pair.", "should_trigger": false},
+    {"query": "Check keyboard focus order and screen-reader labels across the app, a pure accessibility audit.", "should_trigger": false},
+    {"query": "Reproduce this screenshot 1:1 as HTML/CSS, pixel for pixel, with the exact spacing and type.", "should_trigger": false},
+    {"query": "Extract a measured design.md from this live site recording, tokens and all.", "should_trigger": false},
+    {"query": "Design a brand-new visual direction for our product: mood, palette, typography, art direction.", "should_trigger": false},
+    {"query": "Our dashboard feels bland. Propose a bolder design direction and rework the visual hierarchy.", "should_trigger": false},
+    {"query": "Write a README and an ADR for the new caching layer.", "should_trigger": false},
+    {"query": "Turn these meeting notes into a polished spec document for the team.", "should_trigger": false},
+    {"query": "Optimize this Postgres query and add the missing index.", "should_trigger": false},
+    {"query": "Write integration tests for the payment service and mock the gateway.", "should_trigger": false}
+  ]
+}

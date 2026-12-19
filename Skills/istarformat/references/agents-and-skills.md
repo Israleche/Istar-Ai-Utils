@@ -55,7 +55,9 @@ The curated set lives in `Skills/README.md` (one skill per job; depth in
 actually say). For this framework, the live pointers are:
 
 - `istarformat` (this skill) — full-framework router; `istar-code-format` —
-  code format/TUI only (mutual disambiguation, one line each side).
+  code format/TUI only; `istar-ops` — live inventory of agents, skills,
+  MCP tools and models on this machine (mutual disambiguation, one line
+  each side).
 - `antislop` — mandatory Delivery Gate for UI/copy (§2.4 of the meta-skill).
 - `frontend-design`, `design-system`, `ui-components`, `web-motion`,
   `performance`, `tui-testing`, `visual-artifacts`, `webapp-testing` —

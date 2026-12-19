@@ -1,117 +1,110 @@
 ---
 name: git-workflow
-description: "Workflow para operaciones git complejas: feature branches, merges, conflictos, rebase, squash, cherry-pick, bisect. Usar cuando la operacion git no es trivial (mas de un commit o mas de una rama). No usar para add/commit/push simple."
+description: "Workflow para operaciones git con varias ramas o commits: feature branch, sincronizacion con main, merge vs rebase, conflictos, limpieza de historial y loop de PR con gh. Usar cuando la operacion git no es trivial (mas de un commit o mas de una rama). No usar para add/commit/push simple."
 license: MIT
 ---
 
-# Git Workflow
+# Git workflow
 
-Skill para operaciones git no triviales. Para commits simples usa el comando `/commit`.
+Flujo de trabajo entre ramas. Para el detalle de cada comando, `references/operations/SKILL.md`; para mensajes, `references/commits/SKILL.md`.
 
-## Conventional Commits
-
-Formato: `<type>(<scope>): <descripcion presente, max 72 chars>`
-
-Tipos: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `style`, `build`, `ci`.
-
-Reglas:
-- Verbo presente: "add", "fix", "refactor", no "added", "fixed".
-- Sin punto final.
-- Body opcional, envolver a 100 chars, separar del header con linea vacia.
-- Footer opcional: `BREAKING CHANGE: ...` o `Fixes #123`.
-- Un commit por cambio logico coherente, no por archivo.
-
-## Antes de commit
+## Feature branch
 
 ```pwsh
-git status
-git diff --cached
-git log --oneline -5
-```
-
-Nunca commitear:
-- Secrets, API keys, tokens, passwords.
-- `.env` (debe estar en .gitignore).
-- `node_modules/`, `dist/`, `build/`, `__pycache__/`, `.venv/`.
-- Archivos generados (lockfiles si, build artifacts no).
-- Cambios fuera del scope del commit (haz otro commit).
-
-## Feature branch workflow
-
-```pwsh
-git checkout -b feat/mi-feature
+git switch main
+git pull --ff-only
+git switch -c feat/mi-feature
 # ... trabajar ...
-git add -p          # stage interactivo, revisa cada hunk
+git add -p                  # stage por hunk, revisa cada uno
 git commit -m "feat(modulo): anade X"
-# ... mas commits atomicos ...
 git push -u origin feat/mi-feature
-# crear PR via gh
+gh pr create --fill
 ```
 
-## Merge conflict resolution
+Un tema por rama. Antes de abrir el PR, deja la rama limpia (siguiente seccion).
+
+## Sincronizar con main
 
 ```pwsh
-git merge feat/branch
-# CONFLICTO
-git status                    # ver archivos en conflicto
-# abrir cada archivo, buscar <<<<<<< ======= >>>>>>>
-# resolver manualmente, elegir/combinar ambos lados
+git fetch --prune
+git log --oneline main..HEAD      # que aporta tu rama
+git log --oneline HEAD..origin/main # que te falta
+```
+
+- Rama no compartida: `git rebase origin/main`.
+- Rama ya pusheada y compartida: `git merge origin/main` y resuelve; no reescribas historia ajena.
+- Nunca `git pull` a ciegas con cambios locales mezclados: `git pull --ff-only` o `git pull --rebase`.
+
+## Limpieza antes del PR
+
+```pwsh
+git rebase -i --autosquash origin/main   # pick/squash/reword/drop/edit
+git range-diff origin/main..HEAD@{1} origin/main..HEAD   # verifica que no se perdio nada
+git push --force-with-lease --force-if-includes
+```
+
+`--force-with-lease` rechaza si el remote avanzo; `--force-if-includes` anade proteccion si el ref remoto trackeado esta viejo. Nunca `--force` pelado.
+
+## Conflictos
+
+```pwsh
+git status                    # archivos en conflicto
+# resolver: leer AMBOS lados, borrar <<<<<<< ======= >>>>>>>
 git add <archivo-resuelto>
-git commit                    # sin -m, git abre editor con mensaje default
+git merge --continue          # o git rebase --continue
+# testear ahora
+git merge --abort             # solo despues de intentar
 ```
 
-Reglas:
-- Lee AMBOS lados del conflicto. No borres un lado sin entenderlo.
-- Si el conflicto es logico (ambos cambian la misma logica), decide cual es correcto o combinalos.
-- Si el conflicto es trivial (ambos anaden lineas distintas), combinalos.
-- Testea despues de resolver: `npm test` / `pytest` / etc.
-- Nunca `git merge --abort` sin antes intentar resolver.
+- Conflicto trivial (ambos anaden lineas distintas): combinar.
+- Conflicto logico (ambos cambian la misma logica): decidir con tests e intencion, no "gana el mio".
+- Resolucion repetida en rebases sucesivos: activa `git config --global rerere.enabled true`; rerere reaplica tu resolucion. Ver `references/operations/SKILL.md`.
+- Durante un rebase, `--ours` es la base upstream y `--theirs` tu commit: verifica con `git status` antes de usarlos.
 
-## Rebase interactivo (squash)
+## Loop de PR con gh
 
-Para limpiar historial antes de merge a main:
 ```pwsh
-git rebase -i HEAD~N         # N = commits a reescribir
-# en el editor, marcar commits como:
-#   pick   <commit mas antiguo>   # mantener
-#   squash <commit mas nuevo>     # combinar con el anterior
-#   reword <commit>              # cambiar mensaje
-# guarda y cierra, luego edita el mensaje combinado
-git push --force-with-lease  # MAS SEGURO que --force
+gh pr create --fill --base main
+gh pr status
+gh pr diff <n>
+gh pr checkout <n>           # revisar el PR de otro en local
+gh pr checks <n>             # CI
+gh pr merge <n> --squash --delete-branch
+git switch main
+git pull --ff-only
 ```
 
-`--force-with-lease` rechaza si el remote tiene commits que no tienes. Prefierelo sobre `--force`.
+Tras el merge, borra la rama local (`git branch -d feat/mi-feature`) y no sigas commiteando en ella.
+
+## Hotfix y release
+
+```pwsh
+git switch -c fix/urgente origin/main
+# fix + commit
+gh pr create --fill
+# si main esta roto y el release debe salir ya:
+git switch main
+git cherry-pick <sha>        # o merge del fix
+git tag -a v1.2.1 -m "v1.2.1"
+git push origin v1.2.1
+gh release create v1.2.1 --generate-notes
+```
 
 ## Cherry-pick
 
-Para aplicar un commit especifico en otra rama:
 ```pwsh
-git checkout main
-git cherry-pick <hash-del-commit>
-# si hay conflictos, resolver como merge normal
-git cherry-pick --continue
+git switch release/2.x
+git cherry-pick <sha>        # conflictos como un merge
+git cherry-pick --continue   # o --abort
 ```
 
-## Bisect (debug)
-
-Ver skill `debug-loop`.
-
-## Stash
-
-```pwsh
-git stash                    # guardar cambios sin commit
-git stash -m "wip: refactor X"  # con mensaje
-git stash list               # ver stashes
-git stash pop                # aplicar y borrar el ultimo
-git stash apply stash@{1}    # aplicar sin borrar
-git stash drop stash@{0}     # borrar sin aplicar
-```
+Prefiere cherry-pick sobre merge entre ramas divergentes; usa `-x` para dejar constancia del sha origen.
 
 ## Reglas de oro
 
-- **Nunca `git push --force` a main/master** sin confirmacion explicita del humano.
-- **Nunca `git reset --hard` si tienes cambios sin commit** (los pierdes).
-- **`git push --force-with-lease` > `git push --force`** siempre.
-- **Commits atomicos** > commits gigantes. Un commit = un cambio logico.
-- **Mensajes descriptivos** > "fix", "wip", "cambios".
-- **Antes de push**: `git pull --rebase` si el remote avanzo.
+- **Inspecciona antes de actuar**: `git status`, `git log`, `git diff` antes de cualquier operacion que reescriba o borre.
+- **Nunca `push --force` a main/master** ni a ramas compartidas sin confirmacion explicita del humano.
+- **Nunca `reset --hard` con cambios sin commitear que quieras conservar**: stash o commit antes.
+- **`--force-with-lease --force-if-includes` > `--force`** siempre.
+- **Commits atomicos**: un commit = un cambio logico.
+- **Si algo parece perdido**: `git reflog` antes de cualquier otra cosa.

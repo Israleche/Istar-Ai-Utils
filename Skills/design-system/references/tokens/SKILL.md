@@ -48,6 +48,23 @@ Component (component-specific)
 --button-bg: var(--color-primary);
 ```
 
+### Naming rules
+
+- Name by purpose, not appearance: `--color-danger`, not `--color-red`.
+- Pattern `--{category}-{role}-{variant}-{state}`: `--color-action-hover`, `--button-bg-hover`.
+- One token, one job: reuse before adding; a synonym needs a migration.
+- Keep states on the semantic or component layer; primitives stay stateless.
+
+### Theme strategy
+
+- Semantic tokens are the theme API. `.dark` or `[data-theme="dark"]` overrides semantics only; primitives and component CSS stay untouched.
+- Set `color-scheme: light dark` (or per theme) so native controls and scrollbars follow.
+- Dark mode is a token map, not a second stylesheet.
+
+### Contrast verification
+
+WCAG 2.2 AA, in every theme and state: 4.5:1 for text, 3:1 for large text, UI boundaries, icons and focus indicators (SC 1.4.11). Measure rendered pairs, not token hex: alpha and opacity change the result.
+
 ## Quick Start
 
 **Generate tokens:**
@@ -71,6 +88,12 @@ node scripts/validate-tokens.cjs --dir src/
 | Component Specs | `references/component-specs.md` |
 | States & Variants | `references/states-and-variants.md` |
 | Tailwind Integration | `references/tailwind-integration.md` |
+
+Tailwind mapping is version-sensitive: Tailwind v4 uses the CSS-first `@theme` directive, not `tailwind.config.js`. Verify against https://tailwindcss.com/docs/theme and https://ui.shadcn.com/docs/theming before writing config.
+
+## Component Spec Anatomy
+
+Every spec covers: purpose; anatomy (parts and slots); variants × sizes; states (default, hover, active, focus-visible, disabled, loading, error); tokens consumed; content rules; accessibility contract; do/don't examples.
 
 ## Component Spec Pattern
 
@@ -187,6 +210,8 @@ System calculates pattern breaks at 1/3 and 2/3 positions.
 
 ### Chart.js Integration
 
+Pin the current Chart.js release from https://www.chartjs.org/docs/ (the version below is illustrative).
+
 ```html
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
@@ -240,6 +265,6 @@ assets/designs/slides/claudekit-pitch-251223.html
 1. Never use raw hex in components - always reference tokens
 2. Semantic layer enables theme switching (light/dark)
 3. Component tokens enable per-component customization
-4. Use HSL format for opacity control
+4. Use a perceptually uniform color space (OKLCH) or HSL without the wrapper for opacity control
 5. Document every token's purpose
 6. **Slides must import design-tokens.css and use var() exclusively**

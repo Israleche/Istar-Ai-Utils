@@ -19,7 +19,7 @@ Typical sessions: dozens of questions across a few rounds. Count rounds, not que
 
 ## Rules
 
-- **Stateless**: write no files, leave no workspace. The only output is a sharper idea in the user's head (offer a summary of decisions at the end).
+- **Stateless**: write no files, leave no workspace. The only output is a sharper idea in the user's head (offer a summary of decisions at the end, each with the trigger that would reopen it).
 - **User owns the scope**: if they push back on a question, defer. If scope drifts, say so. "I don't know" is a valid answer — treat it as an open frontier item.
 - **Ungrillable questions exist**: questions that need something to react to ("how should this feel?", "one page or three?") cannot be answered by talking. When you hit one, STOP grilling it — flag it as "build the throwaway version first, then answer in one line". Rephrasing endlessly balloons the session.
 - If the scope is too large (sessions drag past ~4-5 rounds), propose breaking the work into smaller pieces and grill each.

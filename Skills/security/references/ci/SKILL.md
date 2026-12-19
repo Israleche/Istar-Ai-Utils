@@ -67,7 +67,8 @@ Then tell the user to add two repository secrets: `STRIX_LLM` (model id, for exa
 
 Notes:
 - In CI/headless runs Strix automatically scopes to the PR's changed files (`--scope-mode auto`). If diff resolution fails, keep `fetch-depth: 0` or set `--diff-base` to the PR's actual base branch — use `origin/${{ github.base_ref }}` in GitHub Actions rather than a hard-coded `origin/main`, since repos use different default branches.
-- Exit codes: `0` pass, `2` vulnerabilities found (fails the job), `1` setup error.
+- Exit codes: `0` pass (with `--fail-on`, none at or above the threshold), `2` vulnerabilities found (fails the job), `1` setup error.
+- **Severity gate:** add `--fail-on high` (or `critical`) to fail only on findings at or above that severity. Lower findings remain in every artifact, so a passing run is not finding-free. Omit the flag to fail on any finding.
 - The runner needs Docker (default GitHub-hosted Ubuntu runners have it).
 - **Size the budget so the scan completes — do not let it fail open.** A `0` exit means "no validated vulnerabilities in what was analyzed"; if `--max-budget` is hit before the diff is fully covered, the scan wraps up early and can still exit `0`. The "Fail unless the scan completed" step above narrows the gap: `strix_runs/<run>/run.json` is `"stopped"` when the scan was cut off at the hard budget limit without a final report. It is not a complete guard — the agents get graduated wrap-up warnings before that limit, and a run that wraps up on a warning still calls `finish_scan` and records `"completed"` with partial coverage. So keep that step in any pipeline that gates merges **and** give the scan real headroom (compare `run.json`'s `llm_usage.cost` against `--max-budget`; if it ran right up to the cap, raise it). For a `quick` diff-scoped PR scan `--max-budget 10` is usually ample, raise it for large diffs.
 
@@ -108,6 +109,17 @@ strix -n -t ./ --scan-mode quick --scope-mode diff --diff-base "$DIFF_BASE" --ma
 ```
 
 Gate the pipeline on the exit code (see the budget/fail-open caveat above — give the scan enough budget to finish). Schedule `standard` scans nightly and `deep` scans for release candidates.
+
+## Pair with SAST, SCA, secret scanning, and DAST
+
+Strix proves reachable, exploitable issues; it is not an exhaustive inventory. Keep the classical gates alongside it, each with its own threshold:
+
+- **SAST** (CodeQL, Semgrep, OpenGrep) on changed code for fast pattern and data-flow coverage.
+- **Dependency/SCA** scanning (Dependabot, OSV-Scanner, `npm audit`, `pip-audit`, Trivy) for known CVEs and licenses.
+- **Secret scanning** (gitleaks, GitHub secret scanning with push protection) on commits and history.
+- **DAST** against the deployed staging app on a schedule, since a PR-only scan never sees runtime configuration.
+
+Their output is candidate alerts: validate before calling something a vulnerability, and validate before dismissing it.
 
 ---
 

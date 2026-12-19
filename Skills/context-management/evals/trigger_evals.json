@@ -1,0 +1,25 @@
+{
+  "skill": "context-management",
+  "cases": [
+    {"query": "My context is almost full - compact this session without losing the decisions we made.", "should_trigger": true},
+    {"query": "Summarize where we are so a fresh agent can pick this up; write the handoff document.", "should_trigger": true},
+    {"query": "We're switching to another model, prepare everything the next session needs to continue this work.", "should_trigger": true},
+    {"query": "Guarda en memoria solo lo durable: la decision que tomamos y por que.", "should_trigger": true},
+    {"query": "Clean up my memory files - there are stale and duplicated entries.", "should_trigger": true},
+    {"query": "This output is too verbose and tokens are getting expensive - trim how you report from now on.", "should_trigger": true},
+    {"query": "What should I keep and what can I drop from this long transcript before pasting it into a new chat?", "should_trigger": true},
+    {"query": "Redact the secrets and produce a compact summary of this session for the next agent.", "should_trigger": true},
+    {"query": "Help me budget context for a long-running task: what do I cap first when it overflows?", "should_trigger": true},
+    {"query": "Archiva las entradas de memoria de mas de 90 dias y consolida las repetidas.", "should_trigger": true},
+    {"query": "Write a new skill for reviewing Terraform plans.", "should_trigger": false},
+    {"query": "Build the invite-by-email feature end to end: API, UI and tests.", "should_trigger": false},
+    {"query": "My app crashes on startup with this stack trace, find out why.", "should_trigger": false},
+    {"query": "This SQL query is slow, profile it and make it faster.", "should_trigger": false},
+    {"query": "Compress this folder into a zip and copy it to my backup drive.", "should_trigger": false},
+    {"query": "Summarize this 40-page contract PDF into five bullet points.", "should_trigger": false},
+    {"query": "Draft a handoff email to my team about the release.", "should_trigger": false},
+    {"query": "Squash my last five commits and write the commit message.", "should_trigger": false},
+    {"query": "Delete old log files to free disk space on C:.", "should_trigger": false},
+    {"query": "Explain the difference between RAG and long context.", "should_trigger": false}
+  ]
+}

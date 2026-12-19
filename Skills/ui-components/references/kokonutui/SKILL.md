@@ -1,47 +1,86 @@
 ---
 name: kokonutui-components
-description: 'Use KokonutUI (100+ free React/Tailwind v4/Motion components, copy-in through the shadcn CLI) when building or modernizing React/Next dashboards, landings and apps in the Istar ecosystem. Use when the project is React/Next with Tailwind and you need premium animated components (heroes, AI loading states, drawers, search bars, cards). Not for static HTML portals.'
+description: 'Use KokonutUI (100+ free React/Tailwind v4/Motion components for AI chat, agents and app UI, installed through the shadcn CLI) when building or modernizing React/Next dashboards, landings and apps in the Istar ecosystem. Use when the project is React/Next with Tailwind and you need premium animated components (AI tool calls and approvals, heroes, loading states, drawers, search bars, cards, inputs). Not for static HTML portals.'
 metadata:
   opencode/autoinvoke: false
 ---
 
 # KokonutUI Components
 
-100+ componentes UI gratis/open-source (Next.js + React + Tailwind v4 + Motion + shadcn). Código copy-in — sin dependencia npm. Doc: `docs/herramientas/kokonutui.md`.
+100+ componentes UI gratis/open-source (React + Tailwind v4 + Motion + shadcn/ui), pensados para AI chat y agents pero útiles para cualquier app. Código copy-in vía shadcn CLI — sin dependencia npm propia. Doc oficial: `https://kokonutui.com/docs` (también `llms.txt` para agentes).
 
-## Estado en IstarClaw
+KokonutUI es un registry de shadcn, no un framework aparte. El free es MIT; **Kokonut UI Pro** es un producto pago aparte en `https://kokonutui.pro`.
 
-REGISTRADO, no instalado — no hay proyecto React host en el repo todavía. Instalar al crear el primer dashboard React.
+## Instalación (proyecto con Tailwind v4 + shadcn)
 
-## Instalación (dentro de un proyecto con Tailwind v4 + shadcn)
+1. Si no hay `components.json`:
 
-```bash
-npx shadcn@latest init                      # si el proyecto aún no tiene components.json
-npx shadcn@latest add @kokonutui/<nombre>   # ej: shape-hero, ai-text-loading
-```
+   ```bash
+   npx shadcn@latest init
+   ```
 
-Registry verificado: `https://kokonutui.com/r/registry.json` (51 items base).
+2. Añade el namespace al `components.json`:
 
-## Componentes destacados
+   ```json
+   {
+     "registries": {
+       "@kokonutui": "https://kokonutui.com/r/{name}.json"
+     }
+   }
+   ```
+
+3. Instala el helper `cn`:
+
+   ```bash
+   npx shadcn@latest add https://kokonutui.com/r/utils.json
+   ```
+
+4. Añade componentes por nombre:
+
+   ```bash
+   npx shadcn@latest add @kokonutui/particle-button
+   npx shadcn@latest add @kokonutui/ai-tool-approval
+   ```
+
+   El CLI escribe en `components/kokonutui/` e instala lo que cada uno declare
+   (lucide-react, primitivas shadcn, `motion`).
+
+- Monorepo: añade `-c ./apps/www` (o el workspace correcto).
+- Sin tocar `components.json`: `npx shadcn@latest add kokonut-labs/kokonutui/<nombre>`
+  (registry del repo GitHub).
+- Registry index: `https://kokonutui.com/r/registry.json` (cuenta de items cambia con cada release; consúltalo, no lo fijes).
+
+## Componentes destacados (verificados en docs 2026-12)
 
 | Componente | Uso |
 |------------|-----|
-| `shape-hero` | Heroes animados para landings |
-| `ai-text-loading` / `ai-input-search` | UIs de chat/IA (streaming, búsqueda) |
-| `shimmer-text` | Textos con brillo para métricas |
-| `smooth-drawer` / `card-flip` | Interacciones premium |
-| `command-button` / `action-search-bar` | Dashboards estilo cmdk |
-| `file-upload` / `carousel-cards` / `currency-transfer` | Formularios y flujos |
+| `particle-button` | Botón con partículas al click |
+| `slide-to-confirm`, `hold-button` | Acciones con fricción intencional |
+| `card-flip`, `currency-transfer` | Cards/interacciones premium |
+| `shape-hero`, `background-paths`, `dot-field` | Heroes y fondos animados para landings |
+| `ai-input-search`, `ai-prompt` | Inputs de chat/IA |
+| `ai-loading`, `ai-tool-calls`, `ai-tool-approval` | Estados y aprobación de tool calls |
+| `ai-citations`, `ai-context-meter`, `ai-diff-review` | Citas, contexto y revisión de diffs en chat |
+
+Categorías completas: AI, Buttons, Cards, Inputs (más backgrounds y efectos). El catálogo se mueve rápido; busca el nombre actual en la web.
 
 ## Workflow en un proyecto nuevo React
 
-1. Scaffold (Next/Vite) + Tailwind v4 + `shadcn init`
-2. Añadir kokonutui por componente según necesidad (cada uno trae sus deps Motion/shadcn wireadas)
-3. Animaciones extra finas dentro de los componentes: usar GSAP/Anime.js ya instalados (`skills: gsap-integration`, `animejs-integration`)
-4. Código queda en el repo — customizar libre (es la filosofía del proyecto)
+1. Scaffold (Next/Vite) + Tailwind v4 + `shadcn init`.
+2. Añade el registry `@kokonutui` y el `utils.json` una sola vez.
+3. Instala por componente según necesidad; cada uno trae sus deps Motion/shadcn.
+4. Animaciones extra: usa `motion` (ya es dep de KokonutUI) o el stack de animación del proyecto.
+5. El código queda en el repo — personalizar libre (es la filosofía del proyecto).
+6. Verifica keyboard, focus y `prefers-reduced-motion` antes de dar el componente por hecho.
 
 ## Decisión rápida
 
-- Dashboard React premium → kokonutui + shadcn
-- Sin React → stack animación vanilla ya instalado
-- ¿Duda entre kokonutui pro vs free? El free cubre componentes sueltos; pro son templates completos.
+- Dashboard/chat React premium → KokonutUI + shadcn
+- Interacción "un-common" de altísimo detalle → Skiper UI (`references/skiper/SKILL.md`)
+- Algo que ninguna cubre → 21st.dev (`references/21st/SKILL.md`)
+- Sin React → stack de animación vanilla del proyecto
+- ¿Free o Pro? El free cubre componentes sueltos; Pro añade más componentes, secciones y templates completos.
+
+---
+
+Provenance: kokonutui.com/docs, /docs/agents, GitHub README kokonut-labs/kokonutui, fetched 2026-12-18.

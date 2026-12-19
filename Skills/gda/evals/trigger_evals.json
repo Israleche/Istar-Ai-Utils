@@ -1,0 +1,25 @@
+{
+  "skill": "gda",
+  "cases": [
+    {"query": "Use gda to add a Sprite2D to my main scene and set its position to 100,50.", "should_trigger": true},
+    {"query": "Validate every scene in my Godot project and tell me which ones have broken dependencies or scripts that no longer compile.", "should_trigger": true},
+    {"query": "Create a RectangleShape2D in a .tres file and assign it to the CollisionShape2D in player.tscn.", "should_trigger": true},
+    {"query": "Run my Godot test script headlessly and show me its stdout and exit status.", "should_trigger": true},
+    {"query": "Inspect the running game's scene tree and find the HUD node before I read its properties.", "should_trigger": true},
+    {"query": "Screenshot the game viewport and check whether the pause menu is actually visible.", "should_trigger": true},
+    {"query": "Export the Linux build in release mode from the command line, and tell me if the export templates are missing.", "should_trigger": true},
+    {"query": "Attach player.gd to the Player node and make sure it compiles and the base type matches.", "should_trigger": true},
+    {"query": "Necesito automatizar Godot sin abrir el editor: crear escenas y nodos desde la terminal.", "should_trigger": true},
+    {"query": "Find unused resources and every reference to res://ui/old_panel.tscn in my Godot project.", "should_trigger": true},
+    {"query": "Write a GDScript enemy AI with idle, chase and attack states.", "should_trigger": false},
+    {"query": "Explain how Godot's signal system works and when to use await.", "should_trigger": false},
+    {"query": "Design a pixel-art main menu mockup for my game.", "should_trigger": false},
+    {"query": "Set up Git LFS for the textures in my Godot project.", "should_trigger": false},
+    {"query": "Teach me Godot's node lifecycle: _ready, _process and _physics_process.", "should_trigger": false},
+    {"query": "Export my Unity project to WebGL.", "should_trigger": false},
+    {"query": "Write a Python CLI that reads a JSON manifest and prints a summary.", "should_trigger": false},
+    {"query": "Use Playwright to test my game's HTML5 build in the browser.", "should_trigger": false},
+    {"query": "Configure my Godot editor theme and keybindings.", "should_trigger": false},
+    {"query": "Balance the XP curve for my RPG's leveling system.", "should_trigger": false}
+  ]
+}

@@ -2,7 +2,52 @@
 
 Map design system tokens to Tailwind CSS configuration.
 
-## CSS Variables Setup
+> Version check: Tailwind v4 is CSS-first (`@theme` in CSS, no `tailwind.config.js` needed). Verify against https://tailwindcss.com/docs/theme and https://ui.shadcn.com/docs/theming before writing config; the v3 mapping further down is kept for legacy projects.
+
+## Tailwind v4 (current)
+
+```css
+/* app.css */
+@import "tailwindcss";
+
+/* Dark mode by class (shadcn convention) */
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --radius: 0.625rem;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+}
+
+/* inline: utilities resolve the referenced variable at use time,
+   so .dark overrides apply */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+}
+```
+
+- Namespaces create utilities: `--color-*` → `bg-*`/`text-*`, `--spacing-*` → `p-*`, `--radius-*` → `rounded-*`, `--text-*` → `text-*`, `--font-*` → `font-*`.
+- Use `@theme inline` when a theme variable references another CSS variable; use plain `@theme` for literal values.
+- Use `@theme static` to always emit CSS variables even when no utility uses them.
+- `@custom-variant dark (&:is(.dark *));` matches shadcn's class-based dark mode.
+- Prefer OKLCH for perceptual uniformity; Tailwind's default palette is OKLCH.
+
+## CSS Variables Setup (Tailwind v3, legacy)
 
 ### Base Layer
 
@@ -112,17 +157,12 @@ const config: Config = {
 export default config
 ```
 
-## HSL Format Benefits
+## Color format and opacity
 
-Using HSL without function allows opacity modifiers:
+Tailwind v3 + shadcn historically used HSL channel values without the wrapper (`--primary: 217 91% 60%`) so `hsl(var(--primary) / 0.5)` works. Current shadcn/ui uses OKLCH values directly (`--primary: oklch(0.205 0 0)`) with Tailwind v4, where opacity modifiers compile through `color-mix()`. Both support `bg-primary/50`; verify at https://ui.shadcn.com/docs/theming.
 
 ```tsx
-// With HSL format (space-separated)
 <div className="bg-primary/50">   // 50% opacity
-<div className="text-primary/80"> // 80% opacity
-
-// CSS output
-background-color: hsl(217 91% 60% / 0.5);
 ```
 
 ## Component Classes
@@ -234,9 +274,11 @@ if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
 This configuration aligns with shadcn/ui conventions:
 
 - Same CSS variable naming
-- Same HSL format
+- Same HSL format (v3) / OKLCH values (v4)
 - Same color scale structure
 - Compatible with `npx shadcn@latest add` commands
+
+As of 2026 shadcn/ui targets Tailwind v4 with `@theme inline` and OKLCH colors; the v3 `tailwind.config.ts` mapping above remains for legacy projects. Current docs: https://ui.shadcn.com/docs/theming
 
 ### Using with shadcn/ui
 

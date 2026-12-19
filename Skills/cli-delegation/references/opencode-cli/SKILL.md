@@ -18,7 +18,7 @@ Use **OpenCode CLI** to run a **separate long-horizon pass** over the repo: deep
 ## When to use OpenCode CLI
 
 - **Deep Architectural Changes**: OpenCode is optimized for complex code generation and tool-calling.
-- **CI Automation**: Use `github run` for automated tasks in CI pipelines.
+- **CI automation**: `opencode run` inside a pipeline, with `--archived` so runs stay out of your session list.
 - **Large or multi-step work**: several files, phases, or checkpoints.
 - **Parallel mental lane**: you continue planning or reviewing while OpenCode runs a bounded task.
 - **User explicitly asks** for OpenCode or “use OpenCode for this.”
@@ -66,6 +66,13 @@ You **MUST** use OpenCode CLI programmatically. Do **NOT** start interactive ses
 | **Output Format** | `--format [default|json]` |
 | **Reasoning Effort** | `--variant [high|max|minimal]` (provider-specific) |
 | **Logs to stderr** | `--print-logs` (see the hang section — often the only output you get) |
+| **Session control** | `-c`/`--continue`, `-s`/`--session <id>`, `--fork` (only with `-c` or `-s`) |
+| **Files** | `-f`/`--file <path>` (repeatable; up to 100 files, 10 MiB each) |
+| **Working directory** | `--dir <path>` |
+| **Isolation** | `--worktree=<name>` (fresh git worktree; the name must be attached with `=`) |
+| **CI hygiene** | `--archived` (creates the session archived) |
+
+`--format json` emits newline-delimited JSON events, not one document: parse line by line, and pin the CLI version before depending on the event shape.
 
 > **Never use `--agent plan` for delegation.** OpenCode's `plan` agent exists to *plan changes*, not to
 > answer questions: asked to investigate, it stops and requests permission to run its probes instead of
@@ -74,10 +81,15 @@ You **MUST** use OpenCode CLI programmatically. Do **NOT** start interactive ses
 > is the authority on what agents exist here (`build`, `plan`, `explore`, `general`, plus internal
 > `compaction`/`summary`/`title`); do not import mode names from other CLIs.
 
-There is **no** `--dangerously-skip-permissions` flag. OpenCode's CLI silently ignores
-unknown flags, so passing it fails open rather than erroring — the run proceeds with
-permissions unchanged and blocks on anything set to `ask` (e.g. `doom_loop`,
-`external_directory`). Use `--auto`.
+**Do not port `--dangerously-skip-permissions` from other CLIs.** The documented
+auto-approval flag is `--auto`, and OpenCode's CLI silently ignores unknown flags, so a
+wrong flag fails open rather than erroring: the run proceeds with permissions unchanged
+and blocks on anything set to `ask` (e.g. `doom_loop`, `external_directory`).
+`opencode run --help` is the authority on what exists here.
+
+Nobody answers prompts in a non-interactive run: permission requests are auto-denied
+unless `--auto` approves them, question-type requests are cancelled and the model
+continues on its assumptions, and other input requests fail the run.
 
 > **`-p` is `--password`, not the prompt.** The prompt is a **positional** argument. Writing
 > `opencode run -p "GOAL: ..."` (the habit from `claude -p` / `copilot -p` / `qwen -p`) feeds your
@@ -98,6 +110,13 @@ permission it cannot obtain:
 ```bash
 opencode run "GOAL: [analysis task] | SCOPE: [paths] | CONSTRAINTS: do not edit any file | OUTPUT: report only" --auto --print-logs 2>&1
 ```
+
+## Isolate the run
+
+- `--worktree=<name>` runs the session in a freshly created git worktree; the `=` matters (`--worktree fix-login "task"` treats `fix-login` as the task), and it only starts new sessions, so combining it with `-c` or `-s` errors.
+- `--archived` keeps scripted and CI sessions out of the session list and inbox, while the session still exists by ID.
+- `--dir <path>` runs in another directory without creating a worktree.
+- Local runs share one background server per user by default: parallel runs are separate sessions, not separate servers. Give each one its own worktree so they never edit the same files.
 
 ### Don't let it hang your session — watch it, don't guess a duration
 
@@ -180,6 +199,7 @@ Headless runs fail quietly more often than they fail loudly. Treat these as defa
 ## Quick prompts
 
 - **Delegate implementation**: `opencode run "GOAL: [goal] | DECISIONS: [decisions] | SCOPE: [paths] | CONSTRAINTS: [constraints] | VERIFICATION: [test_command] | OUTPUT: [format]" --auto`
+- **Isolated implementation**: `opencode run --worktree=<name> --auto "GOAL: [goal] | SCOPE: [paths] | VERIFICATION: [test_command] | OUTPUT: diff summary"`, then review the worktree diff before merging.
 - **Architectural Analysis**: `opencode run "GOAL: Analyze architecture for [concerns] | SCOPE: [paths] | CONSTRAINTS: do not edit any file | OUTPUT: architecture report" --auto --model [heavy-model] --print-logs > /tmp/oc-run.log 2>&1 &` then watch the log
 - **Investigate**: `opencode run "GOAL: Map how [feature] works | SCOPE: [paths] | CONSTRAINTS: do not edit any file | OUTPUT: concise file:line map" --auto --print-logs > /tmp/oc-run.log 2>&1 &` then watch the log
 

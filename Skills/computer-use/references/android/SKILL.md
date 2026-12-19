@@ -39,6 +39,12 @@ description: 'Android computer use for the Istar ecosystem through the android M
 - Dispositivo debe estar en `device` (no `unauthorized`) — verificar con `adb devices`.
 - `shell_exec` ejecuta comandos arbitrarios: mismo cuidado que bash en el host.
 - Emulador Android SDK (AVD) usa `emulator-5554` como serial; funciona igual que físico.
+- **Accesibilidad > píxeles**: prefiere `ui_find_element`/`ui_dump` (bounds exactos) sobre coordenadas estimadas por visión; los bounds ya están en el espacio del display actual.
+- **Rotación**: tras `rotate_device`, rehacer `screenshot` + `ui_dump` antes de tocar; las coordenadas previas quedan inválidas (el espacio de coordenadas rota con la pantalla).
+- **Esperar a que la UI cambie**: tras `tap`/`swipe`, re-consultar `ui_dump`/`screenshot` hasta ver el texto o id esperado, con timeout (5-10 s), en vez de un sleep fijo.
+- **Confirmar app**: `app_current` antes de acciones destructivas; en multi-display (DeX) `uiautomator dump` dumpea la ventana enfocada, no "el teléfono".
+- **FLAG_SECURE**: screenshot negro no significa app colgada; `ui_dump` sigue funcionando.
+- **Texto por `shell_exec`**: `adb shell input text` escapa espacios como `%s` y falla con no-ASCII; usar `input_text` del MCP (o clipboard/IME tipo ADBKeyboard), no `adb shell input text`.
 
 ## Troubleshooting
 - `unauthorized` → aceptar prompt RSA en el dispositivo; si no aparece: revocar autorizaciones USB y reconectar.

@@ -31,6 +31,8 @@ This document provides guidance on creating comprehensive evaluations for MCP se
 
 The measure of quality of an MCP server is NOT how well or comprehensively the server implements tools, but how well these implementations (input/output schemas, docstrings/descriptions, functionality) enable LLMs with no other context and access ONLY to the MCP servers to answer realistic and difficult questions.
 
+Evaluations test the whole tool surface: names, descriptions, schemas, error messages and result shapes. When a question fails because a description was ambiguous or an error was unhelpful, that is a finding about the server, not the model. If the server supports both protocol eras (`2026-07-28` and handshake-era clients), run the same questions against each era you claim to support.
+
 ## Evaluation Overview
 
 Create 10 human-readable questions requiring ONLY READ-ONLY, INDEPENDENT, NON-DESTRUCTIVE, and IDEMPOTENT operations to answer. Each question should be:

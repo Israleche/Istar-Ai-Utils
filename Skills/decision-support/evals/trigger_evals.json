@@ -1,0 +1,25 @@
+{
+  "skill": "decision-support",
+  "cases": [
+    {"query": "We're choosing between a monorepo and separate repos for the next phase. Weigh it and recommend one.", "should_trigger": true},
+    {"query": "Stress-test our plan to move auth to a hosted provider before we commit.", "should_trigger": true},
+    {"query": "Should we launch the beta next week or wait? I keep going back and forth.", "should_trigger": true},
+    {"query": "Get a second opinion from several models on this API design before I lock it in.", "should_trigger": true},
+    {"query": "Grill me on this feature idea until it's airtight.", "should_trigger": true},
+    {"query": "Write an ADR for running our own CI runners instead of the hosted ones.", "should_trigger": true},
+    {"query": "What would change your mind about going all-in on this framework?", "should_trigger": true},
+    {"query": "Run a premortem on the pricing change before we ship it.", "should_trigger": true},
+    {"query": "Score these three vendors on cost, support and lock-in, then tell me which to pick and the risk.", "should_trigger": true},
+    {"query": "We're about to sign a two-year contract with this infra provider. What are we missing?", "should_trigger": true},
+    {"query": "The build fails with a TypeScript error I don't understand. Fix it.", "should_trigger": false},
+    {"query": "Pentest the staging API and write up the vulnerabilities.", "should_trigger": false},
+    {"query": "Set up a brand-new Next.js project with ESLint, Prettier and CI.", "should_trigger": false},
+    {"query": "Migrate this repo from Jest to Vitest across 200 files.", "should_trigger": false},
+    {"query": "Review this PR diff for bugs and style.", "should_trigger": false},
+    {"query": "Profile the endpoint and cut the p99 latency.", "should_trigger": false},
+    {"query": "Design the color tokens and dark theme for our component library.", "should_trigger": false},
+    {"query": "Summarize the differences between REST and GraphQL.", "should_trigger": false},
+    {"query": "Write a README and a CHANGELOG for this package.", "should_trigger": false},
+    {"query": "Convert this CSV to JSON with a small script.", "should_trigger": false}
+  ]
+}

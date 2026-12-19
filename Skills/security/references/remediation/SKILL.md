@@ -22,6 +22,8 @@ Get the findings from wherever the scan ran:
 
 Order work by severity: critical → high → medium → low. Every Strix finding was validated with a working proof-of-concept, so do not dismiss findings as false positives without re-testing the PoC yourself.
 
+Re-check the severity against demonstrated impact before you start (a PoC that reads one record is not critical). Adjust it only with evidence from the PoC, and say why in the report.
+
 ## 2. Fix
 
 For each finding:
@@ -70,6 +72,7 @@ new_id=$(curl -sS "$BASE/scans/$scan_id/rerun" "${auth[@]}" -X POST | jq -r .sca
 Or, if the cloud scan came from a repo/PR, trigger a fresh PR review on the fix branch (`POST /pr-reviews/start`). The platform also retests a single finding directly: `POST /api/v1/vulnerabilities/{vulnerabilityId}/retest`.
 
 - Also re-run the PoC manually when it is a simple request/script — fastest signal.
+- The PoC is ground truth: if it still reproduces, the finding is open even when a fresh scan comes back clean. A scanner miss is not a fix.
 - Run the project's own test suite to make sure the fix does not break behavior.
 
 ## 4. Report

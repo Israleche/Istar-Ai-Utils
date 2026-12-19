@@ -40,29 +40,32 @@ Error messages should guide agents toward solutions with specific suggestions an
 
 Start with the sitemap to find relevant pages: `https://modelcontextprotocol.io/sitemap.xml`
 
-Then fetch specific pages with `.md` suffix for markdown format (e.g., `https://modelcontextprotocol.io/specification/draft.md`).
+Then fetch specific pages with `.md` suffix for markdown format (e.g., `https://modelcontextprotocol.io/specification/2026-07-28.md`).
 
 Key pages to review:
 - Specification overview and architecture
-- Transport mechanisms (streamable HTTP, stdio)
+- Transport mechanisms (Streamable HTTP, stdio)
 - Tool, resource, and prompt definitions
+- The current revision and its changelog: `2026-07-28` is stateless (no handshake, no session, `server/discover`, `subscriptions/listen`, multi-round-trip elicitation/sampling); handshake-era revisions (≤ `2025-11-25`) are still widely deployed
+- Authorization (OAuth 2.1, resource indicators, audience validation)
 
 #### 1.3 Study Framework Documentation
 
 **Recommended stack:**
 - **Language**: TypeScript (high-quality SDK support and good compatibility in many execution environments e.g. MCPB. Plus AI models are good at generating TypeScript code, benefiting from its broad usage, static typing and good linting tools)
-- **Transport**: Streamable HTTP for remote servers, using stateless JSON (simpler to scale and maintain, as opposed to stateful sessions and streaming responses). stdio for local servers.
+- **Transport**: Streamable HTTP for remote servers: one MCP endpoint over POST, stateless by default on `2026-07-28` (simpler to scale than sessions and long-lived streams). stdio for local servers.
+- **Entry points**: in TypeScript SDK v2, `serveStdio(() => server)` for stdio and `createMcpHandler(() => server)` for HTTP; in Python SDK v2, `MCPServer` (the class formerly named `FastMCP`) with transport options passed to `run()`.
 
 **Load framework documentation:**
 
 - **MCP Best Practices**: [📋 View Best Practices](./reference/mcp_best_practices.md) - Core guidelines
 
 **For TypeScript (recommended):**
-- **TypeScript SDK**: Use WebFetch to load `https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/README.md`
+- **TypeScript SDK**: Use WebFetch to load `https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/README.md` (v2 docs: `https://ts.sdk.modelcontextprotocol.io/v2/`)
 - [⚡ TypeScript Guide](./reference/node_mcp_server.md) - TypeScript patterns and examples
 
 **For Python:**
-- **Python SDK**: Use WebFetch to load `https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md`
+- **Python SDK**: Use WebFetch to load `https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md` (v2 docs: `https://py.sdk.modelcontextprotocol.io/`; standalone FastMCP: `https://gofastmcp.com/docs/`)
 - [🐍 Python Guide](./reference/python_mcp_server.md) - Python patterns and examples
 
 #### 1.4 Plan Your Implementation
@@ -115,6 +118,8 @@ For each tool:
 - Proper error handling with actionable messages
 - Support pagination where applicable
 - Return both text content and structured data when using modern SDKs
+- Enforce a timeout on every upstream call, and make writes idempotent (or take an idempotency key)
+- Reject unknown input fields (`additionalProperties: false`) and bound the size of every response
 
 **Annotations:**
 - `readOnlyHint`: true/false
@@ -138,11 +143,13 @@ Review for:
 
 **TypeScript:**
 - Run `npm run build` to verify compilation
-- Test with MCP Inspector: `npx @modelcontextprotocol/inspector`
+- Test with MCP Inspector: `npx @modelcontextprotocol/inspector` (UI) or `npx @modelcontextprotocol/inspector --cli node dist/index.js --method tools/list --format json` (CLI smoke test)
 
 **Python:**
 - Verify syntax: `python -m py_compile your_server.py`
-- Test with MCP Inspector
+- Test with MCP Inspector, or with the SDK's in-memory client (`Client(server)`)
+
+Exercise the failure paths too: invalid arguments, an upstream 4xx/5xx, a timeout, and an empty result. If the server logs to stdout over stdio, the protocol stream is corrupted; assert that every stdout line parses as JSON-RPC.
 
 See language-specific guides for detailed testing approaches and quality checklists.
 
@@ -202,11 +209,13 @@ Load these resources as needed during development:
 ### Core MCP Documentation (Load First)
 - **MCP Protocol**: Start with sitemap at `https://modelcontextprotocol.io/sitemap.xml`, then fetch specific pages with `.md` suffix
 - [📋 MCP Best Practices](./reference/mcp_best_practices.md) - Universal MCP guidelines including:
+  - Protocol revisions (`2026-07-28` stateless baseline vs handshake-era servers)
   - Server and tool naming conventions
-  - Response format guidelines (JSON vs Markdown)
-  - Pagination best practices
-  - Transport selection (streamable HTTP vs stdio)
-  - Security and error handling standards
+  - Tool design: strict schemas, structured output, idempotency, timeouts
+  - Response format and pagination best practices
+  - Transport selection (Streamable HTTP vs stdio)
+  - Security: OAuth 2.1 audience validation, token passthrough, tool poisoning, confused deputy
+  - Testing with the Inspector CLI, debugging methodology and error handling standards
 
 ### SDK Documentation (Load During Phase 1/2)
 - **Python SDK**: Fetch from `https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/README.md`

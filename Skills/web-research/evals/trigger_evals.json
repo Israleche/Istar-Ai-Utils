@@ -1,0 +1,26 @@
+{
+  "skill": "web-research",
+  "cases": [
+    {"query": "find the current OWASP Top 10 edition and cite the official page", "should_trigger": true},
+    {"query": "compare the pricing of the main Postgres managed providers today", "should_trigger": true},
+    {"query": "fact-check this claim about pywinpty supporting ConPTY", "should_trigger": true},
+    {"query": "scrape this JS-heavy docs site and extract the API endpoints table", "should_trigger": true},
+    {"query": "deep dive: what changed in MCP spec 2026 and where is it documented?", "should_trigger": true},
+    {"query": "busca en la web qué versiones de TeX Live hay y en qué fuentes se confirma", "should_trigger": true},
+    {"query": "gather independent sources on React Compiler stability with URLs", "should_trigger": true},
+    {"query": "is this library still maintained? check its repo, releases and issues", "should_trigger": true},
+    {"query": "research competitor landing pages and summarize what they claim", "should_trigger": true},
+    {"query": "two sources disagree on the WCAG contrast threshold, reconcile them", "should_trigger": true},
+
+    {"query": "write a README for this repo with install and usage sections", "should_trigger": false},
+    {"query": "build an MCP server that exposes a weather API as a tool", "should_trigger": false},
+    {"query": "set up the Firecrawl SDK and configure its API key", "should_trigger": false},
+    {"query": "pentest this local web app for OWASP findings", "should_trigger": false},
+    {"query": "debug why my fetch request returns 403 only on Windows", "should_trigger": false},
+    {"query": "extract the tables from this PDF into Excel", "should_trigger": false},
+    {"query": "author a new SKILL.md for our deployment workflow", "should_trigger": false},
+    {"query": "rebase my branch onto main and resolve the conflicts", "should_trigger": false},
+    {"query": "write the SQL migration for the new orders table", "should_trigger": false},
+    {"query": "draft a system prompt for our support agent", "should_trigger": false}
+  ]
+}

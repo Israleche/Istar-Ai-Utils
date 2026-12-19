@@ -1,0 +1,25 @@
+{
+  "skill": "debug-loop",
+  "cases": [
+    {"query": "The checkout total is off by one cent for some orders and I can't see why. Debug it.", "should_trigger": true},
+    {"query": "Intermittent deadlock in the job queue under load. Find the root cause.", "should_trigger": true},
+    {"query": "Tests pass on main but fail after the merge. Find which change broke them.", "should_trigger": true},
+    {"query": "This stack trace goes through four layers and makes no sense. Trace it to the real cause.", "should_trigger": true},
+    {"query": "The same request works in dev and returns 500 in prod. Figure out what differs.", "should_trigger": true},
+    {"query": "The build is buried in 40 lint and type errors. Clean them up one at a time.", "should_trigger": true},
+    {"query": "Why does parse_config sometimes return None? Add a breakpoint and inspect the state.", "should_trigger": true},
+    {"query": "It only crashes under load, never in the debugger. Build a reliable repro and catch it.", "should_trigger": true},
+    {"query": "The Windows service exits with code 1067 at startup sometimes. Diagnose it.", "should_trigger": true},
+    {"query": "Race condition in the uploader: two workers write the same file. Fix it and add a regression test.", "should_trigger": true},
+    {"query": "Build a notifications feature end to end: API, UI, tests, the works.", "should_trigger": false},
+    {"query": "Refactor the payments module and keep going until the whole suite passes.", "should_trigger": false},
+    {"query": "Migrate this project from JavaScript to TypeScript.", "should_trigger": false},
+    {"query": "Profile the API and optimize the p99 latency.", "should_trigger": false},
+    {"query": "Our bundle is 2 MB; cut it down.", "should_trigger": false},
+    {"query": "Pentest the staging API and report vulnerabilities.", "should_trigger": false},
+    {"query": "Add dependency scanning and secret detection to CI.", "should_trigger": false},
+    {"query": "Which commit last touched this line? Use git blame.", "should_trigger": false},
+    {"query": "Run a git bisect between v1.0 and HEAD just to see which commit changed the license header text.", "should_trigger": false},
+    {"query": "Review this PR diff and list what's wrong. Don't change any code.", "should_trigger": false}
+  ]
+}

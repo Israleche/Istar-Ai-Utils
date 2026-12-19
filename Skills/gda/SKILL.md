@@ -5,9 +5,24 @@ description: Drives the Godot engine from the command line with gda, an agent-fi
 
 `gda` is an agent-first CLI for the Godot engine: every operation is one command
 with structured JSON output, so you build and inspect a game without opening the
-editor. Two kinds of operation: **headless** (a one-shot `godot --headless` per
-call — scenes, scripts, exports) and **live** (against a running game via the
-`gda-daemon`).
+editor. This file is the workflow; `gda schema` is the man page.
+
+## Command index
+
+| Kind | Commands |
+| ---- | -------- |
+| Meta (no group) | `info`, `version`, `help`, `schema`, `skill` |
+| Headless | `scene`, `node`, `script`, `project`, `resource`, `export`, `shader`, `theme` |
+| Live | `daemon`, `game`, `diag`, `logger`, `perf`, `input`, `screen` |
+
+## Headless vs live
+
+| Mode | What runs | Requires | Use for |
+| ---- | --------- | -------- | ------- |
+| Headless | a one-shot `godot --headless` per call | Godot 4.4+, all platforms | authoring and inspecting the project: scenes, nodes, scripts, resources, shaders, themes, project settings and analysis, exports |
+| Live | your running game, driven through `gda-daemon` | Godot 4.6+, macOS/Linux; a `--windowed` session for captures | runtime scene tree, input injection, viewport captures, performance counters, runtime logs and errors |
+
+Live operations are documented in `references/live-operations.md`.
 
 ## Grammar
 
@@ -16,58 +31,47 @@ gda <group> <command> [options] --json
 ```
 
 Exactly one JSON result is printed to **stdout**; all engine noise (warnings,
-progress, the engine banner) goes to **stderr**. Read stdout, ignore stderr unless
-debugging. `info` / `version` / `help` / `schema` / `skill` are top-level meta
-commands (no group). Always pass `--json` and read the single result object; run
-`gda --help` or `gda schema` to discover the full command surface.
+progress, the engine banner) goes to **stderr** — read stdout, ignore stderr
+unless debugging. Always pass `--json`: it selects the channel for BOTH outcomes.
 
 ## Setup
 
 - **Engine** — set `GDA_GODOT` to your Godot binary (or pass `--godot PATH`).
 - **Project** — resolved by `--project DIR` → `$GDA_PROJECT` → the current
-  directory; the directory must contain `project.godot`. Resolving a project runs
-  that project's autoloads at engine startup.
-- **Projectless** — file-path-only operations run with no project; they resolve
+  directory; it must contain `project.godot`. Resolving a project runs its
+  autoloads at engine startup.
+- **Projectless** — file-path-only operations run with no project and resolve
   filesystem paths but not `res://`. Meta commands never *inherit* a project
-  (`$GDA_PROJECT`/cwd is ignored, so an invalid one cannot break them); `gda
-  info` still accepts an explicit `--project`, validated as anywhere else, while
-  the other meta commands take none.
-- **Provenance** — `gda --version --json` reports which `gda` is running: its
-  version, the executable and interpreter paths, `package_path` (the directory the
-  running code was imported from), `install_kind` (`wheel`, `editable`, or
-  `unknown` when the install metadata cannot be read — gda will not guess), and,
-  for an editable install, the `source` checkout with its Git `revision` and
-  `dirty` flag. No Godot is spawned, so it also works where an engine spawn
-  fails. Run it first in a long session and keep the output: an editable install
-  can change revision under you mid-run, so this is what ties your results to the
-  code that produced them. Bare `gda --version` stays one human-readable line.
-- **User data (headless runs)** — each headless run's engine log goes to a private
-  temporary file, so a read-only Godot application-data directory is not fatal and
-  concurrent runs never contend. Run ANY script that writes `user://` — a save, a
-  settings file, a test suite's fixtures — under a root of your own:
-  `gda --user-data-root DIR script run res://tests/all.gd --json`. The option is
-  GLOBAL, so it comes before the group, and `$GDA_USER_DATA_ROOT` is the same
-  switch; both place the log and `user://` under `DIR`, and a target `gda` cannot
-  create is refused as `user_data_unwritable` before the engine starts. A
-  successful `script run` reports what it actually got: `engine_data_path` (the
-  directory the engine resolved `user://` beneath) always, plus `user_data_root`
-  and `log_file` when you gave a root — the one case in which the log survives the
-  run, so read it there rather than hunting for it. Check those before you read a
-  failed save as a game bug; a FAILURE envelope (`--strict`, a timeout) does not
-  carry them. Two limits: Godot reads the **export templates** from that same
-  directory, so a `release`/`debug` `export run` under it reports none installed
-  unless you put templates there — the `export_templates_missing` failure then names
-  both directories and carries them as `evidence.templates_root_checked` /
-  `evidence.templates_root_host`, and that second key is how you tell "hidden by the
-  redirect" (drop it, or use `--mode pack`, which needs no templates) from "not
-  installed anywhere" (install them); and Engine sessions are unaffected either way —
-  the daemon owns their log.
+  (`$GDA_PROJECT`/cwd is ignored, so an invalid one cannot break them);
+  `gda info` still accepts an explicit `--project`, the other meta commands
+  take none.
+- **Provenance** — `gda --version --json` reports which gda is running: version,
+  executable and interpreter paths, `package_path`, `install_kind` (`wheel`,
+  `editable`, or `unknown` when the install metadata cannot be read), and for an
+  editable install the `source` checkout with Git `revision` and `dirty`. No
+  Godot is spawned, so it works where an engine spawn fails. Run it first in a
+  long session and keep it: an editable install can change revision under you
+  mid-run, and this is what ties results to the code that produced them. Bare
+  `gda --version` stays one human-readable line.
+- **User data** — each headless run's engine log goes to a private temporary
+  file, so a read-only Godot application-data directory is not fatal and
+  concurrent runs never contend. Run ANY script that writes `user://` under a
+  root of your own: the GLOBAL `--user-data-root DIR` (it comes before the
+  group) or `$GDA_USER_DATA_ROOT`. An unwritable target is refused as
+  `user_data_unwritable` before the engine starts. A successful `script run`
+  then reports `engine_data_path` (always) plus `user_data_root` and `log_file`
+  (the one case the log survives the run). Godot also reads **export templates**
+  from that directory: under a redirect, a `release`/`debug` export reports none
+  installed unless you put templates there — the `export_templates_missing`
+  failure names both directories and carries them as
+  `evidence.templates_root_checked` / `evidence.templates_root_host`, which is
+  how you tell "hidden by the redirect" (drop it, or use `--mode pack`, which
+  needs no templates) from "not installed anywhere" (install them). Engine
+  sessions are unaffected: the daemon owns their log.
 
 ## Structured output & errors
 
-Always pass `--json`. It selects the channel for BOTH outcomes: without it a
-failure prints as human-readable lines instead of the envelope. A success is the
-operation's result object. A failure is
+A success is the operation's result object. A failure is
 
 ```json
 {"error": {"category": "...", "code": "...", "message": "..."}}
@@ -77,248 +81,243 @@ Branch on the stable `category`/`code` and the **exit code**, never on prose:
 
 | Exit | Meaning |
 | ---- | ------- |
-| `0`   | success |
-| `2`   | gda could not resolve what you asked for: `unknown_command`, `unknown_option` |
+| `0` | success (but see "exit 0 is not always a pass" below) |
+| `2` | gda could not resolve what you asked for: `unknown_command`, `unknown_option` |
 | `127` | environment unusable: `binary_not_found`, `user_data_unwritable`, `live_unsupported_platform`, `live_windowed_unavailable`, `live_windowed_permission_denied`, `harness_install_permission_denied` |
-| `124` | engine timed out: `launch_timeout` — gda ended a run that had not returned (read it as below) |
-| `3`   | engine version too old |
-| `4`   | operation-reported failure |
-| `5`   | could not parse the engine's output |
-| `6`   | live operation failed (e.g. `daemon_not_running`) |
+| `124` | engine timed out: `launch_timeout` |
+| `3` | engine version too old |
+| `4` | operation-reported failure |
+| `5` | could not parse the engine's output |
+| `6` | live operation failed (e.g. `daemon_not_running`) |
 
-**Reading a `124`.** The `environment` category describes how the run ENDED, not the
-host. Read the captured partial output in `diagnostics` for how far the run got, then
-raise the ceiling with `--timeout` where the command exposes one; where it does not the
-ceiling is gda's own, so reduce the work or give the machine more headroom. Suspect the
-binary or the machine only when the capture shows the engine never started. Any engine
-error inside that capture is advisory — the verdict is the timeout.
+**Reading a `124`.** It describes how the run ENDED, not the host: read the
+captured partial output in `diagnostics` for how far it got, then raise the
+ceiling with `--timeout` where the command exposes one. Any engine error inside
+that capture is advisory; the verdict is the timeout.
 
-A command or option gda does not recognize is reported the same way — an
-`unknown_command` / `unknown_option` envelope at exit `2` — and when gda recognizes
-the mistake the envelope carries a `hint` naming the invocation to run instead
-(`{"error": {"code": "unknown_command", "hint": "gda scene get", …}}`). Re-issue the
-`hint`; when there is none, `gda schema` lists every command and
-`gda help <command>` describes one.
+**Evidence.** A failure that computed evidence carries it as DATA under the
+envelope's optional `evidence` key (omitted, never null, when none was
+computed): `elapsed_seconds` and `termination_phase` (`launched` = the engine
+wrote nothing at all, suspect the binary or host; `output_seen` = alive but
+unfinished, raise the ceiling; `aborted_on_error`), `timeout_seconds` on the
+timeout verdict only, `exit_status` (the CHILD's, not gda's) on the
+`script run --strict` failure `script_failed`, and `script_errors` on the `script run` failures
+that parse stderr. Each `script_errors` entry is `{kind, message, path, line}`
+(path/line null where the engine named neither). The list has three states:
+absent = this failure does not parse stderr (read `diagnostics`); `[]` =
+parsed and recognized nothing; non-empty = what it recognized.
 
-A failure that computed evidence also carries it as DATA, under the envelope's
-optional `evidence` key — omitted, never null, on the failures that computed none.
-Read it instead of parsing the message: `elapsed_seconds` / `termination_phase`
-(`launched` = the engine wrote nothing at all, so suspect the binary or the host;
-`output_seen` = it was alive and did not finish, so raise the ceiling;
-`aborted_on_error`) on a run gda ended, plus `timeout_seconds` — the reached
-ceiling — on the timeout verdict only (an abort stopped short of its ceiling, so
-it omits the field; your own `--timeout` stays in the message), `exit_status`
-(the CHILD's, not gda's exit code) on `script run --strict`'s `script_failed`,
-and `script_errors` on the `script run` failures that parse the run's stderr —
-the never-ran verdicts, `--strict`'s `script_failed`, and both runs gda ended. Under a `launch_timeout` those errors
-stay ADVISORY — the verdict is the timeout, so branch on `code` and read
-`evidence` for the cause.
+**Exit 0 is not always a pass.** `script validate` carries its verdict inside a
+success envelope: read the aggregate `valid` (false as soon as one script
+fails), then each entry under `scripts` (`path`, `valid`, `error_string`,
+`diagnostics`). It also names `project_root`: a verdict full of missing-`res://`
+errors (plus the type errors derived from them) usually means the wrong
+project, not a broken script; `null` means no project was resolved at all.
+Validate the whole set you changed in ONE call
+(`gda script validate a.gd b.gd c.gd --json` uses a single engine launch;
+`--all` covers the project).
 
-Each `script_errors` entry is a `{kind, message, path, line}` record — the same
-four keys, always present, that a successful `script run` reports as
-`diagnostics`; `path` and `line` are `null` where the engine named neither, which
-is the normal case for a load error. The list itself has three states worth
-telling apart: absent means this failure's channel does not parse stderr at all,
-so read `diagnostics`; `[]` means it parsed and recognized nothing, which is
-itself a finding; a non-empty list is what it recognized.
-
-Some commands carry a verdict inside a successful result. For
-`gda script validate --json`, read the result's `valid` field: it is the AGGREGATE
-verdict over every script the call validated, `false` as soon as one of them fails.
-Each script's own verdict is an entry under `scripts` (`path`, `valid`,
-`error_string`, `diagnostics`). A script that does not compile exits `0` with no
-top-level `error`, so do not treat exit `0` or the absence of an Error envelope as a
-pass for this command. Validate the whole set you changed in ONE call —
-`gda script validate a.gd b.gd c.gd --json` uses a single engine launch, and
-`--all` validates every script in the project. Check the result's `project_root`
-before you act on a `valid=false`: it names the project the scripts were compiled
-against, and a verdict full of missing-`res://` errors (plus the type errors derived
-from them) usually means the wrong project, not a broken script — `null` means no
-project was resolved at all. Pass `--project` for the project that owns the files
-and re-read the verdict. gda refuses up front, with `target_outside_project`, when
-the resolved project plainly does not own a path — outside its tree, or claimed by
-a nested `project.godot`, and with no project resolved too (`script run` and
-`resource import` refuse the same way). It names the owner it found
-(`evidence.owning_project`) but never switches to it, and the message states the
-whole re-issue: `--project <owner>` AND the target respelled relative to that
-owner — a relative path anchors at the project, so your original spelling would
-not be found under the new one. `--all` needs no such check: every project-wide listing
-(`script list`, `scene list`, `script validate --all`, `project` analysis) walks the
-`res://` tree with the engine's own skip rule, declining the engine cache, a directory
-holding a nested `project.godot`, and one holding a `.gdignore` (hidden and dot-prefixed
-directories gda still enumerates, unlike the engine). So `--all` reports only
-what the resolved project owns; to work on a nested project's files, run with
-`--project <that project>`.
+**Re-issuing.** `unknown_command`/`unknown_option` (exit `2`) may carry a
+`hint` naming the invocation to run instead. When a target is refused as
+`target_outside_project`, gda names the owner it found
+(`evidence.owning_project`) but never switches to it: re-issue with
+`--project <owner>` AND the target respelled relative to it (a relative path
+anchors at the project, so the original spelling would not be found under the
+new one).
+Project-wide listings (`script list`, `scene list`, `script validate --all`,
+`project` analysis) walk `res://` with the engine's skip rule, so `--all`
+reports only what the resolved project owns.
 
 ## Discovery
 
-- `gda --help` — every group.
-- `gda <group> --help` — a group's commands.
-- `gda help <group> <command>` — the same help from the command form; with `--json` it
-  comes back as `{command, text}`.
-- `gda <group> <command> --schema` — one command's input/output/error JSON Schema
-  (no Godot spawned), plus `argv`: how each parameter is written on a command line
-  (`kind` positional or option, its `position` or `--option` spelling, whether it is
-  `required`, a valueless `flag`, `multiple` — repeat it per value — or a
-  `json_value` — one token carrying the value's JSON). Build the command line from
-  `argv`; `input_property` links each binding to the input property it fills.
-- `gda schema` — the **whole** surface as one JSON manifest, `argv` included.
-- `gda version --json` — which `gda` is installed and where from; `gda info` — the
-  engine's version.
+- `gda --help` (every group), `gda <group> --help` (a group's commands),
+  `gda help <group> <command>` (the command form; with `--json` it returns
+  `{command, text}`).
+- `gda <group> <command> --schema` — one command's input/output/error JSON
+  Schema (no Godot spawned), plus `argv`: how each parameter is written on a
+  command line (`kind` positional or option, its `position` or `--option`
+  spelling, `required`, a valueless `flag`, `multiple` (repeat per value), or a
+  `json_value` (one token carrying the value's JSON)). Build the command line
+  from `argv`; `input_property` links each binding to the input property it
+  fills.
+- `gda schema` — the whole surface as one JSON manifest, `argv` included.
+- `gda version --json` (which gda) and `gda info` (the engine's version).
 
-**`--json` placement.** Every parser takes it: `gda --json <group> <command>`,
-`gda <group> --json <command>` and `gda <group> <command> --json` mean the same thing — a `--json`
-written before the command applies to the command it invokes — so any spelling works, as do several
-at once. `gda schema --json` is accepted too, and idempotent: the manifest is already JSON. Two
-limits: the `--help` FLAG always renders TEXT (`gda --json --help` returns the same help, never
-JSON — use `gda help <command> --json` for a structured payload), and the flag is not a command, so
-`gda <group> --json` and a bare `gda --json` with no command are both the usage error
+`--json` placement: it may be written before the group, before the command or
+after it, and all spellings are equivalent (several at once too); the flag is
+also accepted by `gda schema --json`, where it is idempotent because the
+manifest is already JSON. Two limits:
+the `--help` FLAG always renders TEXT (use `gda help <command> --json` for a
+structured payload), and a bare `gda --json` with no command is the usage error
 `Missing command.` (exit `2`).
 
-## Headless commands (Godot 4.4+, all platforms)
+## Headless commands
 
 | Group | Commands |
 | ----- | -------- |
-| `scene` | `create`, `get`, `list`, `get-exports`, `delete`, `validate`, `preflight` (`.tscn` files; `validate` is the STATIC verdict `get` does not give — a scene loads fine with its script and texture missing, so check dependencies resolve and attached scripts compile before trusting it; invalid exits 0 with `valid: false` plus one problem per problem file — COMPOSED over the sub-scenes it references — normally the ones it instances, but a reference is followed when its path ends in `.tscn`/`.scn` OR its `[ext_resource]` line declares `type="PackedScene"`, a union because Godot loads every `[ext_resource]` whatever it is called while `ResourceSaver` will put a PackedScene in a plain `.res` (one saved under a non-scene extension AND declared as something else stays outside) — so a parent whose child is broken is invalid too and every problem carries `scene`, the file it was found in, in the same canonical spelling as the result's `path` (read its `path`/`nodes` against THAT file); three kinds of edge are reported instead of followed — `cyclic_instance` for a cycle, `unreadable_sub_scene` for a scene that loads but carries no `[gd_scene]` text to walk (a binary `.scn`, or a PackedScene in a `.res`), and `instance_depth_exceeded` for a scene no route reaches within 16 levels of sub-scenes; the last two say that subtree is UNCHECKED, not sound (validate it directly, or re-save it as `.tscn`, for its own verdict), and the depth bound is on the shortest route so the verdict does not depend on declaration order, and it covers gda's walk only, not the engine's own load of the chain; staged: unresolved dependencies suppress the script compile/binding pass, so repair them and rerun for the rest. `preflight` is the DYNAMIC one: it boots the scene headless, waits for `_ready`, and reports `status` (`ready`/`not_ready`/`timeout`) plus the script errors seen during startup — read `started`; a `timeout` verdict also carries `elapsed_seconds` and `timeout_seconds` (the `--timeout` it reached), the same evidence pair the `launch_timeout` envelope gives elsewhere — it names the consumed ceiling, not the cause: a stuck scene and a healthy one whose `--frames` window outruns the same ceiling read alike, so pick a larger `--timeout` or fewer `--frames` from what the scene should do, and rerun — both keys are on that verdict only and omitted from every other. Passing `validate` is not "it works": check both) |
-| `node` | `add`, `get`, `list`, `set`, `remove`, `duplicate`, `move`, `connect-signal`, `disconnect-signal` (nodes within a scene) |
-| `script` | `create`, `get`, `list`, `set`, `delete`, `attach`, `validate`, `run` (`.gd` files; `validate` takes SEVERAL paths at once — one engine launch for the whole batch, one aggregate `valid` plus a per-file entry under `scripts` — or `--all` for every script in the project; `run` executes a project script one-shot (address it project-relative or as `res://` — the two portable forms, which `script validate` takes too; `run` alone refuses absolute paths) and passes its `exit_status`/`stdout`/`stderr` through — `stdout` above 64 KiB is truncated to its leading bytes with the COMPLETE stream spilled to the file named in `stdout_file` (`stdout_bytes`/`stdout_truncated` disclose it; a spill gda cannot write is the typed `stdout_spill_failed`, never an unbounded result), and a non-zero `quit()` is still success, so read `exit_status`, or pass `--strict` to get a `script_failed` failure (exit 4) whose `diagnostics` carries the script's own stdout and stderr; a script that never ran — missing, or a failed parse/compile — always fails; `--timeout <s>` sets the ceiling (default 120) and a run that reaches it fails with `launch_timeout` carrying the captured partial output, the elapsed seconds and a termination phase; add `--completion-marker <line>` naming a line your script prints when its work is done — a caller-declared liveness contract, not a death detector: gda ends the run once it observes a recognized error attributable to the entry script, no marker line yet, and then silence on both streams — `script_aborted` (exit 4) with the captured error, in seconds rather than at the ceiling; declaring the marker asserts the script keeps printing until that line, so have it print progress during quiet stretches longer than ~3s, or omit the marker; a script that writes `user://` belongs under `gda --user-data-root DIR script run …` (see Setup) — the result then names `user_data_root` and `log_file` beside the always-present `engine_data_path`) |
-| `project` | `info`, `get`, `set`, `list`, `add-autoload`, `remove-autoload`, `add-input-action`, `remove-input-action`, `find-references`, `dependencies`, `find-unused-resources`, `statistics` (a WRITE saves through the engine, which reserializes the whole `project.godot`: it deletes explicit lines whose value equals the engine default, adds or rewrites `application/config/features`, and reorders the sections. gda restores the deleted lines and reports `added_settings`, `rewritten_settings`, `restored_settings` and `sections_reordered` on every write result — read them when the file is tracked, and expect the section order to be the engine's) |
-| `resource` | `create`, `get`, `set`, `delete`, `uid`, `import` (`.tres` files and project assets; `import` ensures importable assets — PNGs and other files the engine imports — are in the project cache: clean-worktree loading; a script needs no import and reports `not_importable`) |
-| `export` | `list`, `get`, `run` (export a preset by name; `--mode` release/debug/pack; `get` also reports `templates_root`, the export-templates directory it checked, and `templates_root_host`, set when a `--user-data-root` redirect hid templates installed on the host) |
+| `scene` | `create`, `get`, `list`, `get-exports`, `delete`, `validate`, `preflight` |
+| `node` | `add`, `get`, `list`, `set`, `remove`, `duplicate`, `move`, `connect-signal`, `disconnect-signal` |
+| `script` | `create`, `get`, `list`, `set`, `delete`, `attach`, `validate`, `run` |
+| `project` | `info`, `get`, `set`, `list`, `add-autoload`, `remove-autoload`, `add-input-action`, `remove-input-action`, `find-references`, `dependencies`, `find-unused-resources`, `statistics` |
+| `resource` | `create`, `get`, `set`, `delete`, `uid`, `import` |
+| `export` | `list`, `get`, `run` |
 | `shader` | `create`, `get`, `set` (`.gdshader` files) |
 | `theme` | `create` (a loadable `.tres` Theme) |
 
-Every headless reply carries its floats at full binary64 precision, so a value read back through `node get`, `scene get-exports`, `project get`/`project list`, `resource get`, or the echo of a `set` is the exact number the project holds — `1e-300` reads back as `1e-300`, not `0.0`; the one residual belongs to the ENGINE's writer — a negative zero reads back as `0.0` (#771). The `--value` string you send IN is coerced by the engine's own parser, and gda refuses what that parser would destroy: a literal it reads as `0.0` when you did not write zero, or as `NaN` at all, fails with `uncoercible_value` (exit 4, target untouched) instead of writing a number you never sent — `2.2250738585072014e-308` and `5e-324`, and also `0.000000000000000001`, whose 18 leading zeros fill the parser's whole mantissa window (`1e-18` is exact). The rule follows the LITERAL, not the property type, so a number inside a Dictionary or Array `--value` is refused the same way and names the offending literal: `--value '{"a": 1e-320}'` fails, `--value '{"a": 1e-18}'` stores exactly. Only real JSON numbers are read — a numeric-looking STRING value (`{"a": "1e-320"}`) and a numeric-looking KEY (`{"1e-320": 1.0}`) are stored unchanged (#805). So spell a small or many-digit value in SCIENTIFIC notation carrying only the digits it needs: that also avoids the low-digit loss the parser inflicts on a full-precision literal between `1e-4` and `1e-2`, which is disclosed rather than refused (#772). Read the `set` echo when the exact bits matter.
+What the checks mean:
 
-## Live operations (via the daemon; Godot 4.6+, macOS/Linux)
- command surface for live operations: `references/live-operations.md`
-(daemon lifecycle, runtime scene tree, diagnostics, logger, performance, input, capture, node addressing and structured logging).
+- `scene validate` is the STATIC verdict `scene get` does not give (a scene
+  loads fine with its script and texture missing): it checks that dependencies
+  resolve and attached scripts compile, composed over referenced sub-scenes,
+  and reports one problem per problem file with the `scene` each was found in.
+  `scene preflight` is the DYNAMIC one: it boots the scene headless, waits for
+  `_ready`, and reports `status` (`ready`/`not_ready`/`timeout`) plus startup
+  script errors. Passing one is not "it works": check both.
+- `script run` executes a project script one-shot (project-relative or
+  `res://`; absolute paths are refused) and passes `exit_status`/`stdout`/
+  `stderr` through. A non-zero `quit()` is still success: read `exit_status`, or
+  pass `--strict` to get a `script_failed` failure. `--timeout` (default 120 s)
+  and `--completion-marker <line>` bound the run.
+- A `project` WRITE saves through the engine, which reserializes
+  `project.godot`; gda reports `added_settings`, `rewritten_settings`,
+  `restored_settings` and `sections_reordered` on every write result.
+- `resource import` puts importable assets in the project cache; a script needs
+  no import (`not_importable`).
+- `export run --mode release|debug|pack` maps to Godot's `--export-release` /
+  `--export-debug` / `--export-pack`; `pack` needs no export templates.
+
+Deep per-command semantics (scene composition edges, script streams,
+project-write details, number fidelity): `references/headless-commands.md`.
 
 ## Worked example
 
-Headless: build and export a scene.
+Headless: build a scene and export.
 
 ```bash
-export GDA_GODOT="/path/to/Godot"
+export GDA_GODOT="/path/to/Godot"   # pwsh: $env:GDA_GODOT = "<path-to-Godot.exe>"
 gda scene create game/main.tscn --root-type Node2D --project game --json
-gda node add  game/main.tscn --type Sprite2D --name Hero --project game --json
-gda node set  game/main.tscn --node Hero --property position --value "100,50" --project game --json
-gda export run --preset "Linux/X11" --output "$PWD/game/build/game.zip" --project game --json  # --preset: a name from 'gda export list'
+gda node add game/main.tscn --type Sprite2D --name Hero --project game --json
+gda node set game/main.tscn --node Hero --property position --value "100,50" --project game --json
+gda export run --preset "Linux/X11" --output "$PWD/game/build/game.zip" --project game --json  # preset from 'gda export list'
 ```
 
 Live: observe the running game, then tear down.
 
 ```bash
-gda daemon start --project game --json     # the session launches on the first op that needs one
-gda game tree --project game --json        # the runtime scene tree, after _ready
+gda daemon start --project game --json   # the session launches on the first op that needs one
+gda game tree --project game --json      # the runtime scene tree, after _ready
 gda daemon stop --project game --json
 ```
 
 ## Scene authoring
 
-Wiring a functional scene means binding scripts, authoring Resources, and setting
-typed properties. Reach for the right command — the generic `node set` does **not**
-cover scripts, and Resource-typed fields take a `res://` path, not a coerced literal.
+Wiring a functional scene means binding scripts, authoring Resources, and
+setting typed properties.
 
-For `Control` layout, `node set --property position --value "x,y"` is supported on
+**Control layout.** `node set --property position --value "x,y"` is supported on
 free-positioned Controls: gda writes the underlying `offset_left`, `offset_top`,
-`offset_right`, and `offset_bottom` while preserving the current size. Direct
-children of a `Container` are layout-managed; use those offset properties
-explicitly instead. Live `game set --property position` mirrors this policy, while
-`game rect` remains a read-only rendered-geometry query.
+`offset_right` and `offset_bottom` while preserving the current size. Direct
+children of a `Container` are layout-managed: use those offset properties
+explicitly instead. Live `game set --property position` mirrors this policy,
+while `game rect` remains a read-only rendered-geometry query.
 
 `scene create` with a `Control-derived` `--root-type` writes a root with zero
-anchors and zero offsets, so it does not fill the viewport. A root class with
-no intrinsic minimum size (plain `Control`, `Panel`, an empty container)
-renders as a zero-size rect at the origin; a class with an intrinsic minimum
-(e.g. `Button`, `Label`) renders at that minimum instead — still not the
-viewport. Container minimum sizes can keep descendants visible and mask a
-zero-size root until `game rect` reports the root, and its child layers, at
-their true (possibly zero) size. Fix it by setting the root's `anchor_right`
-and `anchor_bottom` to `1` with `node set` (offsets stay `0`); confirm with
-`game rect`.
+anchors and zero offsets, so it does not fill the viewport: a class with no
+intrinsic minimum size (plain `Control`, `Panel`, an empty container) renders
+as a zero-size rect at the origin, one with a minimum (`Button`, `Label`)
+renders at that minimum. Container minimum sizes can
+mask a zero-size root until `game rect` reports the true size. Fix it by setting
+the root's `anchor_right` and `anchor_bottom` to `1` with `node set` (offsets
+stay `0`); confirm with `game rect`.
 
-**Attach a script — `script attach`, never `node set --property script`.**
-`script attach` is the one authoritative way to bind a `.gd` script to a node: it
-verifies the script compiles, checks its base type against the node, and reports any
-script it displaced. Setting the `script` property with `node set` is refused with an
-actionable `use_script_attach` error that points you back here.
-Create any assets a script `preload("res://...")` references before attaching that
-script; missing preload targets fail as `missing_dependency` and name the missing path.
+**Attach a script with `script attach`, never `node set --property script`.** It
+is the one authoritative way to bind a `.gd` script to a node: it verifies the
+script compiles, checks its base type against the node, and reports any script
+it displaced. `node set` on `script` is refused with an actionable
+`use_script_attach` error. Create any asset a script `preload("res://...")`
+references before attaching it; a missing target fails as `missing_dependency`
+and names the missing path.
 
 ```bash
 gda script attach game/main.tscn --node Player --script res://player.gd --project game --json
 ```
 
-**Author and populate a Resource — `resource create` / `resource set`.**
-Create a `.tres` (a built-in type, or a project-local `class_name` — resolved without
-opening the editor), then set its properties with the same `--value` coercion below:
+**Author and populate a Resource** with `resource create` / `resource set` (a
+built-in type, or a project-local `class_name` resolved without opening the
+editor):
 
 ```bash
 gda resource create res://shapes/box.tres --type RectangleShape2D --project game --json
 gda resource set    res://shapes/box.tres --property size --value "32,64" --project game --json
 ```
 
-**Assign a Resource to an Object-typed property — `--value res://….tres`.**
-For a property that expects a Resource (sub)class — e.g. a `CollisionShape2D`'s
-`shape` — pass the `.tres` path as `--value` to `node set` (or `resource set`). The
-path is loaded, type-checked against the property's expected class, and stored as an
-external `ext_resource` (not inlined). Pass `--project` so `res://` resolves:
+**Assign a Resource to an Object-typed property** (e.g. a `CollisionShape2D`'s
+`shape`) by passing the `.tres` path as `--value` (pass `--project` so `res://`
+resolves). It is loaded, type-checked
+against the property's expected class, and stored as an external `ext_resource`,
+not inlined:
 
 ```bash
 gda node set game/main.tscn --node Col --property shape --value res://shapes/box.tres --project game --json
 ```
 
-Its failures are distinct structured codes, never `uncoercible_value`: a non-`res://`
-value → `expected_resource_path`; a path that is not a Resource → `not_a_resource`; a
-type mismatch → `resource_type_mismatch`; a `class_name`-typed target (not yet
-supported) → `unsupported_property_type`.
+Its failures are distinct structured codes, never `uncoercible_value`: a
+non-`res://` value → `expected_resource_path`; a path that is not a Resource →
+`not_a_resource`; a type mismatch → `resource_type_mismatch`; a
+`class_name`-typed target (not yet supported) → `unsupported_property_type`.
 
 ### `--value` string forms
 
-`--value` is a **string** coerced to the property's declared Godot type. The accepted
-forms — several of which are not obvious from `--help`:
+`--value` is a **string** coerced to the property's declared Godot type. The
+forms are shared by `node set`, `resource set`, `project set` and live
+`game set`; the `res://` Resource assignment is headless-only (`node set` /
+`resource set`).
 
-- `bool` — `true` / `false` (case-insensitive).
-- `int` / `float` — a numeric literal (`7`, `-3`, `1.5`).
-- `String` / `StringName` — the string, verbatim.
-- `Vector2` / `Vector2i` — **comma-separated** components: `--value "48,72"` →
-  `Vector2(48, 72)`. A JSON array (`"[48,72]"`) or a constructor literal
-  (`"Vector2(48,72)"`) is **rejected** (`uncoercible_value`).
-- `Color` — `#rrggbb` / `#rrggbbaa`, or 3–4 **comma-separated** floats in 0..1:
-  `--value "0.2,0.6,1,1"`.
-- `Dictionary` — a JSON object string: `--value '{"wine":2}'`. In Dictionary/Array
-  JSON values, JSON integer literals stay int and JSON float literals stay float;
-  typed containers assign entries through their declared container type. A JSON number
-  the engine's parser would destroy is refused, exactly as a scalar `--value` is (see
-  the number-fidelity note above); a numeric-looking string value or key is not.
-- `Array` — a JSON array string: `--value '["wine","key"]'`. The same JSON
-  integer/float preservation and number-fidelity rules apply to array elements.
-- An **Object-typed** (Resource) property — a `res://….tres` path, as above.
+| Type | Accepted form |
+| ---- | ------------- |
+| `bool` | `true` / `false` (case-insensitive) |
+| `int` / `float` | a numeric literal (`7`, `-3`, `1.5`) |
+| `String` / `StringName` | the string, verbatim |
+| `Vector2` / `Vector2i` | comma-separated components: `"48,72"` → `Vector2(48, 72)`; a JSON array (`"[48,72]"`) or a constructor literal (`"Vector2(48,72)"`) is rejected |
+| `Color` | `#rrggbb` / `#rrggbbaa`, or 3–4 comma-separated floats in 0..1 (`0.2,0.6,1,1`) |
+| `Dictionary` | a JSON object string: `'{"wine":2}'` |
+| `Array` | a JSON array string: `'["wine","key"]'` |
+| Object-typed (Resource) | a `res://….tres` path (headless only) |
 
-Whitespace is trimmed for the numeric forms — `bool`, `int` / `float`, the
-`Vector2` / `Vector2i` components, and `Color` (hex or list) — but **not** for
-`String` / `StringName` (taken verbatim) or the `res://` path (matched literally, so a
-leading space fails as `expected_resource_path`). The value-typed forms are shared by
-`node set`, `resource set`, `project set`, and live `game set`; the `res://` Resource
-assignment is headless-only (`node set` / `resource set`). For live `game get` /
-`game set`, an explicitly named attached-script variable is addressable after storage
-properties are checked; unfiltered `game get` still lists only storage properties.
-Inspect live `game set --json` results' `verified` field: `true` means the observed
-read-back value equals the coerced requested value, while `false` means the set
-completed but the value read back differently. Treat `verified:false` as a diagnostic
-signal for getter-only/no-op variables or edge-triggered/self-consuming controls; use a
-domain-specific follow-up `game get` when the side effect matters.
+Whitespace is trimmed for the numeric forms (bool, int/float, Vector components,
+Color) but **not** for `String`/`StringName` (verbatim) or the `res://` path
+(matched literally, so a leading space fails as `expected_resource_path`). In
+Dictionary/Array JSON, integer literals stay int and float literals stay float;
+typed containers assign entries through their declared container type. A number
+the engine's parser would destroy is refused (`uncoercible_value`) rather than
+written wrong, and the rule follows the literal, not the property type. Numbers
+read back at full binary64 precision (the one residual: a negative zero the
+engine wrote reads back as `0.0`).
+
+For live `game get` / `game set`, an attached script's variable is addressable
+after storage properties (an unfiltered `game get` lists only storage
+properties).
+Inspect `game set --json` results' `verified` field: `true` means the read-back
+equals the coerced request; `false` means the set completed but read back
+differently — a diagnostic for getter-only/no-op variables or
+edge-triggered/self-consuming controls. Use a domain-specific follow-up
+`game get` when the side effect matters.
 
 ## Tips
 
 - Node paths are relative to the scene root; `.` is the root itself.
-- `--value` is coerced to the property's declared Godot type — the same coercion
-  for `node set`, `resource set`, `project set`, and live `game set`.
-- Create preloaded assets before attaching scripts that reference them; a missing
-  `preload("res://...")` target is reported as `missing_dependency`.
 - For large or scripted input, pass one JSON object with `--params-json '{...}'`
   (or `--params-json -` to read it from stdin) instead of individual flags.
 - Live ops with no daemon report `daemon_not_running` (exit `6`) and name the
-  remedy — start the daemon and retry.
+  remedy.
+- Write GDScript to the project's style guide: tabs, snake_case files,
+  functions and variables, PascalCase `class_name` and node names,
+  CONSTANT_CASE constants, past-tense signal names, lines ≤100 characters.
 
+## Provenance
+
+gda's surface changes with its version: when this file and the tool disagree,
+`gda schema` wins. Godot-side facts here (headless and export flags, `.tscn`
+structure, GDScript style) were checked against docs.godotengine.org in
+December 2026; the Godot version floors (4.4+ headless, 4.6+ live) come from
+gda's own reporting.

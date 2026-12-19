@@ -22,6 +22,7 @@ Ask (or read from the repo) and write the answers down before scanning:
 - **Source** — one repo, a monorepo, several services? Which languages/frameworks?
 - **Running environments** — is there a staging deployment? A public production site? A local dev server only?
 - **APIs** — REST, GraphQL, gRPC? Is there an OpenAPI/GraphQL schema?
+- **AI/LLM features** — chat, RAG over private documents, agents with tool access? They are a testable surface too (LLM Top 10).
 - **Authentication** — can you get two test accounts in different tenants? Most high-impact bugs need them.
 - **Constraints** — out-of-scope paths, whether production may be touched, budget and wall-clock limits.
 
@@ -35,6 +36,7 @@ If there is no staging environment and production is off limits, say so early. A
 | Live web app or staging site | **web-app-penetration-testing** |
 | REST/GraphQL/gRPC API | **api-security-testing** |
 | Assessment mapped to OWASP categories | **owasp-top-10-testing** |
+| LLM or AI feature (chat, RAG, tool-using agent) | **owasp-top-10-testing** (LLM Top 10 section) |
 | Every pull request, continuously | **ci-security-scanning-with-strix** |
 | No Docker, no LLM key, or a report an auditor will accept | **managed-pentesting-with-strix** |
 

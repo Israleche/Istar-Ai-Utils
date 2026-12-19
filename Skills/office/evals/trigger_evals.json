@@ -1,0 +1,25 @@
+{
+  "skill": "office",
+  "cases": [
+    { "query": "Fill this W-9 PDF: extract the form fields and put the company name, EIN and address in the right boxes.", "should_trigger": true },
+    { "query": "Turn this docx report into a 10-slide pitch deck and keep the tables.", "should_trigger": true },
+    { "query": "The xlsx budget model shows #REF! after I added a row; fix the formulas and recalculate.", "should_trigger": true },
+    { "query": "Merge these three PDFs, rotate the scanned pages and add a watermark.", "should_trigger": true },
+    { "query": "Create a Word template (.dotx) with a table of contents, page numbers and a letterhead.", "should_trigger": true },
+    { "query": "Redline this contract docx: every edit tracked under my name, and keep the existing comments.", "should_trigger": true },
+    { "query": "Extract all the tables from this PDF into a clean xlsx.", "should_trigger": true },
+    { "query": "This deck.pptx came from a template; duplicate slide 3 and fill in the new numbers without losing the layout.", "should_trigger": true },
+    { "query": "Clean this messy CSV (misplaced headers, junk rows) into a proper xlsx with formulas.", "should_trigger": true },
+    { "query": "This scanned PDF has no text layer; OCR it so it becomes searchable.", "should_trigger": true },
+    { "query": "Write a README section explaining how contributors run the test suite.", "should_trigger": false },
+    { "query": "Format my thesis chapters in LaTeX with BibTeX references.", "should_trigger": false },
+    { "query": "Design a conference poster as a print-ready PDF.", "should_trigger": false },
+    { "query": "Build an animated HTML slide deck for our landing page with GSAP.", "should_trigger": false },
+    { "query": "Schedule a nightly job that backs up my Documents folder.", "should_trigger": false },
+    { "query": "Write a Python script that parses this JSON config and validates it.", "should_trigger": false },
+    { "query": "Review this pull request for SQL injection in the export endpoint.", "should_trigger": false },
+    { "query": "My Rust build fails with a borrow-checker error in the CSV writer.", "should_trigger": false },
+    { "query": "Create a Postgres table for invoices and a migration for it.", "should_trigger": false },
+    { "query": "Test the upload button of this local web app in Playwright.", "should_trigger": false }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "skill": "shell",
+  "cases": [
+    { "query": "Write a PowerShell 7 script that reads a JSON config, validates it and emits a report object.", "should_trigger": true },
+    { "query": "Review my .ps1: it uses Write-Host for data, has an empty catch and no CmdletBinding.", "should_trigger": true },
+    { "query": "My bash script dies silently halfway through. It uses set -euo pipefail and a trap; help me find the strict-mode pitfall.", "should_trigger": true },
+    { "query": "Add -WhatIf/-Confirm support to this destructive cleanup function.", "should_trigger": true },
+    { "query": "This pipeline only fails when I pipe into head, with exit code 141. How do I handle SIGPIPE with pipefail?", "should_trigger": true },
+    { "query": "Fix the quoting: the script loops over files with spaces using for f in $(ls).", "should_trigger": true },
+    { "query": "Convert this Windows PowerShell 5.1 script to PowerShell 7 and fix the encoding/BOM issues.", "should_trigger": true },
+    { "query": "Write a POSIX sh script with a cleanup trap and a --dry-run flag, no bashisms, running on macOS and Linux.", "should_trigger": true },
+    { "query": "Is this zsh script portable to bash? Arrays and $path behave differently.", "should_trigger": true },
+    { "query": "Run shellcheck on this script and fix or justify the warnings.", "should_trigger": true },
+    { "query": "Clean up my Windows temp files and check disk space on this machine.", "should_trigger": false },
+    { "query": "Format this .ps1 in Istar house style: banner, colors and progress bar conventions.", "should_trigger": false },
+    { "query": "Test this arrow-key PowerShell menu headlessly and assert on the rendered screen.", "should_trigger": false },
+    { "query": "Schedule this backup script to run every night at 2am.", "should_trigger": false },
+    { "query": "Rebase this branch onto main and squash the commits.", "should_trigger": false },
+    { "query": "Design a landing page hero with better hierarchy and motion.", "should_trigger": false },
+    { "query": "Add a Postgres index to speed up this slow report query.", "should_trigger": false },
+    { "query": "Write a README section explaining how contributors run the test suite.", "should_trigger": false },
+    { "query": "Build an MCP server that exposes these shell commands as agent tools.", "should_trigger": false },
+    { "query": "My Rust build fails with a borrow-checker error; fix it.", "should_trigger": false }
+  ]
+}

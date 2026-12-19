@@ -2,6 +2,8 @@
 
 Theme configuration, CSS variables, dark mode, and component customization.
 
+> Version check: current shadcn/ui uses Tailwind v4, `@theme inline` and OKLCH color values. The HSL examples below still work, but verify the current convention at https://ui.shadcn.com/docs/theming and https://tailwindcss.com/docs/theme before copying them into a new project.
+
 ## Dark Mode Setup
 
 ### Next.js App Router

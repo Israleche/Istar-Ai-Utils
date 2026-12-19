@@ -32,6 +32,8 @@ F = _load("freeze")
 def test_module_detects_present_and_absent():
     assert D.module("json") is True
     assert D.module("definitely_not_a_module_xyz") is False
+    # dotted name whose parent package is missing must return False, not raise
+    assert D.module("definitely_not_a_pkg.sub") is False
 
 
 def test_chromium_never_raises():

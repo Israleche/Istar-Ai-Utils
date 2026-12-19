@@ -53,18 +53,21 @@ def validate_gif(
                 duration_ms = img.info.get("duration", 100)
                 total_duration = (duration_ms * frame_count) / 1000
                 fps = frame_count / total_duration if total_duration > 0 else 0
-            except:
+            except Exception:
                 total_duration = None
                 fps = None
 
     except Exception as e:
         return False, {"error": f"Failed to read GIF: {e}"}
 
-    # Validate dimensions
+    # Validate dimensions, file size and frame count
     if is_emoji:
         optimal = width == height == 128
         acceptable = width == height and 64 <= width <= 128
         dim_pass = acceptable
+        # Slack custom emoji: under 128 KB, up to 50 frames
+        size_pass = size_kb <= 128
+        frames_pass = frame_count <= 50
     else:
         aspect_ratio = (
             max(width, height) / min(width, height)
@@ -72,15 +75,21 @@ def validate_gif(
             else float("inf")
         )
         dim_pass = aspect_ratio <= 2.0 and 320 <= min(width, height) <= 640
+        size_pass = True
+        frames_pass = True
+
+    passes = dim_pass and size_pass and frames_pass
 
     results = {
         "file": str(gif_path),
-        "passes": dim_pass,
+        "passes": passes,
         "width": width,
         "height": height,
         "size_kb": size_kb,
         "size_mb": size_mb,
+        "size_pass": size_pass,
         "frame_count": frame_count,
+        "frames_pass": frames_pass,
         "duration_seconds": total_duration,
         "fps": fps,
         "is_emoji": is_emoji,
@@ -112,10 +121,17 @@ def validate_gif(
                 f"  Note: {'Emoji should be 128x128' if is_emoji else 'Unusual dimensions for Slack'}"
             )
 
+        if not size_pass:
+            print(
+                "  Note: Over Slack's 128 KB emoji limit - reduce colors, frames or dimensions"
+            )
+        if not frames_pass:
+            print("  Note: Over Slack's 50-frame emoji limit")
+
         if size_mb > 5.0:
             print(f"  Note: Large file size - consider fewer frames/colors")
 
-    return dim_pass, results
+    return passes, results
 
 
 def is_slack_ready(

@@ -1,0 +1,25 @@
+{
+  "skill": "git",
+  "cases": [
+    {"query": "Rebase my feature branch onto main and clean up the history before I open the PR.", "should_trigger": true},
+    {"query": "I lost a commit after a hard reset, help me recover it from the reflog.", "should_trigger": true},
+    {"query": "Resolve this merge conflict: both sides changed the same function in auth.ts.", "should_trigger": true},
+    {"query": "Write a conventional commit message for the changes I just staged.", "should_trigger": true},
+    {"query": "Squash the last five WIP commits into one with a proper message.", "should_trigger": true},
+    {"query": "Set up a second worktree so I can build the release branch without touching my current edits.", "should_trigger": true},
+    {"query": "Find the commit that broke the login test using git bisect run.", "should_trigger": true},
+    {"query": "I force-pushed and now the PR shows duplicated commits; fix the branch.", "should_trigger": true},
+    {"query": "Cherry-pick the hotfix commit onto the release branch and resolve the conflict if any.", "should_trigger": true},
+    {"query": "I dropped a stash by mistake, is it recoverable?", "should_trigger": true},
+    {"query": "My app crashes on startup with this stack trace, find out why.", "should_trigger": false},
+    {"query": "The build fails with a TypeScript error I don't understand, debug it.", "should_trigger": false},
+    {"query": "Write a PowerShell script that backs up my repositories to an external drive.", "should_trigger": false},
+    {"query": "Commit and push my changes", "should_trigger": false},
+    {"query": "Set up GitHub Actions to run tests on every push.", "should_trigger": false},
+    {"query": "Build the invite-by-email feature end to end: API, UI, tests, and commit it.", "should_trigger": false},
+    {"query": "Review my diff for bugs before I commit it.", "should_trigger": false},
+    {"query": "Install git and configure my username and email on this new machine.", "should_trigger": false},
+    {"query": "Explain what a merkle tree is and why git uses one.", "should_trigger": false},
+    {"query": "Format this JSON file with two-space indentation.", "should_trigger": false}
+  ]
+}

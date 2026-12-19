@@ -1,0 +1,25 @@
+{
+  "skill": "antislop-human",
+  "cases": [
+    {"query": "Check the contrast of #777777 text on white before I ship this card.", "should_trigger": true},
+    {"query": "My modal doesn't close with Escape and focus doesn't return to the button that opened it.", "should_trigger": true},
+    {"query": "Audit this settings form for WCAG AA: labels, error messages and focus states.", "should_trigger": true},
+    {"query": "The focus ring disappears in dark mode and I can't see where I am when tabbing.", "should_trigger": true},
+    {"query": "Is this custom dropdown announced correctly by a screen reader? It's a div with role=menu.", "should_trigger": true},
+    {"query": "Run an a11y pass on the checkout page with axe-core and tell me what's critical.", "should_trigger": true},
+    {"query": "Icon-only close button in the header — how do I give it an accessible name?", "should_trigger": true},
+    {"query": "The row action buttons are tiny; users with tremor can't hit them. What's the minimum target size?", "should_trigger": true},
+    {"query": "Our carousel keeps animating for people with vestibular sensitivity; make it respect prefers-reduced-motion.", "should_trigger": true},
+    {"query": "Verify WCAG 2.2 AA conformance for the login flow: CAPTCHA, paste and redundant entry.", "should_trigger": true},
+    {"query": "Review this landing page for generic AI design vibes and tell me what feels sloppy.", "should_trigger": false},
+    {"query": "Give this dashboard a stronger visual hierarchy and a better type scale.", "should_trigger": false},
+    {"query": "Reproduce this screenshot pixel-perfect with matching spacing and fonts.", "should_trigger": false},
+    {"query": "Pick a GSAP scroll animation for this hero section.", "should_trigger": false},
+    {"query": "Which shadcn dropdown component should I use for a command palette?", "should_trigger": false},
+    {"query": "Design a brand token system with primitive, semantic and component layers.", "should_trigger": false},
+    {"query": "Fix the failing Rust build and optimize the slow database query.", "should_trigger": false},
+    {"query": "Write a README for this CLI with install and usage sections.", "should_trigger": false},
+    {"query": "Set up Playwright to test the login form submission end to end.", "should_trigger": false},
+    {"query": "Should I use Postgres or SQLite for this local-first app?", "should_trigger": false}
+  ]
+}

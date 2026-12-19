@@ -187,6 +187,12 @@ Follow the agent-operator protocol (not vendored in this hub) for any gbrain err
 - **Don't skip `--split 1:1:1` on a ~15-task starter.** The default `4:1:5`
   split drops the validation set below the `D_sel >= 5` floor and the run
   aborts with `d_sel_too_small`.
+- **Don't copy keywords from failed tasks.** When a benchmark task fails,
+  fix the general behavior it represents; pasting its exact wording into the
+  skill overfits the benchmark and stops generalizing.
+- **Don't select the last candidate.** Keep the iteration with the best
+  validation score - a later rewrite that only improves the train split is
+  overfitting, not progress.
 
 ## Contract
 

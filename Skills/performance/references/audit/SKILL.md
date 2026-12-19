@@ -1,16 +1,17 @@
 ---
 name: performance-audit
-description: 'Audit code and system performance. Use to find bottlenecks, optimize queries, reduce bundle size or improve response times. Defines a profiling and optimization workflow.'
+description: 'Audit code and system performance: baseline, profile, optimize one variable, re-measure and guard regressions across frontend Core Web Vitals, backend, queries and bundle size.'
 license: MIT
 ---
 
 # Performance Audit Workflow
 
-Skill para auditar y optimizar performance.
+Skill para auditar y optimizar performance. Regla base: no se optimiza lo que no se mide, y no se declara mejora sin re-medir con el mismo metodo.
 
 ## Cuando usar
 
 - App lenta (frontend o backend)
+- Core Web Vitals fuera de umbral: LCP, INP o CLS
 - Queries de DB lentas
 - Bundle size grande en frontend
 - Tiempos de respuesta altos en API
@@ -18,73 +19,120 @@ Skill para auditar y optimizar performance.
 - Build times largos
 - Startup time lento
 
+## Fuera de alcance
+
+- Bug de correctitud, aunque sea lento: `debug-loop`
+- Schema, indices a nivel de modelo o migraciones: `database`
+- Revision de seguridad o pentest del mismo codigo: `security`
+
 ## Workflow
 
-### 1. Medir antes de optimizar
+### 1. Medir antes de optimizar (baseline)
+
 NUNCA optimices sin medir primero. "Premature optimization is the root of all evil."
 
+Registra el baseline completo: comando, maquina, dataset, numero de corridas y mediana. Sin eso, el "antes/despues" no es comparable.
+
 ```powershell
-# PowerShell — medir tiempo de ejecucion
+# PowerShell - medir tiempo de ejecucion (repetir 3-5 veces)
 Measure-Command { .\script.ps1 }
 
-# Node.js — profiling
-node --prof script.js
+# Node.js - profiling
+node --cpu-prof script.js
 node --inspect-brk script.js  # con Chrome DevTools
 
-# SQL — EXPLAIN
-EXPLAIN ANALYZE SELECT ...;
+# SQL - plan real con tiempos y buffers
+EXPLAIN (ANALYZE, BUFFERS) SELECT ...;
 ```
 
 ### 2. Identificar el bottleneck
+
 Regla 80/20: el 80% del tiempo esta en el 20% del codigo. Encuentra ese 20%.
 
 | Capa | Herramienta | Que buscar |
 |------|-------------|-----------|
-| Frontend | Chrome DevTools Performance tab | Long tasks, layout thrashing, paint storms |
-| Frontend | Lighthouse | LCP, FID, CLS, bundle size |
-| Frontend | webpack-bundle-analyzer | Modulos grandes, duplicados |
+| Frontend | Chrome DevTools Performance (tracks Web Vitals / Interactions) | Long tasks (>50 ms), input delay vs processing vs presentation, layout thrashing |
+| Frontend | Lighthouse 12+/PageSpeed Insights | LCP, CLS, TBT (proxy lab de INP), peso de recursos |
+| Frontend | web-vitals (attribution build) | INP/LCP de campo: interactionTarget y fases |
+| Frontend | `npx next analyze` (Turbopack) | Modulos grandes, duplicados, cadena de imports |
 | Backend | APM (Datadog, NewRelic) | Endpoints lentos, queries lentas |
 | Backend | pprof (Go), py-spy (Python) | CPU profiling, memory profiling |
-| DB | EXPLAIN ANALYZE | Seq scans, missing indexes, N+1 |
-| DB | slow query log | Queries >100ms |
+| DB | EXPLAIN (ANALYZE, BUFFERS) | Seq scans, indices faltantes, N+1, estimado vs real |
+| DB | slow query log | Queries >100 ms |
 | OS | Task Manager / htop | CPU, memory, disk I/O por proceso |
 
+Nota: Lighthouse es dato de laboratorio. El dato de campo (CrUX, web-vitals) es el que decide si se "aprueba"; el lab sirve para diagnosticar.
+
 ### 3. Optimizar el bottleneck
-Un cambio a la vez. Medir despues de cada cambio.
+
+Un cambio a la vez. Medir despues de cada cambio. Si no mejoro, revertir.
 
 ### 4. Verificar la mejora
-Comparar metricas antes/despues. Si no mejoro, revertir.
+
+Mismo metodo, mediana de 3-5 corridas, numeros antes/despues. "Deberia ser mas rapido" no es evidencia.
+
+## Presupuesto (budget)
+
+Define el limite por superficie antes de optimizar y hazlo fallar en CI:
+
+| Superficie | Presupuesto ejemplo | Enforcement |
+|---|---|---|
+| Web campo (p75) | LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1 | Lighthouse CI, CrUX, RUM |
+| Web lab | TBT <= 200 ms, JS inicial <= X KB gzip | Lighthouse CI, size-limit |
+| Bundle | Limite por ruta y vendor | size-limit, analyzer |
+| API | p95 por endpoint, error rate | k6 thresholds, APM |
+| DB | p95 por query, cero N+1 en endpoints calientes | slow log, test de conteo de queries |
+
+Empieza holgado y aprieta a medida que optimizas. Aserta sobre la mediana, no sobre la peor corrida.
+
+## Guard de regresion
+
+- **Lighthouse CI** para metricas de browser (`numberOfRuns: 3` o 5, `aggregationMethod: median`).
+- **size-limit** para bytes: deterministico, casi sin falsos positivos; atrapa bundle bloat.
+- **k6 / benchmark** para API y DB con thresholds.
+- **Test de conteo de queries** que falle si un endpoint hace mas queries que antes (N+1).
+- **Snapshot del plan EXPLAIN** de queries criticas para detectar un seq scan nuevo.
 
 ## Patrones de optimizacion por dominio
 
 ### Frontend
-- **Bundle:** Code splitting, tree shaking, dynamic imports
-- **Images:** WebP/AVIF, lazy loading, responsive srcset
-- **JS:** Debounce/throttle, useMemo/useCallback, virtualization
-- **CSS:** Critical CSS inline, purge unused, CSS containment
-- **Network:** HTTP/2, prefetch/preload, CDN, compression
+
+- **LCP:** el elemento LCP nunca con `loading="lazy"`; `fetchpriority="high"` y preload si se descubre tarde. Descompone en TTFB, load delay, load time y render delay y ataca la fase mayor.
+- **Critical CSS:** inline del above-the-fold, el resto diferido. **Fonts:** `font-display: swap`, preload de la fuente critica, subset, self-host.
+- **INP:** descompone cada interaccion en input delay, processing y presentation. Rompe long tasks con `scheduler.yield()`, saca trabajo no visual a `requestIdleCallback` o Web Worker, usa `startTransition` para updates no urgentes.
+- **Imagenes:** AVIF/WebP, `width`/`height`, `srcset`, lazy solo bajo el fold.
+- **Hidratacion:** menos JS de cliente, islas/Server Components, `next/dynamic` para widgets pesados, terceros despues de la hidratacion.
+- **Bundle:** code splitting, tree shaking, dynamic imports, import directo (sin barrels).
+- **CSS:** purge unused, CSS containment, `content-visibility`.
+- **Red:** HTTP/2-3, CDN, compresion, prefetch/preload.
 
 ### Backend
-- **Queries:** Indexes, N+1 → JOIN/eager loading, SELECT especifico
-- **Caching:** Redis, in-memory, HTTP cache headers
-- **Async:** Colas para trabajo pesado, streaming responses
-- **Connection pooling:** DB pool size, keep-alive
+
+- **Queries:** indices, N+1 -> JOIN/eager loading, SELECT especifico, paginacion cursor-based.
+- **Leer un plan (EXPLAIN):** se lee de abajo hacia arriba. Seq Scan en tabla grande con filtro selectivo = falta indice. Compara `rows` estimado vs real: un gap grande = estadisticas viejas (`ANALYZE`). Nested Loop con outer grande = revisar el indice del inner. Mira `Buffers` para distinguir cache hits de I/O.
+- **Caching:** clave bien disenada, TTL, invalidacion explicita (write-through o por evento), proteccion contra stampede. Nunca cachear sin plan de invalidacion.
+- **Async:** colas para trabajo pesado, streaming responses.
+- **Connection pooling:** tamano de pool, keep-alive.
 
 ### DB
-- **Indexes:** Crear en columnas de WHERE/JOIN/ORDER BY
-- **N+1:** Usar JOIN o eager loading (Prisma include)
-- **Pagination:** LIMIT/OFFSET o cursor-based
-- **Denormalization:** Solo si las queries son inmanejablemente lentas
+
+- El diagnostico runtime (plan, slow log, indices faltantes en una query) vive aqui.
+- Schema, indices a nivel de modelo, migraciones y RLS: skill `database`.
 
 ### OS/Procesos
-- **CPU:** Paralelismo, worker threads, child processes
-- **Memory:** Streams en vez de buffers, lazy loading
-- **Disk:** SSD, async I/O, buffering
+
+- **CPU:** paralelismo, worker threads, child processes.
+- **Memory:** streams en vez de buffers, lazy loading.
+- **Disk:** SSD, async I/O, buffering.
 
 ## Anti-patrones
 
-- NO optimices sin medir primero
-- NO haces micro-optimizaciones (<5% mejora)
-- NO sacrifiques legibilidad por velocidad sin justificacion
-- NO optimices codigo que no es el bottleneck
-- NO caches sin invalidacion planificada
+- NO optimices sin metrica: primero instrumenta.
+- NO optimices sin baseline medido.
+- NO declares mejora sin re-medir con el mismo metodo.
+- NO confundas lab (Lighthouse) con campo (CrUX).
+- NO memoices todo por reflejo: con React Compiler, `useMemo`/`useCallback` solo por evidencia o identidad de referencia.
+- NO caches sin invalidacion planificada.
+- NO hagas micro-optimizaciones (<5% mejora) antes de matar el costo dominante.
+- NO sacrifiques correctitud o accesibilidad por un benchmark.
+- NO optimices codigo que no es el bottleneck.

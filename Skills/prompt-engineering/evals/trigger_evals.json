@@ -1,0 +1,25 @@
+{
+  "skill": "prompt-engineering",
+  "cases": [
+    {"query": "Write the system prompt for a subagent that reviews SQL migrations and returns a verdict in a fixed format.", "should_trigger": true},
+    {"query": "Redacta el prompt de un subagente que investigue errores de build y devuelva solo un resumen de 500 palabras.", "should_trigger": true},
+    {"query": "Improve this tool description so the model knows when to call search_orders and when not to.", "should_trigger": true},
+    {"query": "My agent keeps producing prose when I need strict JSON; fix the output contract in my prompt.", "should_trigger": true},
+    {"query": "Draft a command template with $ARGUMENTS that plans a refactor and handles empty arguments.", "should_trigger": true},
+    {"query": "This prompt is vague: 'make the code better'. Turn it into a precise instruction with constraints and a stop criterion.", "should_trigger": true},
+    {"query": "Add 3 diverse few-shot examples to this extraction prompt, wrapped so the model doesn't confuse them with instructions.", "should_trigger": true},
+    {"query": "My prompt stuffs a 60k-token log at the end; restructure it for long-context hygiene and quote grounding.", "should_trigger": true},
+    {"query": "Design a two-step chain: draft the changelog, then have a second call review it against the commit list and refine.", "should_trigger": true},
+    {"query": "My subagent prompt has contradictory rules and no exit criteria; review and rewrite it.", "should_trigger": true},
+    {"query": "Create a new skill for reviewing Terraform plans and validate its frontmatter.", "should_trigger": false},
+    {"query": "My skill triggers on the wrong queries; optimize its description with evals.", "should_trigger": false},
+    {"query": "Delegate this migration to Claude Code CLI and let it run in a fresh context.", "should_trigger": false},
+    {"query": "Spin up a council of four models to stress-test my database choice.", "should_trigger": false},
+    {"query": "Summarize this article for me.", "should_trigger": false},
+    {"query": "Debug why my Python script throws KeyError on the second row.", "should_trigger": false},
+    {"query": "Review my diff for bugs before I commit.", "should_trigger": false},
+    {"query": "Write a README for the new endpoint.", "should_trigger": false},
+    {"query": "Translate this error message to Spanish.", "should_trigger": false},
+    {"query": "Set up a cron job that runs the tests every night.", "should_trigger": false}
+  ]
+}

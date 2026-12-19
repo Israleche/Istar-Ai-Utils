@@ -1,6 +1,6 @@
 ---
 name: istarformat
-description: "Meta-skill and router for the whole IstarFormat framework, invoked as /istarformat, only when the task has an explicit Istar surface: IstarFormat/, the Design Lab, Frontend/ or IstarCloud, the IstarClaw stack, tokens, the Test-RepoDocs checker, or PowerShell PS1/TUI house format. Loads the canonical docs and sister skills instead of rediscovering them. Not for unrelated backend-only, data, or infrastructure work with no Istar surface. Distinct from istar-code-format, which covers code format and TUI only."
+description: "Meta-skill and router for the whole IstarFormat framework (/istarformat): Istar house format for web frontend (Web/), backend/API and stack choices, motion, design tokens and the Design Lab, PowerShell TUI/banners, and the Test-RepoDocs checker. Use when the task has an explicit Istar surface: IstarFormat/ docs or examples, Frontend/ or IstarCloud tokens, a web stack decision, or a new/modified PS1/TUI in house style; it loads the canonical docs and sister skills instead of rediscovering them. Not for code-format-only or TUI-only matching →istar-code-format; not for live setup inventory, what exists on this machine, or agent/model choice →istar-ops; not for generic frontend design with no Istar surface →frontend-design."
 ---
 
 # istarformat — meta-skill router for the IstarFormat framework
@@ -11,15 +11,20 @@ document disagree, the canonical document wins and this skill should be fixed.
 
 - **Canonical source (always wins):** `IstarFormat/AGENTS.md` (reading
   contract, task routing, non-negotiables, anti-slop principles, verification)
-  plus the documents it routes to (`Code Format Standards.md`,
-  `ENCYCLOPEDIA_WEB.md`, `ENCYCLOPEDIA_TUI.md`, `DESIGN.md`, `Stack-Web.md`,
-  `Stack-IstarClaw.md`, `Web/README.md`, `Frontend/README.md`). Paths are
-  relative to the hub root unless a row says otherwise.
+  plus the documents it routes to (`IstarFormat/Code Format Standards.md`,
+  `IstarFormat/ENCYCLOPEDIA_WEB.md`, `IstarFormat/ENCYCLOPEDIA_TUI.md`,
+  `IstarFormat/DESIGN.md`, `IstarFormat/Stack-Web.md`,
+  `IstarFormat/Stack-IstarClaw.md`, `IstarFormat/Web/README.md`,
+  `IstarFormat/Frontend/README.md`). Paths are relative to the hub root
+  unless a row says otherwise.
 - **Disambiguation:** `istarformat` (this skill) routes the *whole* framework:
   web, design, tokens, stack, PS1/TUI examples, checker, agents. The sister
   skill `istar-code-format` covers *code format and TUI only*. If the task is
   only "match this project's code format", use `istar-code-format`; if the
   task touches web, design, tokens, agents or verification, use this skill.
+  `istar-ops` owns live machine state (what agents, skills, MCP tools or
+  models exist here); use it when the question is inventory, not
+  web/format work.
 
 ## 1. When to invoke
 
@@ -31,7 +36,8 @@ Invoke `/istarformat` whenever the task touches any of:
 - The Design Lab (`IstarFormat/Proyectos-Web-de-Ejemplo/Istar-Design-Lab/`)
   or any pattern copied/adapted from it.
 - Design tokens, theming, `IstarFormat/DESIGN.md`, or the vendored Cloud
-  snapshot under `IstarFormat/Frontend/` (`web/shared/tokens.css`).
+  snapshot under `IstarFormat/Frontend/`
+  (`IstarFormat/Frontend/web/shared/tokens.css`).
 - Choosing or reviewing a web stack, including the IstarClaw sibling product.
 - New or modified PowerShell scripts, TUIs, banners, or ASCII art in house
   style.
@@ -79,11 +85,11 @@ then, prefer the owning repo's own `AGENTS.md`/`README.md` first (see §3).
    product name leaves the design feeling the same, it is too generic: start
    over. No fabricated stats, testimonials, logos, or features; no generic
    CTAs or marketing buzzwords; no em dashes in agent-written copy.
-5. **No machine-absolute paths.** Use repo-relative paths everywhere
-   (`IstarFormat/...`, `Skills/...`, `../IstarClaw` for the sibling product,
-   written `<IstarClaw repo>` when the exact checkout is unknown). Absolute
-   drive paths are local history only and are checked against. Never commit
-   secrets, keys, tokens, or `.env` files.
+5. **Paths and secrets.** Repo-relative paths only, never machine-absolute
+   ones (`IstarFormat/...`, `Skills/...`, `../IstarClaw`, or
+   `<IstarClaw repo>` when the exact checkout is unknown); global scope, git
+   and security rules are not restated here (user OpenCode `AGENTS.md`).
+   Never commit secrets, keys, tokens, or `.env` files.
 6. **PowerShell house rules.** `.ps1` is always UTF-8 **with BOM** (`.md`/
    `.txt`/`.csv` without); `[CmdletBinding()]` + `param()`;
    `$ErrorActionPreference = 'Stop'`; `Verb-Noun` PascalCase functions;
@@ -120,7 +126,7 @@ then, prefer the owning repo's own `AGENTS.md`/`README.md` first (see §3).
    snapshot in this hub.
 2. **Decide with the routed document, not from memory.** Stack choice from
    `IstarFormat/Stack-Web.md` / `ENCYCLOPEDIA_WEB.md` matching `§`; design
-   from `IstarFormat/DESIGN.md` + `Web/README.md` (+ Design Lab agent map for
+   from `IstarFormat/DESIGN.md` + `IstarFormat/Web/README.md` (+ Design Lab agent map for
    experimental patterns); PS1 from `Mini-Tui-Starter.ps1` +
    `Code Format Standards.md`. Volatile facts (library APIs, versions):
    verify against current upstream docs / the web.
@@ -156,6 +162,7 @@ then, prefer the owning repo's own `AGENTS.md`/`README.md` first (see §3).
 | Need | Invoke | Notes |
 |---|---|---|
 | Code format / TUI only, match a project's format | `istar-code-format` | Distinct from this meta-skill (see disambiguation above); also holds the portable project-format mode in its `references/`. |
+| Live setup inventory: what agents, skills, MCP tools or models exist here; which to use | `istar-ops` | Machine state, not web/format routing; this skill's agent pointers below cover web/format roles only. |
 | Design or review a frontend interface (hierarchy, typography, UX copy, critique) | `frontend-design` | Consolidated hub skill; also the current home of the former Apple-style motion review guidance. |
 | Fluid/gesture motion, springs, sheets, drag interactions | `frontend-design` (Apple motion section) | The frozen `Archive/IstarFormat-Skills-frozen-2026/apple-design/` snapshot is historical; consult it only as archived reference, not as the live skill. |
 | Token architecture, brand, themes, Tailwind/shadcn styling | `design-system` | For IstarCloud surfaces, `IstarFormat/DESIGN.md` tokens still win over generic guidance. |
@@ -175,8 +182,9 @@ are an archived distribution with their own index
 `IstarFormat/DESIGN_STACKS.md`. They are not the curated hub set in
 `Skills/README.md` and must not be edited to match it; load one only when the
 task touches that archived workflow. Local UI/UX datasets
-(styles, palettes, typography, stacks CSVs) live in that archive's
-`ui-ux-pro-max/data/`; search a single value, never load the whole dataset.
+(styles, palettes, typography, stacks CSVs) live in
+`Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/data/`; search a
+single value, never load the whole dataset.
 
 ### Agents (pointers only; load the single agent file you invoke)
 
@@ -204,14 +212,23 @@ task touches that archived workflow. Local UI/UX datasets
 
 ## 6. Canonical entry points (quick routing)
 
-| Task | Start here (canonical, repo-relative) |
+| Surface / task | Start here (canonical, repo-relative) |
 |---|---|
 | Any IstarFormat work | `IstarFormat/AGENTS.md` (§1 map, §2 routing) |
-| New `.ps1` / TUI / banner | `IstarFormat/Proyectos-PS1-de-Ejemplo/Mini-Tui-Starter.ps1`, then `Code Format Standards.md`, then `ENCYCLOPEDIA_TUI.md` matching `§` |
-| Design / UI / landing / dashboard | `IstarFormat/Web/README.md` → `IstarFormat/DESIGN_STACKS.md` → `IstarFormat/DESIGN.md` |
-| Web app / site / API stack choice | `IstarFormat/Stack-Web.md` (30 s) → `ENCYCLOPEDIA_WEB.md` matching `§` |
-| Copy/adapt a Design Lab pattern | Design Lab `README.md` "Mapa para agentes" → one surface card → cited source file/function |
+| Frontend / UI / landing / dashboard / component | `IstarFormat/Web/README.md` → `IstarFormat/DESIGN_STACKS.md` → `IstarFormat/DESIGN.md`; craft via `frontend-design`, components via `ui-components` |
+| Backend / API / full-stack stack choice | `IstarFormat/Stack-Web.md` (30 s) → `IstarFormat/ENCYCLOPEDIA_WEB.md` §5, §10, §12 matching `§` |
+| Motion / animation (web or TUI) | `IstarFormat/ENCYCLOPEDIA_WEB.md` §6 + `IstarFormat/ENCYCLOPEDIA_TUI.md` §16; engine choice via `web-motion`; Lab motion surface `#movimiento` in `IstarFormat/Proyectos-Web-de-Ejemplo/Istar-Design-Lab/README.md` |
+| Research / docs lookup / upstream sources | `IstarFormat/Web/MCP-TOOLS.md` + `IstarFormat/Web/LOCAL-RESOURCES.md`; hub docs `docs/README.md`; web sources `IstarFormat/ENCYCLOPEDIA_WEB.md` §16 |
+| New `.ps1` / TUI / banner | `IstarFormat/Proyectos-PS1-de-Ejemplo/Mini-Tui-Starter.ps1` → `IstarFormat/Code Format Standards.md` → `IstarFormat/ENCYCLOPEDIA_TUI.md` matching `§` |
+| Copy/adapt a Design Lab pattern | `IstarFormat/Proyectos-Web-de-Ejemplo/Istar-Design-Lab/README.md` "Mapa para agentes" → one surface card → cited source file/function |
 | IstarCloud tokens / components | `IstarFormat/DESIGN.md` + `IstarFormat/Frontend/web/shared/tokens.css` (vendored v2.1 doc is historical) |
-| IstarClaw backend/portal/infra | `IstarFormat/Stack-IstarClaw.md`, verified against the target repo's current `AGENTS.md` and manifests |
+| IstarClaw backend/portal/infra | `IstarFormat/Stack-IstarClaw.md`, verified against `../IstarClaw`'s `AGENTS.md` and manifests |
 | Format question | `IstarFormat/Code Format Standards.md` § "Quality Checklist" |
 | Is it done? Which checks? | `references/checker-and-verify.md`, then run them |
+
+Surface gotchas: `IstarFormat/Web/` is the local reference front door,
+`IstarFormat/Frontend/` is the vendored IstarCloud snapshot, and the Design
+Lab is experimental: never treat one as another or copy tokens across them.
+`IstarFormat/Stack-IstarClaw.md` and `IstarFormat/ENCYCLOPEDIA_STACK.md` are
+snapshots: inspect `../IstarClaw` manifests before trusting versions or
+commands, and re-read `IstarFormat/AGENTS.md` §1 when a path looks renamed.

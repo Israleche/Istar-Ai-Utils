@@ -22,12 +22,12 @@ Exit 0 = all green, 1 = any failure. Runs under PS 5.1+ (`#Requires -Version
 | 9 | No legacy paths in code (`.py/.ps1/.cjs/.js/.html/.css`, incl. frozen-archive sweep). |
 | 10 | Docs (`.md/.txt/.csv/.json/.html/.css/.js`) carry **no** BOM — BOM is `.ps1`-only. |
 | 11 | Frozen skills: exactly 20 indexed folders; frontmatter present, `name` matches folder, body ≤500 lines. |
-| 12 | Relative Markdown links resolve locally (scoped: root docs, Web indexes, frozen SKILL.mds, `Frontend/docs`; external/anchor/out-of-checkout targets skipped). |
+| 12 | Relative Markdown links resolve locally (scoped: root docs, Web indexes, frozen SKILL.mds, `IstarFormat/Frontend/docs`; external/anchor/out-of-checkout targets skipped). |
 | 13 | Maintained docs carry no machine-specific paths (drive/user/home literals; evidence RESEARCH-VISUAL files and the checker script itself excluded). |
 | 14 | ABECEDARIO glyph grid complete: A–Z + 0–9 present, 6 rows each with visible art. |
 | 15 | No empty catch blocks in `.ps1` (commented probes pass; the checker script itself excluded). |
 | 16 | No remote code execution (`Invoke-Expression`, `iex`, `[scriptblock]::Create(`) without a consumed marker ≤4 lines above, keyed by repo-relative path (official-installer / local-init / local-command-runner categories). Does **not** inspect downloads or self-update logic. |
-| 17 | Every hex color in `DESIGN.md` appears in `Frontend/web/shared/tokens.css`; the `HTML-Presentation-Starter` `styles.css` hex set is a subset of it; Lab `--sage-200`/`--sage-800` equal shared `:root`/`html.light` `--accent` (dark/light identity pairs). |
+| 17 | Every hex color in `DESIGN.md` appears in `IstarFormat/Frontend/web/shared/tokens.css`; the `HTML-Presentation-Starter` `styles.css` hex set is a subset of it; Lab `--sage-200`/`--sage-800` equal shared `:root`/`html.light` `--accent` (dark/light identity pairs). |
 | 18 | Verbatim PS1 blocks stay identical across examples (CRLF→LF, trailing whitespace trimmed, SHA-256 compared): `Write-Step..Write-Info` helpers in Mini/Pack/Spicetify; ECO aliases hashtable in Ecosystem/Mini/Pack; `Get-IstarEcosystemTheme` and the dir/file/default trio in Ecosystem/Pack. |
 | 19 | Lab serve/check parity: own JS served by `serve.js` equals own JS checked by `package.json` `scripts.check` (vendored gsap files excluded; `serve.js` itself must be checked). |
 

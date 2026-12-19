@@ -11,9 +11,22 @@ metadata:
 
 The OWASP Top 10 is a taxonomy of risk categories, not a test suite — "OWASP Top 10 testing" means exercising each category against the real application and reporting what's actually exploitable. Strix's agents do the exploitation; this skill covers running it category-by-category and reporting coverage honestly.
 
-**Use the current edition: [OWASP Top 10:2025](https://owasp.org/Top10/)** (8th installment, superseding 2021). Ask the user before targeting an older edition — some compliance checklists still reference 2021, and a report labelled with the wrong edition is misleading. Key differences from 2021: **SSRF is folded into A01**, **A03 Software Supply Chain Failures** expands the old "Vulnerable and Outdated Components", and **A10 Mishandling of Exceptional Conditions** is new; A02 Security Misconfiguration moved 5→2.
+**Use the current edition: [OWASP Top 10:2025](https://owasp.org/Top10/)** (8th installment, superseding 2021). Ask the user before targeting an older edition — some compliance checklists still reference 2021, and a report labelled with the wrong edition is misleading. Key differences from 2021: **SSRF is folded into A01**, **A03 Software Supply Chain Failures** expands the old "Vulnerable and Outdated Components", and **A10 Mishandling of Exceptional Conditions** is new; A02 Security Misconfiguration moved 5→2. Editions change: confirm the current one at owasp.org/Top10 before labelling a report instead of trusting the year in your training data.
 
 Install, LLM setup, and the managed-cloud alternative: **penetration-testing-with-strix**. For a run with no Docker and no LLM key, the same binary drives the managed platform: `strix cloud login`, then `strix cloud scans start ...` (details in **managed-pentesting-with-strix**).
+
+## Companion OWASP standards
+
+The Top 10 is an awareness taxonomy. Pair it with the standard that answers the question you actually have:
+
+| Standard | Current edition | Use it for |
+|---|---|---|
+| [ASVS](https://asvs.owasp.org) | **5.0.0** (May 2025, 345 requirements, L1–L3) | Acceptance criteria and an auditable checklist. Map findings to requirement ids; Level 2 is the usual target for a normal app. A 5.0.1 patch is the next release target — check asvs.owasp.org. |
+| [WSTG](https://wstg.owasp.org) | **v4.2** stable; **v5.0** in development (`latest`) | Test procedures per category. Use it to enumerate manual tests where Strix coverage is partial (see the table below). |
+| [API Security Top 10](https://owasp.org/API-Security/) | **2023** (no newer edition as of 2026) | API-specific risks; run with the **api-security-testing** skill. |
+| [LLM Top 10](https://genai.owasp.org) | **2025** | AI/LLM features: LLM01 prompt injection, LLM02 sensitive information disclosure, LLM03 supply chain, LLM04 data and model poisoning, LLM05 improper output handling, LLM06 excessive agency, LLM07 system prompt leakage, LLM08 vector and embedding weaknesses, LLM09 misinformation, LLM10 unbounded consumption. |
+
+For an LLM app, test it like any other surface: can the attacker cross a trust boundary (a tool call, a retrieved document, another tenant's index), and does the PoC show it? Prompt injection that only changes the answer's tone is low; one that reaches a tool with write access is high or critical. Treat retrieved content and model output as untrusted input.
 
 ## What is and is not testable by an agent
 

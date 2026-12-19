@@ -14,7 +14,7 @@ import subprocess
 REPO = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
-SCRIPT = os.path.join(REPO, "Proyectos-PS1-de-Ejemplo", "Agent-Tui.ps1")
+SCRIPT = os.path.join(REPO, "IstarFormat", "Proyectos-PS1-de-Ejemplo", "Agent-Tui.ps1")
 
 PWSH = shutil.which("pwsh") or os.path.expandvars(
     r"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"

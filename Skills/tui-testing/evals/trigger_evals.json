@@ -1,0 +1,25 @@
+{
+  "skill": "tui-testing",
+  "cases": [
+    {"query": "Drive my PowerShell arrow menu in a pseudo-terminal and assert the selected row.", "should_trigger": true},
+    {"query": "Test this [Console]::ReadKey permission prompt headlessly on Windows.", "should_trigger": true},
+    {"query": "Write a pytest that spawns Mini-Tui-Starter.ps1 in ConPTY and checks the screen text.", "should_trigger": true},
+    {"query": "The menu only breaks in a real console; piped stdin works fine. Reproduce it.", "should_trigger": true},
+    {"query": "Set up pywinpty + pyte to test a console spinner and a progress bar.", "should_trigger": true},
+    {"query": "Necesito un test automático para el menú interactivo de PowerShell con flechas y Esc.", "should_trigger": true},
+    {"query": "Assert on the rendered screen of my TUI instead of raw ANSI bytes.", "should_trigger": true},
+    {"query": "My TUI test orphans the console process - how do I tear it down cleanly?", "should_trigger": true},
+    {"query": "Drive the models picker overlay with Down and Enter inside a terminal emulator and snapshot it.", "should_trigger": true},
+    {"query": "How do I send Ctrl+D to a TUI running under ConPTY from a test?", "should_trigger": true},
+    {"query": "Run Playwright against my localhost dev server and screenshot the checkout page.", "should_trigger": false},
+    {"query": "Write unit tests for my bash argument parser.", "should_trigger": false},
+    {"query": "Format this PowerShell menu in Istar house style with the banner and colors.", "should_trigger": false},
+    {"query": "Click through the settings app on Windows and screenshot each screen.", "should_trigger": false},
+    {"query": "Test my FastAPI endpoints with pytest and httpx.", "should_trigger": false},
+    {"query": "Why does time.sleep make my async test flaky under pytest-asyncio?", "should_trigger": false},
+    {"query": "Capture the output of a PowerShell script and check its exit code.", "should_trigger": false},
+    {"query": "Configure tmux for my dotfiles with a custom status bar.", "should_trigger": false},
+    {"query": "Review this Playwright test for flaky selectors.", "should_trigger": false},
+    {"query": "Design a color palette for my terminal app's dark theme.", "should_trigger": false}
+  ]
+}

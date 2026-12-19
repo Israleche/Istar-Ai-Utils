@@ -177,3 +177,57 @@ def test_failing_server_fails_the_run(tmp_path: Path):
     assert r.returncode != 0
     assert "Server failed to start" in (r.stdout + r.stderr)
     assert "never" not in r.stdout
+
+
+def test_server_exiting_early_fails_fast_with_its_output(tmp_path: Path):
+    port = _free_port()
+    crashing = tmp_path / "crashing_server.py"
+    crashing.write_text("import sys\nprint('boom: cannot bind')\nsys.exit(3)\n")
+    start = time.time()
+    r = _run_cli(
+        [
+            "--server",
+            f'"{sys.executable}" "{crashing}"',
+            "--port",
+            str(port),
+            "--timeout",
+            "30",
+            "--",
+            sys.executable,
+            "-c",
+            "print('never')",
+        ]
+    )
+    elapsed = time.time() - start
+    out = r.stdout + r.stderr
+    assert r.returncode != 0
+    assert "Server failed to start" in out
+    assert "server exited early with code 3" in out
+    assert "boom: cannot bind" in out  # the server log is surfaced, not swallowed
+    assert "never" not in r.stdout
+    assert elapsed < 15  # failed fast instead of waiting the full 30s timeout
+
+
+def test_warns_when_port_is_already_taken(tmp_path: Path):
+    with socket.socket() as s:
+        s.bind(("localhost", 0))
+        s.listen()
+        port = s.getsockname()[1]
+        try:
+            r = _run_cli(
+                [
+                    "--server",
+                    _fake_server_cmd(tmp_path, port),
+                    "--port",
+                    str(port),
+                    "--",
+                    sys.executable,
+                    "-c",
+                    "print('ran')",
+                ]
+            )
+        finally:
+            (tmp_path / "stop").write_text("")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "already in use" in (r.stdout + r.stderr)
+    assert "ran" in r.stdout

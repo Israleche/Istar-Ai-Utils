@@ -13,7 +13,11 @@ import sys
 
 
 def module(name):
-    return importlib.util.find_spec(name) is not None
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError):
+        # find_spec raises (instead of returning None) when a parent package is absent
+        return False
 
 
 def chromium():

@@ -1,0 +1,25 @@
+{
+  "skill": "slurm-hpc",
+  "cases": [
+    {"query": "Submit a training job to the Yuca cluster with sbatch under account p079.", "should_trigger": true},
+    {"query": "My job on ACARUS is stuck in PD with reason AssocGrpGRES, what do I do?", "should_trigger": true},
+    {"query": "Request one MI210 with Slurm and check with rocm-smi that it is visible on the node.", "should_trigger": true},
+    {"query": "Debug why my sbatch job died with exit 137 and MaxRSS close to ReqMem.", "should_trigger": true},
+    {"query": "Run a 12-task hyperparameter sweep as a Slurm array with a throttle of 4.", "should_trigger": true},
+    {"query": "Chain preprocessing and training with --dependency=afterok and sbatch --parsable.", "should_trigger": true},
+    {"query": "Set up an ssh tunnel to serve Ollama from a compute node on Yuca.", "should_trigger": true},
+    {"query": "Transfer a dataset to the cluster with rsync over the 2FA login and resume an interrupted copy.", "should_trigger": true},
+    {"query": "My $HOME is full on the cluster, find what is eating the 100 GB quota.", "should_trigger": true},
+    {"query": "Configure --signal and --requeue so the job checkpoints before walltime kills it.", "should_trigger": true},
+    {"query": "Write a PowerShell script that zips my logs folder every night.", "should_trigger": false},
+    {"query": "Create a Windows scheduled task that runs a Python backup weekly.", "should_trigger": false},
+    {"query": "Install CUDA 12 and cuDNN on my local Ubuntu box for PyTorch.", "should_trigger": false},
+    {"query": "Set up Docker Compose for a local vLLM server on my workstation.", "should_trigger": false},
+    {"query": "Ollama does not detect my laptop's AMD GPU on Windows, fix the ROCm install.", "should_trigger": false},
+    {"query": "Rebase my feature branch onto main and resolve the merge conflict.", "should_trigger": false},
+    {"query": "Review this FastAPI endpoint for SQL injection before I merge it.", "should_trigger": false},
+    {"query": "Build a React dashboard that streams job metrics from an API.", "should_trigger": false},
+    {"query": "Rotate this API key across my local .env files without leaking it.", "should_trigger": false},
+    {"query": "Estimate what renting 4 A100s on AWS for a week would cost.", "should_trigger": false}
+  ]
+}

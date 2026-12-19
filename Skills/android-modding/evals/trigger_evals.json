@@ -1,0 +1,25 @@
+{
+  "skill": "android-modding",
+  "cases": [
+    {"query": "Root my Pixel 7 on Android 17 — it keeps bootlooping after I patched init_boot.", "should_trigger": true},
+    {"query": "Extract boot and init_boot from this OTA payload.bin.", "should_trigger": true},
+    {"query": "My phone is stuck on the fastboot screen after flashing a Magisk module; help me unbrick it.", "should_trigger": true},
+    {"query": "Banking app says the device is not secure: set up Play Integrity with TrickyStore and PIF.", "should_trigger": true},
+    {"query": "Write a Zygisk module that logs the arguments of a native function.", "should_trigger": true},
+    {"query": "Decompile this APK with jadx and tell me where it reads the API key.", "should_trigger": true},
+    {"query": "Hook the login method of this app with frida-server on my rooted device.", "should_trigger": true},
+    {"query": "My bootloader is locked and the OEM won't unlock it: is temporary root possible on this build?", "should_trigger": true},
+    {"query": "Check AVB and vbmeta before flashing this GSI on my device.", "should_trigger": true},
+    {"query": "Which root framework should I use on a GKI 6.1 kernel: Magisk, KernelSU Next or APatch?", "should_trigger": true},
+    {"query": "Open Settings on my phone, toggle Wi-Fi off and back on, and show me each screen.", "should_trigger": false},
+    {"query": "Run adb devices and print the connected serials.", "should_trigger": false},
+    {"query": "Set up scrcpy on a new machine — installation instructions only.", "should_trigger": false},
+    {"query": "Write a Playwright script that clicks through my web app checkout flow.", "should_trigger": false},
+    {"query": "Fix my PowerShell script that sends keystrokes to a window.", "should_trigger": false},
+    {"query": "Explain the Linux kernel's page cache to me.", "should_trigger": false},
+    {"query": "Decompile this Java JAR from my desktop app with jadx.", "should_trigger": false},
+    {"query": "Use Frida to hook a function in my iOS app.", "should_trigger": false},
+    {"query": "Schedule a cron job that reboots my server every morning.", "should_trigger": false},
+    {"query": "Review my C# code that calls SendKeys for security issues.", "should_trigger": false}
+  ]
+}

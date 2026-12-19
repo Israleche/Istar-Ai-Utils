@@ -108,7 +108,7 @@ Rules carried by these values:
   no transparency on text). Cloud product surfaces: native scroll, no
   Lenis/GSAP, no decorative loops (loading indicators only while pending).
   That Cloud restriction does not ban expressive motion in other projects
-  when appropriate and accessible (`Frontend/README.md`).
+  when appropriate and accessible (`IstarFormat/Frontend/README.md`).
 - **Voice:** plain, specific, quiet. Spanish UI copy in Istar products;
   English for distributed technical surfaces. No filler, no exclamation
   marks, no generic "Something went wrong".
@@ -116,13 +116,14 @@ Rules carried by these values:
 ## Sync flow (vendored snapshot)
 
 Single source: `IstarFormat/Frontend/web/shared/tokens.css` +
-`web/shared/theme.js`. Generator:
+`IstarFormat/Frontend/web/shared/theme.js`. Generator:
 `IstarFormat/Frontend/scripts/sync-web-assets.mjs` (no dependencies, no
 network). Write mode propagates tokens/theme into the generated copies
-(`portal/ds.css`, `src/web/ds.css`, `player/public/theme.css`, theme.js
-copies, logo/favicon copies, and the example
-`Proyectos-Web-de-Ejemplo/IstarCloud-Design-System/tokens.css`). Generated
-token blocks are never edited by hand.
+under `IstarFormat/Frontend/` (portal, src/web, player, theme.js and
+logo/favicon copies) and the example
+`IstarFormat/Proyectos-Web-de-Ejemplo/IstarCloud-Design-System/tokens.css`;
+the sync script is the exact list. Generated token blocks are never edited
+by hand.
 
 ```powershell
 # from the IstarFormat/ root (check only, exit 1 on drift, writes nothing):
@@ -168,9 +169,11 @@ node scripts/sync-web-assets.mjs --check    # verify after writing
 - **Translating a Lab pattern to a product:** keep behavior, states, and
   invariants (semantic tokens, reduced-motion/transparency alternatives,
   visible focus destination, cleanup on exit, simulation labels, motion
-  that can pause); restyle with the destination product's tokens. Do not
-  copy Lab density or CSS wholesale, and do not copy Lab accent experiments
-  (lavender/butter/rose `data-accent`) into Cloud surfaces.
+  that can pause); restyle with the destination product's tokens. Map by
+  role (background, border, solid accent, text), never by raw step number
+  or hex: each token universe numbers and names its steps differently. Do
+  not copy Lab density or CSS wholesale, and do not copy Lab accent
+  experiments (lavender/butter/rose `data-accent`) into Cloud surfaces.
 
 ## Raw-hex exceptions (complete list)
 

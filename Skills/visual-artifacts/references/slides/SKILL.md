@@ -38,3 +38,9 @@ Strategic HTML presentation design with data visualization.
 1. Parse subcommand from `$ARGUMENTS` (first word)
 2. Load corresponding `references/{subcommand}.md`
 3. Execute with remaining arguments
+
+## Export
+
+- Pin Chart.js exactly (the template uses 4.4.1); never `@latest`.
+- The template has no print styles: add `@media print` rules (one slide per page, 16:9 page size) before exporting.
+- PDF: Playwright `page.pdf({ preferCSSPageSize: true, printBackground: true })`, or the browser's Print → Save as PDF. Verify the page count equals the slide count.

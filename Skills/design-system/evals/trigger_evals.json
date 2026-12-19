@@ -1,0 +1,25 @@
+{
+  "skill": "design-system",
+  "cases": [
+    {"query": "Set up our design tokens: primitive palette, semantic aliases and a component layer for buttons and inputs.", "should_trigger": true},
+    {"query": "We have fourteen shades of grey and hardcoded hex everywhere — audit the codebase and consolidate it into tokens.", "should_trigger": true},
+    {"query": "Define the semantic token set for light and dark themes, with contrast verification for text and focus rings.", "should_trigger": true},
+    {"query": "Write a component spec for the dropdown: anatomy, variants, states, tokens and accessibility contract.", "should_trigger": true},
+    {"query": "Map our token system into Tailwind v4 @theme and the shadcn CSS variables.", "should_trigger": true},
+    {"query": "Create brand voice and visual identity guidelines for the new product, including color palette governance.", "should_trigger": true},
+    {"query": "We're starting a component library — propose token naming rules and documentation structure.", "should_trigger": true},
+    {"query": "Our dark mode is a second stylesheet — refactor it into a semantic token map.", "should_trigger": true},
+    {"query": "Generate the token JSON in W3C DTCG format with $type, $description and aliases.", "should_trigger": true},
+    {"query": "The brand colors changed — sync them into design-tokens.json/css and re-check contrast.", "should_trigger": true},
+    {"query": "This landing page hero feels bland — give it a bolder headline, better hierarchy and a CTA that pops.", "should_trigger": false},
+    {"query": "Critique the UX of my settings page: too many boxes, where should the eye go first?", "should_trigger": false},
+    {"query": "Install a shadcn dropdown and a 21st.dev testimonial block into components/ui.", "should_trigger": false},
+    {"query": "Find a premium shadcn chart block and wire it into the dashboard.", "should_trigger": false},
+    {"query": "Run an accessibility audit on this page: ARIA roles, keyboard traps, screen reader labels.", "should_trigger": false},
+    {"query": "Run the contrast checker over this page and fix any failing text/background pairs.", "should_trigger": false},
+    {"query": "/istarformat apply the Istar house format to the IstarClaw frontend.", "should_trigger": false},
+    {"query": "Where do IstarFormat web tokens live and how do I import them in a page?", "should_trigger": false},
+    {"query": "Reproduce this Figma screenshot 1:1 — pixel-perfect rebuild.", "should_trigger": false},
+    {"query": "Fix the failing backend tests and speed up the slow endpoint.", "should_trigger": false}
+  ]
+}

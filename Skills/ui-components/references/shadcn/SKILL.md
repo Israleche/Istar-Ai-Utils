@@ -9,6 +9,8 @@ user-invocable: false
 A framework for building ui, components and design systems. Components are added as source code to the user's project via the CLI.
 
 > **IMPORTANT:** Run all CLI commands using the project's package runner: `npx shadcn@latest`, `pnpm dlx shadcn@latest`, or `bunx --bun shadcn@latest` — based on the project's `packageManager`. Examples below use `npx shadcn@latest` but substitute the correct runner for the project.
+>
+> **In a repo, pin the CLI instead of using `@latest`:** `pnpm add -D shadcn@<version>` once, then `pnpm exec shadcn add ...`. Reserve `@latest` for one-off shells outside a repo. Registry items are source copies with no version field, so the committed file is the version.
 
 ## Current Project Context
 
@@ -163,6 +165,26 @@ The injected project context contains these key fields:
 
 For the full field reference, run `npx shadcn@latest info --json`.
 
+## components.json essentials
+
+```json
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": true,
+  "tailwind": { "config": "", "css": "app/globals.css", "baseColor": "neutral", "cssVariables": true },
+  "iconLibrary": "lucide",
+  "aliases": { "components": "@/components", "ui": "@/components/ui", "lib": "@/lib", "hooks": "@/hooks" },
+  "registries": { "@acme": "https://registry.acme.com/{name}.json" }
+}
+```
+
+- `style`: the `default` style is deprecated; new projects use a preset style such as `base-nova`.
+- `tailwind.config`: leave it **empty** for Tailwind v4.
+- `baseColor`: `neutral`, `stone`, `zinc`, `mauve`, `olive`, `mist` or `taupe`; fixed after init.
+- `registries`: namespaced registries; `${VAR}` placeholders expand from the environment
+  (for private registries, keep the secret in `.env`, never in the committed file).
+
 ## Component Docs, Examples, and Usage
 
 Run `npx shadcn@latest docs <component>` to get the URLs for a component's documentation, examples, and API reference. Fetch these URLs to get the actual content.
@@ -257,6 +279,15 @@ npx shadcn@latest docs button dialog select
 # View registry item details (for items not yet installed).
 npx shadcn@latest view @shadcn/button
 npx shadcn@latest view owner/repo/item
+
+# Migrate an existing project (cn, icons, base-color, radix, rtl).
+npx shadcn@latest migrate cn              # clsx + tailwind-merge -> cn package
+npx shadcn@latest migrate icons --from lucide --to phosphor --yes
+npx shadcn@latest migrate base-color --to zinc --yes
+npx shadcn@latest migrate radix           # @radix-ui/react-* -> radix-ui
+
+# Inline shadcn/tailwind.css and drop the shadcn dependency (irreversible).
+npx shadcn@latest eject
 ```
 
 **Named presets:** `nova`, `vega`, `maia`, `lyra`, `mira`, `luma`
@@ -267,3 +298,7 @@ npx shadcn@latest view owner/repo/item
 
 Per-topic detail (forms, composition, chat, icons, styling, base-vs-radix), CLI command/flag reference, and registry authoring are not vendored here. Run `npx shadcn@latest docs <component>` for component docs, examples, and API reference, and `npx shadcn@latest info --json` for project context.
 - Theming, CSS variables and extending components: run `npx shadcn@latest docs` for the current official guides
+
+---
+
+Provenance: https://ui.shadcn.com/docs/cli, /docs/components-json, /docs/theming, /docs/registry and /docs/monorepo, fetched 2026-12-18. Trimmed to the parts used by this skill; the CLI is the source of truth.

@@ -1,0 +1,25 @@
+{
+  "skill": "cli-delegation",
+  "cases": [
+    {"query": "Hand this migration to Claude Code in the background: move the auth module off the old session store, and I'll review the diff after.", "should_trigger": true},
+    {"query": "Run OpenCode headless on this repo to refactor the payments service, then show me what changed.", "should_trigger": true},
+    {"query": "Delegate the docs sweep to a coding CLI with a self-contained prompt and review what comes back.", "should_trigger": true},
+    {"query": "Second implementation pass: have the coding CLI redo the parser fix independently so I can compare both versions.", "should_trigger": true},
+    {"query": "Use claude -p to add the missing tests for the sync engine, with turn and budget caps.", "should_trigger": true},
+    {"query": "Spawn a fresh-context coding CLI session to explore this legacy module and map how it works.", "should_trigger": true},
+    {"query": "opencode run in a worktree: fix the flaky login test in isolation and give me the diff.", "should_trigger": true},
+    {"query": "Offload this multi-file feature slice to an external agent CLI while I keep reviewing other PRs.", "should_trigger": true},
+    {"query": "Set up a headless Claude Code call in my script with JSON output and a max budget.", "should_trigger": true},
+    {"query": "Have OpenCode implement invite expiry in a separate worktree, then I'll verify it myself.", "should_trigger": true},
+    {"query": "Write a prompt for a subagent that reviews SQL migrations.", "should_trigger": false},
+    {"query": "Improve this system prompt so the model cites its sources.", "should_trigger": false},
+    {"query": "Build the whole invites feature end to end and keep iterating until the tests pass.", "should_trigger": false},
+    {"query": "Keep implementing and verifying this feature until the whole suite is green.", "should_trigger": false},
+    {"query": "Create a skill that teaches agents when to delegate work.", "should_trigger": false},
+    {"query": "My skill description undertriggers; optimize it with evals.", "should_trigger": false},
+    {"query": "Ask four models what they think of this architecture and synthesize their answers.", "should_trigger": false},
+    {"query": "Why does this test fail only on CI? Help me find the root cause.", "should_trigger": false},
+    {"query": "Review this diff for security issues before I merge.", "should_trigger": false},
+    {"query": "What does the -p flag do in claude and opencode? Explain the difference.", "should_trigger": false}
+  ]
+}

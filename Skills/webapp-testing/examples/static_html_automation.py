@@ -1,33 +1,38 @@
-from playwright.sync_api import sync_playwright
-import os
+import tempfile
+from pathlib import Path
 
-# Example: Automating interaction with static HTML files using file:// URLs
+from playwright.sync_api import expect, sync_playwright
 
-html_file_path = os.path.abspath('path/to/your/file.html')
-file_url = f'file://{html_file_path}'
+# Example: automating interaction with a static HTML file via a file:// URL.
+
+html_file = Path("path/to/your/file.html").resolve()
+out_dir = Path(tempfile.gettempdir()) / "webapp-testing"
+out_dir.mkdir(exist_ok=True)
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
-    page = browser.new_page(viewport={'width': 1920, 'height': 1080})
+    page = browser.new_page(viewport={"width": 1920, "height": 1080})
 
-    # Navigate to local HTML file
-    page.goto(file_url)
+    # as_uri() builds a correct file:// URL on Windows too (no backslash issues)
+    page.goto(html_file.as_uri())
 
     # Take screenshot
-    page.screenshot(path='/mnt/user-data/outputs/static_page.png', full_page=True)
+    page.screenshot(path=str(out_dir / "static_page.png"), full_page=True)
 
-    # Interact with elements
-    page.click('text=Click Me')
-    page.fill('#name', 'John Doe')
-    page.fill('#email', 'john@example.com')
+    # Interact using user-facing locators
+    page.get_by_role("button", name="Click Me").click()
+    page.get_by_label("Name").fill("John Doe")
+    page.get_by_label("Email").fill("john@example.com")
 
     # Submit form
-    page.click('button[type="submit"]')
-    page.wait_for_timeout(500)
+    page.get_by_role("button", name="Submit").click()
+
+    # Web-first assertion: retries until the UI settles (no fixed sleeps)
+    expect(page.get_by_text("Thanks")).to_be_visible()
 
     # Take final screenshot
-    page.screenshot(path='/mnt/user-data/outputs/after_submit.png', full_page=True)
+    page.screenshot(path=str(out_dir / "after_submit.png"), full_page=True)
 
     browser.close()
 
-print("Static HTML automation completed!")
+print(f"Static HTML automation completed! Screenshots in {out_dir}")

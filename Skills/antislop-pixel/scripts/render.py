@@ -33,6 +33,23 @@ PROBE = """() => {
 }"""
 
 
+def stable_shot(page, path, full, attempts=6):
+    """Retake until two consecutive frames are byte-identical (motion/font settling)."""
+    prev = None
+    for _ in range(attempts):
+        try:
+            data = page.screenshot(full_page=full, animations="disabled", caret="hide")
+        except TypeError:  # older Playwright without screenshot animation options
+            data = page.screenshot(full_page=full)
+        if data == prev:
+            pathlib.Path(path).write_bytes(data)
+            return True
+        prev = data
+        page.wait_for_timeout(120)
+    pathlib.Path(path).write_bytes(prev)
+    return False
+
+
 def warnings(m, label):
     out = []
     if m["sw"] > m["iw"] + 1:
@@ -75,6 +92,7 @@ def main():
             device_scale_factor=a.dsf,
         )
         page = ctx.new_page()
+        page.emulate_media(reduced_motion="reduce")
         page.goto(uri, wait_until="load")
         page.add_style_tag(content=NO_MOTION)
         page.evaluate("document.fonts.ready")
@@ -83,13 +101,16 @@ def main():
             page.evaluate("(y) => window.scrollTo(0, y)", a.scroll_y)
             page.wait_for_timeout(120)
         found += warnings(page.evaluate(PROBE), "canvas")
-        page.screenshot(path=str(out_path), full_page=a.full)
+        if not stable_shot(page, out_path, a.full):
+            found.append("WARNING (capture): frame did not stabilize; the diff may show motion noise.")
+        zoom_found = []
         if not a.no_zoom_check:
             page.evaluate("window.scrollTo(0, 0)")
             for zoom in (110, 90):
                 page.set_viewport_size({"width": round(a.width * 100 / zoom), "height": round(a.height * 100 / zoom)})
                 page.wait_for_timeout(50)
-                found += warnings(page.evaluate(PROBE), f"zoom {zoom}%")
+                zoom_found += warnings(page.evaluate(PROBE), f"zoom {zoom}%")
+        found += zoom_found
         browser.close()
 
     for line in found:
@@ -105,7 +126,7 @@ def main():
             fixed.paste(img.crop((0, 0, min(tw, img.size[0]), min(th, img.size[1]))), (0, 0))
             img = fixed
             img.save(out_path)
-    print(f"rendered {a.out}: {img.size[0]}x{img.size[1]} device px" + ("; zoom check: clean" if not found and not a.no_zoom_check else ""))
+    print(f"rendered {a.out}: {img.size[0]}x{img.size[1]} device px" + ("; zoom check: clean" if not zoom_found and not a.no_zoom_check else ""))
     if a.strict and found:
         return 1
     return 0

@@ -4,14 +4,21 @@ import os
 import shutil
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
-from tui_driver import ENTER, TuiDriver  # noqa: E402
+pytest.importorskip("winpty", reason="pywinpty not installed")
+pytest.importorskip("pyte", reason="pyte not installed")
+
+from tui_driver import ENTER, ESC, TuiDriver  # noqa: E402
 
 REPO = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
-SCRIPT = os.path.join(REPO, "Proyectos-PS1-de-Ejemplo", "Mini-Tui-Starter.ps1")
+SCRIPT = os.path.join(
+    REPO, "IstarFormat", "Proyectos-PS1-de-Ejemplo", "Mini-Tui-Starter.ps1"
+)
 
 PWSH = shutil.which("pwsh") or os.path.expandvars(
     r"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
@@ -58,7 +65,7 @@ def _run_case(rows, cols=100):
         d.send(" ")  # dismiss pause
         d.wait_for_count(r"ENTER to select", 2, timeout=10)
         _check_menu(d.snapshot(), f"rows={rows} reopened")
-        d.send("\x1b")
+        d.send(ESC)
         d.wait_for(r"Bye\.", timeout=10)
     finally:
         d.close()

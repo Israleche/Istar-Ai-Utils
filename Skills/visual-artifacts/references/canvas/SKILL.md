@@ -117,6 +117,16 @@ Output the final result as a single, downloadable .pdf or .png file, alongside t
 
 ---
 
+## EXPORT
+
+- Build the page at its final size and set `@page { size: <width> <height>; margin: 0 }` so the PDF has the intended page box.
+- PDF from HTML: Playwright `page.pdf({ printBackground: true, preferCSSPageSize: true })` handles JavaScript, flex/grid and web fonts. Use WeasyPrint only for static pages without JavaScript; use Typst when the piece is natively paged and HTML is not required.
+- PNG: screenshot the same page at the exact pixel size with `deviceScaleFactor: 2` or higher.
+- Print: 300 DPI, CMYK if the printer requires it, 3-5 mm bleed and crop marks.
+- Verify before delivering: reopen the PDF (page count, page size, embedded fonts, selectable text) or the PNG (dimensions, not blank).
+
+---
+
 ## FINAL STEP
 
 **IMPORTANT**: The user ALREADY said "It isn't perfect enough. It must be pristine, a masterpiece if craftsmanship, as if it were about to be displayed in a museum."
