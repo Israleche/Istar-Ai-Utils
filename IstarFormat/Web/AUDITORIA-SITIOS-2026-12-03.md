@@ -148,7 +148,7 @@ Each size below is the first detected H1/H2 in the viewport, not necessarily the
 
 ### Tools and agent integration
 
-The 20 local skills are indexed in [Skills/README.md](../Skills/README.md). For this investigation, the existing frontend design and research skills guided inspection; the bundled local Playwright library was used directly with Chrome, not through a Playwright MCP server. In this session Firecrawl, Context7 and web search tools are discoverable; Figma MCP, shadcn MCP and Playwright MCP were not exposed as session tools. A local library, an installed skill and an MCP connection are separate capabilities.
+The 20 local skills are indexed in [Archive/IstarFormat-Skills-frozen-2026/README.md](../../Archive/IstarFormat-Skills-frozen-2026/README.md) (archived 2026-12-09; the live curated set is [Skills/README.md](../../Skills/README.md)). For this investigation, the existing frontend design and research skills guided inspection; the bundled local Playwright library was used directly with Chrome, not through a Playwright MCP server. In this session Firecrawl, Context7 and web search tools are discoverable; Figma MCP, shadcn MCP and Playwright MCP were not exposed as session tools. A local library, an installed skill and an MCP connection are separate capabilities.
 
 [Figma MCP](https://developers.figma.com/docs/figma-mcp-server/) can provide structured variables, layout and component context when the host and account support it; [shadcn MCP](https://ui.shadcn.com/docs/mcp) can inspect compatible registries; [Playwright accessibility guidance](https://playwright.dev/docs/accessibility-testing) explains why automated scanning must be supplemented by manual review. These are optional routes, not dependencies introduced by this audit.
 

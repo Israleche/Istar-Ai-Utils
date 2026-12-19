@@ -26,6 +26,9 @@ synchronization does — and does not — guarantee. See [README.md](README.md).
 - **Anchor fingerprint:** SHA-256 of `web/shared/tokens.css` as of 2026-12-08:
   `C276CFF50B32796903FB1FB97CAB46C920EFCBA9906719C58E4EE825D68087A4`
   (computed with `Get-FileHash -Algorithm SHA256 web/shared/tokens.css`).
+- **Last verified:** 2026-12-18. The hash above still matches, and
+  `node scripts/sync-web-assets.mjs --check` prints
+  `Shared web assets are synchronized.` with exit code 0.
 
 ## Internal sync: what it does
 

@@ -9,6 +9,8 @@ const motion = document.getElementById('reduced-motion');
 const glass = document.getElementById('reduced-glass');
 const sound = document.getElementById('sound');
 const accent = document.getElementById('accent');
+const themeColor = document.querySelector('meta[name="theme-color"]');
+const themeColors = { dark: '#101112', light: '#f3f2e9', oled: '#000000' };
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const systemGlass = matchMedia('(prefers-reduced-transparency: reduce)');
 const storageKey = 'istar-design-lab-appearance';
@@ -80,6 +82,7 @@ const context = {
 
 function renderAppearance() {
     root.dataset.theme = settings.theme;
+    if (themeColor) themeColor.content = themeColors[settings.theme] || themeColors.dark;
     root.dataset.motion = settings.motion || systemMotion.matches ? 'reduced' : 'full';
     root.dataset.glass = settings.glass || systemGlass.matches ? 'solid' : 'clear';
     theme.value = settings.theme;

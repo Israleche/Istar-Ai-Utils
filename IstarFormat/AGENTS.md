@@ -26,10 +26,10 @@ When the web contradicts your memory on versions or APIs, **the web wins** (see 
 | `ABECEDARIO_ASCII.txt` | 6-line ANSI Shadow ASCII alphabet for banners | ~8 KB | Only when drawing a banner |
 | `ENCYCLOPEDIA_STACK.md` | Historical IstarClaw stack reference; verify against current target sources | ~32 KB | Historical context only |
 | `Stack-IstarClaw.md` | Local IstarClaw architecture snapshot; verify before operating or copying recipes | ~4 KB | Mapping stack layers |
-| `ENCYCLOPEDIA_WEB.md` | Web architecture and stack selection, frontend/backend technologies, security, tests, deploy/operations, UX and local assets (§1–§17) | ~60 KB | **Any web task** |
+| `ENCYCLOPEDIA_WEB.md` | Web architecture and stack selection, frontend/backend technologies, security, tests, deploy/operations, UX and local assets (§1-§17) | ~63 KB | **Any web task** |
 | `Stack-Web.md` | Web stack quick reference (30 s, rendering, toolchain, APIs, tests, deploy) | ~8 KB | Fast web setup without the encyclopedia |
 | `DESIGN_STACKS.md` | Design skills index + 22 UI stacks + web routing | ~6 KB | Any design/UI/web task |
-| `DESIGN.md` | Agent-readable design system: tokens + rationale for IstarCloud surfaces | ~7 KB | Designing or reviewing any Istar frontend |
+| `DESIGN.md` | Agent-readable design system: tokens + rationale for IstarCloud surfaces | ~13 KB | Designing or reviewing any Istar frontend |
 | `AUDITORIA-2026-12-03.md` | Audit 2026-12-03: findings and corrections record | — | Checking audit findings / correction status |
 | `Web/AUDITORIA-SITIOS-2026-12-03.md` | Web sites audit 2026-12-03 | — | Web-audit context only |
 | `TUI_SURVEY.md` | Professional TUI map (lazygit, btop, Charm, Spectre, Rich, PS-native, finders) + portable top-10 | ~8 KB | Choosing a new pattern outside the encyclopedia |

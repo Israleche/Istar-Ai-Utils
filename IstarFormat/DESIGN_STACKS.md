@@ -8,7 +8,7 @@ load-when: any design, UI, landing, dashboard, or web task
 # Istar Design & Stacks — Consolidated
 
 > Source: `../Archive/IstarFormat-Skills-frozen-2026/` (20 frozen local skills, archived 2026-12-09, including 12 web skill snapshots) + `ENCYCLOPEDIA_WEB.md` + `Web/` (local examples, provenance, MCP/browser routing).
-> Updated: 2026-11-25.
+> Updated: 2026-12-18.
 
 ## 1. Design skills (in `../Archive/IstarFormat-Skills-frozen-2026/`)
 
@@ -37,6 +37,8 @@ load-when: any design, UI, landing, dashboard, or web task
 
 See also `../Archive/IstarFormat-Skills-frozen-2026/README.md` (index with choice criteria).
 
+Live curated hub skills (runtime) are in `../Skills/`; this table indexes the frozen snapshot, so check the live set first when routing (`../Skills/README.md`).
+
 ## 2. Supported stacks in ui-ux-pro-max (`../Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/data/stacks/`)
 
 22 stacks with stack-specific UI rules:
@@ -53,12 +55,12 @@ Angular · Astro · Avalonia · Flutter · HTML+Tailwind · JavaFX · Jetpack Co
 | `colors.csv` | 192 product palettes + reasoning profiles |
 | `typography.csv` | 74 font pairings |
 | `ux-guidelines.csv` | 119 UX guidelines |
-| `icons.csv` + `icons.csv`/`phosphor-icons-upstream.json` | 105+ icons, Phosphor upstream |
+| `icons.csv` + `phosphor-icons-upstream.json` | 105+ icons, Phosphor upstream |
 | `motion.csv` | 17 GSAP presets |
 | `charts.csv` | 25 chart types |
 | `landing.csv` / `app-interface.csv` / `products.csv` | Compositions by page/product type |
 | `react-performance.csv` | React performance patterns |
-| `google-fonts.csv` + licenses | Google Fonts catalog with licenses |
+| `google-fonts.csv` + `google-font-licenses.json` | Google Fonts catalog with licenses |
 
 ## 4. Web decisions (new — stop stacking at random)
 
@@ -67,7 +69,7 @@ Angular · Astro · Avalonia · Flutter · HTML+Tailwind · JavaFX · Jetpack Co
 | Any web task (stack choice, UX, a11y, perf, backend) | `ENCYCLOPEDIA_WEB.md` § matching your project | Content → Astro · App → Next · AI API → FastAPI · CRUD+admin → Django · p99 → Go · TS team → NestJS |
 | 30-second setup | `Stack-Web.md` | Copy/paste recipes |
 | Local IstarClaw stack layers | `Stack-IstarClaw.md`; verify target `AGENTS.md` and manifests | server / portal / desktop / manager / web surfaces |
-| Premium look + UX rules | `ENCYCLOPEDIA_WEB.md` §2–§9 | Hierarchy → states → tokens → motion → forms → AA → budgets |
+| Premium look + UX rules | `ENCYCLOPEDIA_WEB.md` §2–§4, §6–§9 | Hierarchy → states → tokens → motion → forms → AA → budgets |
 
 **Istar rule**: for any design/UI task, search this local data (`../Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/data/`) and `../Archive/IstarFormat-Skills-frozen-2026/design/references/design-routing.md` BEFORE designing from scratch or hitting the web. For stack/UX/a11y/perf decisions, read `ENCYCLOPEDIA_WEB.md` BEFORE choosing libraries.
 

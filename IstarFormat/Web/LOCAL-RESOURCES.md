@@ -7,19 +7,21 @@ description: What is reusable locally, where it lives, and what not to copy blin
 
 Inventory based on local files inspected on 2026-11-26. This is a curation map,
 not a claim that every source project is safe or ready to publish.
+Paths are relative to this directory (the `Web` folder); `<projects dir>`, `<config dir>` and
+`<IstarClaw repo>` stand for external checkouts or configuration.
 
 ## In Istar Format
 
 | Resource | Path | Provides | Notes |
 |---|---|---|---|
-| Web decision/UX encyclopedia | `ENCYCLOPEDIA_WEB.md` | 17 sections: rendering and stack decisions, frontend/toolchain, UX, frameworks, API/data/auth/security, deploy/operations, tests, and quality | Read by section. External APIs and versions still need current upstream verification. |
-| Quick web recipes | `Stack-Web.md` | Short frontend, backend, data, auth, deploy guidance | Companion, not a substitute for current docs. |
-| Design and stack index | `DESIGN_STACKS.md` | Skill routing and 22 stack-specific UI datasets | Local, searchable data lives in `../Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/data/`. |
-| Design and UI skills | `../Archive/IstarFormat-Skills-frozen-2026/` | 20 frozen local skill folders: design intelligence, brand, design systems, implementation, motion, components, React performance, presentations | `../Archive/IstarFormat-Skills-frozen-2026/README.md` is the selection index. |
-| HTML presentation reference | `../Archive/IstarFormat-Skills-frozen-2026/slides/references/html-template.md` | HTML/CSS/JS slide structure and Chart.js patterns | The same template is mirrored at `../Archive/IstarFormat-Skills-frozen-2026/design/references/slides-html-template.md`; both remain for their self-contained skills. |
-| Token starter | `../Archive/IstarFormat-Skills-frozen-2026/design-system/templates/design-tokens-starter.json` | Primitive/semantic/component token model | A generator starter, not an IstarCloud theme. |
-| Runnable/static examples | `Proyectos-Web-de-Ejemplo/` | Static tokens/components, accessible slide deck, Vite app, Astro blog, and agent-oriented blog generator | The first two need no install; the imported projects require dependencies. See each `ISTAR-README.md` and review third-party assets. |
-| Host tools | `Web/MCP-TOOLS.md` | Context7, web research, browser, and Playwright workflow | Host-provided only; no credentials or server configuration are included. |
+| Web decision/UX encyclopedia | `../ENCYCLOPEDIA_WEB.md` | 17 sections: rendering and stack decisions, frontend/toolchain, UX, frameworks, API/data/auth/security, deploy/operations, tests, and quality | Read by section. External APIs and versions still need current upstream verification. |
+| Quick web recipes | `../Stack-Web.md` | Short frontend, backend, data, auth, deploy guidance | Companion, not a substitute for current docs. |
+| Design and stack index | `../DESIGN_STACKS.md` | Skill routing and 22 stack-specific UI datasets | Local, searchable data lives in `../../Archive/IstarFormat-Skills-frozen-2026/ui-ux-pro-max/data/`. |
+| Design and UI skills | `../../Archive/IstarFormat-Skills-frozen-2026/` | 20 frozen local skill folders: design intelligence, brand, design systems, implementation, motion, components, React performance, presentations | `../../Archive/IstarFormat-Skills-frozen-2026/README.md` is the selection index. |
+| HTML presentation reference | `../../Archive/IstarFormat-Skills-frozen-2026/slides/references/html-template.md` | HTML/CSS/JS slide structure and Chart.js patterns | The same template is mirrored at `../../Archive/IstarFormat-Skills-frozen-2026/design/references/slides-html-template.md`; both remain for their self-contained skills. |
+| Token starter | `../../Archive/IstarFormat-Skills-frozen-2026/design-system/templates/design-tokens-starter.json` | Primitive/semantic/component token model | A generator starter, not an IstarCloud theme. |
+| Runnable/static examples | `../Proyectos-Web-de-Ejemplo/` | Static tokens/components, accessible slide deck, Vite app, Astro blog, and agent-oriented blog generator | The first two need no install; the imported projects require dependencies. See each `ISTAR-README.md` and review third-party assets. |
+| Host tools | `MCP-TOOLS.md` | Context7, web research, browser, and Playwright workflow | Host-provided only; no credentials or server configuration are included. |
 
 ## Downloaded upstream projects
 
@@ -29,9 +31,9 @@ They are local learning references, not security-certified production starters.
 
 | Project | Source snapshot | What it adds | Caveat |
 |---|---|---|---|
-| Vite Vanilla TypeScript | [`Vite-Vanilla-TypeScript/`](../Proyectos-Web-de-Ejemplo/Vite-Vanilla-TypeScript/ISTAR-README.md), `vitejs/vite` `86bf3067e8fcaea2ad6226bb77adc72fbb2ab95a` | Small typed baseline, Vite dev/build/preview scripts | Requires a current Node runtime and package install; `.gitignore` is normalized from the create-vite `_gitignore` template file. |
-| Astro Blog Starter | [`Astro-Blog-Starter/`](../Proyectos-Web-de-Ejemplo/Astro-Blog-Starter/ISTAR-README.md), `withastro/astro` `4c72ca58f95c3f78fd51747a027184e711ba200e` | Official content-focused blog example with sample Markdown/MDX | `THIRD-PARTY-NOTICES.md` records the Bear Blog CSS MIT revision and Atkinson font OFL. Sample photo licenses remain unverified; replace/clear those before redistribution. |
-| Let an Agent Build Your Blog | [`Agent-Blog-Generator/`](../Proyectos-Web-de-Ejemplo/Agent-Blog-Generator/ISTAR-README.md), `trebaud/let-an-agent-build-your-blog` `f6324dcb4841e4f6844c1e5100c542f0aa81331b` | Full Bun/TypeScript static generator with content/core/site boundaries and agent customization prompts | Bun required; sample uses an external stylesheet, can fetch theme archives, and includes large gallery previews. Local build not verified because the available Bun launcher failed to execute. |
+| Vite Vanilla TypeScript | [`../Proyectos-Web-de-Ejemplo/Vite-Vanilla-TypeScript/`](../Proyectos-Web-de-Ejemplo/Vite-Vanilla-TypeScript/ISTAR-README.md), `vitejs/vite` `86bf3067e8fcaea2ad6226bb77adc72fbb2ab95a` | Small typed baseline, Vite dev/build/preview scripts | Requires a current Node runtime and package install; `.gitignore` is normalized from the create-vite `_gitignore` template file. |
+| Astro Blog Starter | [`../Proyectos-Web-de-Ejemplo/Astro-Blog-Starter/`](../Proyectos-Web-de-Ejemplo/Astro-Blog-Starter/ISTAR-README.md), `withastro/astro` `4c72ca58f95c3f78fd51747a027184e711ba200e` | Official content-focused blog example with sample Markdown/MDX | `THIRD-PARTY-NOTICES.md` records the Bear Blog CSS MIT revision and Atkinson font OFL. Sample photo licenses remain unverified; replace/clear those before redistribution. |
+| Let an Agent Build Your Blog | [`../Proyectos-Web-de-Ejemplo/Agent-Blog-Generator/`](../Proyectos-Web-de-Ejemplo/Agent-Blog-Generator/ISTAR-README.md), `trebaud/let-an-agent-build-your-blog` `f6324dcb4841e4f6844c1e5100c542f0aa81331b` | Full Bun/TypeScript static generator with content/core/site boundaries and agent customization prompts | Bun required; sample uses an external stylesheet, can fetch theme archives, and includes large gallery previews. Local build not verified because the available Bun launcher failed to execute. |
 
 ### Isolated component reference
 
@@ -172,7 +174,7 @@ clear third-party code, fonts, media, plugins, or other bundled assets.
 
 | Local source | Reusable part | Curation decision |
 |---|---|---|
-| `IstarClaw/web/shared/tokens.css`, `IstarClaw/web/shared/theme.js` | Shared CSS tokens and theme behavior | Optional source references; inspect current code and licenses. A prior snapshot of the tokens exists at `Proyectos-Web-de-Ejemplo/IstarCloud-Design-System/tokens.css`; no additional copying is implied. |
+| `IstarClaw/web/shared/tokens.css`, `IstarClaw/web/shared/theme.js` | Shared CSS tokens and theme behavior | Optional source references; inspect current code and licenses. A prior snapshot of the tokens exists at `../Proyectos-Web-de-Ejemplo/IstarCloud-Design-System/tokens.css`; no additional copying is implied. |
 | `<IstarClaw repo>\docs\WEB-DESIGN-SYSTEM.md` | Design rationale, components, accessibility, token synchronization | Source is dated 2026-10-21; its accent-color table does not match the current `tokens.css`. Treat the CSS file as authoritative for current values. |
 | `IstarClaw/portal/`, including `portal/demos/` | Static portal and motion demos | Reference only; verify licenses for demos, bundles, plugins, and media individually. Production-specific links, live probes, service status, and incident messaging are not a starter configuration. |
 | `<IstarClaw repo>\app-desktop\src\renderer\` | React/Tailwind desktop UI and primitives | Indexed, not copied: Tauri integration and current working-tree changes make a blind snapshot misleading. Check that repo's current source before reuse. |
@@ -207,8 +209,9 @@ are intentionally not bulk-imported.
 
 ## Snapshot provenance
 
-The 12 additional skills under `Skills/` were copied from
-`<config dir>/skills/` on 2026-11-25. Their skill directories did
+The 12 additional skills copied from `<config dir>/skills/` on 2026-11-25 now
+live under `../../Archive/IstarFormat-Skills-frozen-2026/` (archived 2026-12-09).
+Their skill directories did
 not contain separate `LICENSE`, `NOTICE`, or `COPYING` files when checked.
 They are local guidance snapshots; check their upstream provenance and license
 before publishing this repository outside its intended audience.

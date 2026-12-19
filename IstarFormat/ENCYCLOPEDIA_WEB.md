@@ -1,13 +1,13 @@
 ---
 title: ENCYCLOPEDIA_WEB — Pick the Right Stack, Ship Beautiful UX
 description: Web stack selection, application architecture, frontend/backend technologies, security, testing, deployment, and local resource routing. Read by section (§1-§17), never whole.
-version: 2.2.0
+version: 2.3.0
 load-when: any web task (landing, docs, dashboard, SaaS, API, e-commerce); for 30-second setup use Stack-Web.md
 ---
 
 # ENCYCLOPEDIA_WEB — Pick the Right Stack, Ship Beautiful UX
 
-> **Version 2.2 — 2026-11-26** · Companion of `Stack-IstarClaw.md` (verified local stack snapshot), `DESIGN_STACKS.md` (local design skills + searchable data), and `Web/` (curated local sources).
+> **Version 2.3 — 2026-12-18** · Companion of `Stack-IstarClaw.md` (verified local stack snapshot), `DESIGN_STACKS.md` (local design skills + searchable data), and `Web/` (curated local sources).
 > Goal: an AI handed this repo **picks what fits the project instead of stacking libraries at random** — every section states *when / when NOT / minimal recipe / typical trap*.
 > Guiding rule: **beautiful is usable, operable, fast, and accessible — or it is not beautiful.** A stunning button with an unclear label is failed UX wearing makeup.
 > Web evidence in §16. When the web contradicts memory, the web wins.
@@ -80,7 +80,7 @@ Team skills + workload beat synthetic benchmarks. A shipped Django beats an unfi
 | Python ORM | SQLModel / SQLAlchemy + Alembic | Django ORM inside Django |
 | Cache / rate-limit | Redis or managed cache | Durable queue only when delivery semantics are sufficient |
 | AI vectors | **pgvector in the same Postgres** | Dedicated vector service at scale |
-| Content hosting | Cloudflare Pages / object CDN | Vercel if already on Next |
+| Content hosting | Cloudflare Workers static assets (Pages is legacy) / object CDN | Vercel if already on Next |
 | App hosting | A managed runtime or container supported by the chosen framework | Pick edge/serverless only when runtime limits and APIs fit |
 
 ### 1.4 Choose the rendering and application model
@@ -210,6 +210,22 @@ IstarClaw portal tokens (reuse as base, `ENCYCLOPEDIA_STACK.md` §4.3):
 - Decorative media gets `alt=""` / `aria-hidden`; meaningful media gets real alt text (scanners cannot judge sense — humans must).
 - No auto-playing sound; motion honors `prefers-reduced-motion` (§6.2, §8).
 
+### 3.6 Modern CSS baseline (2026)
+
+Native CSS now covers most layout/state work that older guides solved with JavaScript. Reach for these before adding a library:
+
+| Feature | Use for | Support note |
+|---|---|---|
+| Container queries (`@container`) | Components adapt to their container, not the viewport | Baseline; set `container-type` on the wrapper |
+| `:has()` | Parent/sibling styling from descendant state (`form:has(:invalid)`) | Baseline; the "parent selector" |
+| Nesting | Component-scoped CSS without Sass | Baseline; keep nesting shallow |
+| `oklch()` / `color-mix()` / `light-dark()` | Perceptual palettes, tints, theme-aware colors | `oklch`/`color-mix` baseline; `light-dark()` needs `color-scheme` |
+| Scroll-driven animations (`animation-timeline`, `scroll()`/`view()`) | Progress bars, reveal-on-scroll without JS | Baseline newly available Oct 2026 (Firefox 159); still honor reduced motion |
+| View Transitions (`view-transition-name`, `@view-transition`) | Route and element transitions | Same-document broadly supported; cross-document needs Chrome/Edge 126+, Safari 18.2+ (no Firefox) |
+| `@starting-style` | Enter transitions for dialogs/popovers | Widely supported; pair with `transition-behavior: allow-discrete` |
+| `text-wrap: balance` / `pretty` | Headline and paragraph wrapping | Progressive enhancement |
+| `:user-valid` / `:user-invalid` | Validate after user interaction, not on load | Better than `:invalid` for forms (§7.3) |
+
 ---
 
 ## 4 — Design tokens & theming (Tailwind v4 era)
@@ -258,7 +274,8 @@ src/styles/
 Tailwind v4 does not automatically detect JavaScript config files. For legacy
 compatibility, explicitly load one with `@config "../tailwind.config.js"` (path
 relative to the stylesheet); `corePlugins`, `safelist`, and `separator` are not
-supported. Prefer CSS-first configuration for new themes. Check the
+supported. Prefer CSS-first configuration for new themes. v4 detects template
+sources automatically; use `@source "../path"` for files it misses. Check the
 [upgrade guide](https://tailwindcss.com/docs/upgrade-guide#using-a-javascript-config-file).
 
 ### 4.3 shadcn/ui the right way
@@ -346,6 +363,8 @@ and the [React integration](https://docs.astro.build/en/guides/integrations-guid
 
 Ship `output: "static"` to any CDN. SSR only via adapter (`@astrojs/node|cloudflare|vercel`). Add Pagefind-style search for docs.
 
+Current Astro (2026, v6+): Node 22.12+ (Node 18/20 dropped), Vite 7, Zod 4, `<ViewTransitions />` removed in favor of `<ClientRouter />`, and Content Layer collections (`content.config.ts` + loaders) are the standard API. `src/content.config.ts` and the `astro/zod` import shown above are already the current shape.
+
 ### 5.3 Next.js — app-first (App Router)
 
 **Use for:** SaaS, dashboards, auth portals, Server Actions, realtime. **Not for:** a static blog (paying runtime for nothing).
@@ -359,7 +378,7 @@ npm run dev   # http://localhost:3000
 ```tsx
 // src/app/dashboard/page.tsx — Server Component by default (no "use client")
 export default async function Page() {
-  const data = await fetch("https://api…", { next: { revalidate: 60 } }).then(r => r.json());
+  const data = await fetch("https://api…", { next: { revalidate: 60 } }).then(r => r.json()); // fetch is uncached by default; opt in explicitly
   return <Table rows={data} />;
 }
 ```
@@ -381,7 +400,8 @@ export async function GET() { return Response.json({ ok: true }); }
 export async function createTask(form: FormData) { /* write DB, revalidatePath("/") */ }
 ```
 
-Learn once: `fetch` cache options, route-level `revalidate`, `revalidatePath/Tag`, streaming + `loading.tsx`/`error.tsx` per segment.
+Next.js 16 essentials (2026): Turbopack is the default bundler; `params`, `searchParams`, `cookies()`, and `headers()` are async only; `middleware.ts` was renamed `proxy.ts` (Node runtime); `next lint` was removed (run ESLint or Biome directly); caching is explicit (`cacheComponents` + `"use cache"`, `cacheLife`/`cacheTag`, `revalidateTag(tag, profile)`/`updateTag`); React Compiler 1.0 is opt-in via `reactCompiler: true`.
+Learn once: async request APIs, cache profiles, `revalidatePath/Tag`, streaming + `loading.tsx`/`error.tsx` per segment.
 
 ### 5.4 React + Vite — SPA island / prototype
 
@@ -404,7 +424,7 @@ readable body) and cannot prove health; see
 
 ### 5.6 SvelteKit / Nuxt — routing note
 
-If the team already uses Svelte or Vue, SvelteKit or Nuxt may reduce training and migration cost. Astro and Next are common local examples, not mandatory standards; Astro also supports framework islands where incremental integration is useful.
+If the team already uses Svelte or Vue, SvelteKit or Nuxt may reduce training and migration cost. Astro and Next are common local examples, not mandatory standards; Astro also supports framework islands where incremental integration is useful. SvelteKit pairs with Svelte 5 runes and Nuxt 4 uses an `app/` directory; follow current docs over older tutorials.
 
 ### 5.7 JavaScript, TypeScript, runtime, and package manager
 
@@ -481,6 +501,7 @@ this repository. See [Lenis](https://github.com/darkroomengineering/lenis) and
 
 - **Expressive motion by default:** use purposeful transitions, gestures, and storytelling suited to the experience; honor individual reduced-motion preferences.
 - Choose a primary engine where useful and avoid multiple controllers fighting over the same property. Lenis is optional, not a prerequisite for animation.
+- Prefer CSS scroll-driven animations (`animation-timeline: scroll()`/`view()`) for simple scroll progress and reveals: they can run off the main thread. Add GSAP/Lenis only for pinning, scrubbing timelines, or smooth scroll.
 - Duration/easing tokens (`--motion-fast: 120ms`, `--ease-out`), never magic numbers per component.
 - Keep routine feedback responsive; expressive sequences and scroll storytelling can run longer when appropriate and should be skippable.
 - Skeletons over spinners for content areas (layout-matched); spinners only for buttons/compact slots.
@@ -546,7 +567,7 @@ State the target level (A/AA/AAA) — never claim "accessible" unqualified. Defa
 | Principle | Means | Design checks |
 |---|---|---|
 | Perceivable | Users can perceive info & components | Text alternatives (decorative `alt=""`), 4.5:1 body / 3:1 large+UI contrast, captions where applicable, zoom + reflow survival |
-| Operable | Users can operate & navigate | Full keyboard flow, visible focus never obscured, logical order, 44px targets, no precise-pointer-only gestures, pause/stop auto-content |
+| Operable | Users can operate & navigate | Full keyboard flow, visible focus never obscured, logical order, targets ≥ 24×24 px (AA 2.5.8; 44×44 on touch), no precise-pointer-only gestures, pause/stop auto-content |
 | Understandable | Labels, behavior, errors predictable | Meaningful labels, consistent nav, plain instructions, field-associated errors, no surprise behavior |
 | Robust | Compatible with AT now & later | Semantic landmarks/headings/lists/tables, label↔control relationships, correct names/roles/values, screen-reader pass |
 
@@ -572,9 +593,9 @@ Scale of neglect (WebAIM Million 2026): 95.9% of home pages had detectable WCAG 
 |---|---|---|---|---|
 | LCP (loading) | ≤ 2.5 s | 2.5–4.0 s | > 4.0 s | Prioritize first-needed content; preload hero; inline critical CSS; kill render-blocking scripts/media |
 | INP (interactivity) | ≤ 200 ms | 200–500 ms | > 500 ms | Cut main-thread JS; break long tasks; yield during interactions; shrink DOM |
-| CLS (stability) | ≤ 0.1 | 0.1–0.25 | > 0.25 | Explicit dimensions on **all** media/ads/iframes; reserve dynamic slots; `font-display: swap` |
+| CLS (stability) | ≤ 0.1 | 0.1–0.25 | > 0.25 | Explicit dimensions on **all** media/ads/iframes; reserve dynamic slots; `font-display: swap` + metric-matched fallback |
 
-Passing all three correlates with ~24% lower bounce + organic gains. INP is the most-failed metric (~43% of origins) — it demands architecture, not tweaks.
+Passing all three correlates with ~24% lower bounce + organic gains. INP is the most-failed metric (~43% of origins) — it demands architecture, not tweaks. INP replaced FID (retired 2024); report INP, not FID.
 
 ### 9.2 Budgets (alert at 80% of Google thresholds)
 
@@ -593,6 +614,7 @@ Alert early: INP > 160 ms, LCP > 2.0 s, CLS > 0.08 — before the 28-day CrUX wi
 - **LCP:** preload LCP image (`fetchpriority="high"`), preconnect fonts/CDN, SSR the hero, defer the rest, compress (AVIF/WebP), inline critical CSS.
 - **INP:** code-split + defer non-critical, `web-vitals` RUM (`onCLS/onINP/onLCP` → `sendBeacon`), break >50 ms tasks, virtualize long lists, audit third-party scripts first.
 - **CLS:** dimensions everywhere, `aspect-ratio` boxes, reserved ad/embed slots, no late-injected content above the fold, swap-safe webfonts.
+- **Navigation/lists:** Speculation Rules for prefetch/prerender where supported; `content-visibility: auto` for long below-fold sections.
 
 ```js
 // RUM in one snippet — measure what Google ranks
@@ -744,6 +766,18 @@ passing it to a mutating library can undo the protection. Use a maintained
 sanitizer configured for the actual HTML sink. See
 [Marked](https://marked.js.org/) and [DOMPurify](https://github.com/cure53/DOMPurify#is-there-any-foot-gun-potential).
 
+Minimum production headers (adapt to the app; CSP is the one that needs real work):
+
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-<per-response>'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+```
+
+Serve CSP with per-response nonces or hashes instead of `unsafe-inline`; add `Cross-Origin-Opener-Policy`/`Cross-Origin-Resource-Policy` when the threat model needs isolation.
+
 ---
 
 ## 13 — Deploy & infra
@@ -764,12 +798,12 @@ backup/export, and rollback path.
 ### 13.2 Docker (generic Python API example)
 
 ```dockerfile
-FROM python:3.12-slim AS build
+FROM python:3.14-slim AS build
 WORKDIR /build
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
-FROM python:3.12-slim
+FROM python:3.14-slim
 ENV PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY --from=build /install /usr/local
@@ -917,6 +951,12 @@ only the happy path.
 | 17 | Single column, persistent labels, no placeholder-labels, visible help, blur-not-premature validation, WCAG 2.2, mobile-first + autofill + sticky CTA, OTP/passkeys, anti-patterns list | designstudiouiux.com — form UX 2026 | 2026 |
 | 18 | OKLCH scales in `@theme`, token file structure, identical design↔code naming, token-driven dark mode | maviklabs.com + thefrontkit.com — tokens × Tailwind v4 | 2026 |
 | 19 | Semantic-only tokens scale to dark mode; off-white text range; test accents both modes; 4.5:1 AA | muz.li — dark mode design systems | 2026 |
+| 20 | Next.js 16: Turbopack default, async request APIs, `proxy.ts` replaces `middleware.ts`, explicit caching (`cacheComponents`/`use cache`), React Compiler opt-in, `next lint` removed | [Next.js 16 upgrade guide](https://nextjs.org/docs/app/guides/upgrading/version-16) | checked 2026-12-18 |
+| 21 | Astro v6 dropped Node 18/20 (Node 22.12+), upgraded to Vite 7 and Zod 4, removed `<ViewTransitions />` | [Astro: Upgrade to v6](https://docs.astro.build/en/guides/upgrade-to/v6/) | checked 2026-12-18 |
+| 22 | React Compiler 1.0 stable: automatic memoization at build time | [React Compiler v1.0](https://react.dev/blog/2025/10/07/react-compiler-1) | checked 2026-12-18 |
+| 23 | Scroll-driven animations are Baseline newly available since Firefox 159 (Oct 2026); container queries, `:has()` and nesting are already widely supported | [web.dev: New to the web platform in October](https://web.dev/blog/web-platform-10-2026), [Can I use](https://caniuse.com/wf-scroll-driven-animations) | checked 2026-12-18 |
+| 24 | WCAG 2.2 AA target size is 24×24 CSS px (2.5.8, spacing exceptions); 44×44 is Enhanced (2.5.5, AAA) and mobile best practice | [W3C: Understanding 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) | checked 2026-12-18 |
+| 25 | Cloudflare recommends Workers static assets for new static sites; Pages is legacy | [Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/) | checked 2026-12-18 |
 
 > Offline → mark `⚠️ unverified (offline)`; never invent versions.
 
@@ -956,4 +996,4 @@ current architecture or operational instructions. Verify them against
 
 ---
 
-*Web-first research began 2026-10-05; local resources added 2026-11-25; architecture and technology coverage expanded 2026-11-26. Consult the verified local stack snapshot (`Stack-IstarClaw.md`) and local visual data (`DESIGN_STACKS.md`). Code format: `Code Format Standards.md`. TUI: `ENCYCLOPEDIA_TUI.md`.*
+*Web-first research began 2026-10-05; local resources added 2026-11-25; architecture and technology coverage expanded 2026-11-26; modern web stack refreshed 2026-12-18. Consult the verified local stack snapshot (`Stack-IstarClaw.md`) and local visual data (`DESIGN_STACKS.md`). Code format: `Code Format Standards.md`. TUI: `ENCYCLOPEDIA_TUI.md`.*
