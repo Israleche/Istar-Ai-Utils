@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.2.0] -- 2026-12-18
+
+Deep curation of the whole agent set: every one of the 20 definitions was
+researched and reworked individually, then audited for cohesion as a set.
+
+### Changed
+
+- All 20 agent definitions: routing-oriented `description`, numbered
+  procedures with per-step verification, explicit return contracts, and a
+  one-line disambiguation against the nearest sibling.
+- `agents/istar-code.md` (kernel): 14-section structure (operating stance,
+  stop conditions, act/delegate/ask table, tool discipline, failure ladder,
+  output contract); the delegation table now lists all 18 subagents
+  (`istar-pilot` and `istar-tutor` were missing).
+- `agents/istar.md`: delegation section aligned with the full set and the
+  boundary with `general` made explicit (conversation stays in the session;
+  `general` executes a delegated brief and returns a condensed report).
+- Cohesion audit with a 0-12 merge rubric: no pair merges. The closest pairs
+  keep written boundaries - `istar`/`general` (primary vs subagent slot and
+  different return contracts), `istar-pilot`/`istar-auto`/`istar-vision`
+  (OS shell vs browser UI vs image interpretation), `istar-think`/`architect`
+  (what/why vs how), `debugger`/`fixer`/`test-engineer` (root cause vs
+  mechanical fix vs tests).
+
+### Added
+
+- Read-only permission scoping for the agents that must not write
+  (`reviewer`, `explorer`, `debugger`, `architect`, `istar-think`,
+  `istar-read`, `istar-search`, `istar-context`, `istar-vision`).
+
 ## [6.1.0] -- 2026-10-28
 
 Kernel rewrite and OpenCode v2 conformance. The flagship shrinks from roughly
