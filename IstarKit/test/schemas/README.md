@@ -8,10 +8,13 @@ re-download and update the hashes below instead.
 | File | Source URL | Downloaded | SHA-256 |
 |---|---|---|---|
 | `opencode-schema.json` | https://opencode.ai/config.json | 2026-12-16 | `1372B0293DAF384D91025E4830B71E5A09BDA75B912F78DA738EB8B71DC17085` |
-| `model-schema.json` | https://models.dev/model-schema.json | 2026-12-16 | `E9309DA35CC38517DE9DA02153AA63F2993E41C36020F05560963C4543B31483` |
+| `model-schema.json` | https://models.dev/model-schema.json | 2026-12-17 | `3F71C78F8BE03C082F4B96A159B217AD5AC9E31969FCAD102B11707212EBA032` |
 
 Notes:
 
+- Refreshed again 2026-12-17: the model schema changed once more upstream
+  (previous pin `E9309DA35CC38517DE9DA02153AA63F2993E41C36020F05560963C4543B31483`,
+  2026-12-16). The synthetic gate passes against the new file.
 - Refreshed 2026-12-16 (both upstream files had changed; the configured
   trigger «refrescar el pin» fired). Historical hashes, kept as record:
   opencode `F6322EB0AA7D60293A191B9FF174BF6AC727D5DCE6A0EF30E533E81DA5714F91`
