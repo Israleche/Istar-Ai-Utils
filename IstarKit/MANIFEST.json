@@ -29,12 +29,12 @@
     "canonical_distribution": "./Agents/agents",
     "distribution_path": "./Agents/agents",
     "distribution_ids": [
-      "architect",
-      "debugger",
-      "doc-writer",
-      "explorer",
-      "fixer",
-      "general",
+      "istar-architect",
+      "istar-debugger",
+      "istar-doc-writer",
+      "istar-explorer",
+      "istar-fixer",
+      "istar-general",
       "istar",
       "istar-auto",
       "istar-code",
@@ -46,9 +46,9 @@
       "istar-think",
       "istar-tutor",
       "istar-vision",
-      "reviewer",
-      "shipper",
-      "test-engineer"
+      "istar-reviewer",
+      "istar-shipper",
+      "istar-test-engineer"
     ],
     "ids_source": "Global live OpenCode agents (C:/Users/Isra/.config/opencode/agents/*.md); NOT the hub distribution under canonical_distribution - use distribution_ids for Agents/agents/*.md",
     "ids": [

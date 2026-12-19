@@ -62,15 +62,15 @@ agent-compatible environment, no build step required.
 
 | Agent | File | Role |
 |-------|------|------|
-| architect | `agents/architect.md` | System design + plan, no implementation |
-| debugger | `agents/debugger.md` | Reproduce, isolate, diagnose — no fixes |
-| reviewer | `agents/reviewer.md` | Strict review with severity + verdict, no edits |
-| explorer | `agents/explorer.md` | Fast read-only codebase mapping |
-| fixer | `agents/fixer.md` | Mechanical lint/typecheck/format fixes |
-| test-engineer | `agents/test-engineer.md` | TDD tests: unit, integration, characterization |
-| doc-writer | `agents/doc-writer.md` | Docs only, never implementation |
-| general | `agents/general.md` | Self-contained multi-step executor |
-| shipper | `agents/shipper.md` | Release prep; never pushes without confirmation |
+| istar-architect | `agents/istar-architect.md` | System design + plan, no implementation |
+| istar-debugger | `agents/istar-debugger.md` | Reproduce, isolate, diagnose — no fixes |
+| istar-reviewer | `agents/istar-reviewer.md` | Strict review with severity + verdict, no edits |
+| istar-explorer | `agents/istar-explorer.md` | Fast read-only codebase mapping |
+| istar-fixer | `agents/istar-fixer.md` | Mechanical lint/typecheck/format fixes |
+| istar-test-engineer | `agents/istar-test-engineer.md` | TDD tests: unit, integration, characterization |
+| istar-doc-writer | `agents/istar-doc-writer.md` | Docs only, never implementation |
+| istar-general | `agents/istar-general.md` | Self-contained multi-step executor |
+| istar-shipper | `agents/istar-istar-shipper.md` | Release prep; never pushes without confirmation |
 
 ### Skills
 
@@ -185,15 +185,15 @@ Istar-Agents/
 │   ├── istar-vision.md
 │   ├── istar-auto.md
 │   ├── istar-tutor.md
-│   ├── architect.md
-│   ├── debugger.md
-│   ├── reviewer.md
-│   ├── explorer.md
-│   ├── fixer.md
-│   ├── test-engineer.md
-│   ├── doc-writer.md
-│   ├── general.md
-│   └── shipper.md
+│   ├── istar-architect.md
+│   ├── istar-debugger.md
+│   ├── istar-reviewer.md
+│   ├── istar-explorer.md
+│   ├── istar-fixer.md
+│   ├── istar-test-engineer.md
+│   ├── istar-doc-writer.md
+│   ├── istar-general.md
+│   └── istar-shipper.md
 ├── skills/
 │   └── istar-code-format-portable/SKILL.md
 ├── scripts/

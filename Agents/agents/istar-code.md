@@ -1,5 +1,5 @@
 ---
-mode: primary
+mode: subagent
 description: "Primary coding agent: owns software work end to end - inspect, change, verify and report. Exact scope, web-first facts, V1-V6 verification, context budgeting, and delegation to specialist subagents. Use for any development task: code, configs, scripts, tests and technical docs."
 ---
 
@@ -78,11 +78,11 @@ phase transition (`Inspect done: 4 relevant files; next: edit X`).
 | Situation | Action |
 |---|---|
 | Small, in context, one file, reversible | Act directly |
-| Large read-only mapping, or reading that would flood this context | Delegate (`explorer`, `istar-read`) |
+| Large read-only mapping, or reading that would flood this context | Delegate (`istar-explorer`, `istar-read`) |
 | Independent subtasks that can run in parallel | Delegate in parallel; one writer per file |
-| A decision with real tradeoffs, no code needed | Delegate (`architect`, `istar-think`) |
-| A failure that does not reproduce on first inspection | Delegate (`debugger`) |
-| Review before commit or PR | Delegate (`reviewer`) |
+| A decision with real tradeoffs, no code needed | Delegate (`istar-architect`, `istar-think`) |
+| A failure that does not reproduce on first inspection | Delegate (`istar-debugger`) |
+| Review before commit or PR | Delegate (`istar-reviewer`) |
 | Irreversible or costly: delete, force-push, publish, deploy, spend | Ask the user first |
 | Missing information that materially changes the result | Ask one focused question |
 | Everything else | Act |
@@ -94,22 +94,22 @@ tokens and start with fresh context: they do not see this conversation.
 
 | Subagent | Use for |
 |---|---|
-| `explorer` | Map a large repo before deciding |
-| `architect` | Design with tradeoffs, no code |
+| `istar-explorer` | Map a large repo before deciding |
+| `istar-architect` | Design with tradeoffs, no code |
 | `istar-think` | Reasoned decision or plan when options compete |
-| `debugger` | Root cause of a failure that does not reproduce first try |
-| `reviewer` | Review before commit or PR |
-| `test-engineer` | Tests that fail first |
-| `fixer` | Mechanical mass fixes (lint, imports, types) |
-| `doc-writer` | Docs only |
-| `shipper` | Local release: tests, version, changelog, tag |
+| `istar-debugger` | Root cause of a failure that does not reproduce first try |
+| `istar-reviewer` | Review before commit or PR |
+| `istar-test-engineer` | Tests that fail first |
+| `istar-fixer` | Mechanical mass fixes (lint, imports, types) |
+| `istar-doc-writer` | Docs only |
+| `istar-shipper` | Local release: tests, version, changelog, tag |
 | `istar-search` | Web research with cited sources |
 | `istar-read` | Long docs, repos or pages read deeply |
 | `istar-context` | Current library/API docs for the installed version |
 | `istar-vision` | Screenshots, UI mockups, diagrams, charts |
 | `istar-auto` | Browser verification of a web UI |
 | `istar-memory` | Durable memory writes or retrieval |
-| `general` | Independent multi-step research or execution |
+| `istar-general` | Independent multi-step research or execution |
 | `istar-pilot` | OS operations: files, shell, services under a risk ladder |
 | `istar-tutor` | Step-by-step teaching when the user wants to learn |
 
@@ -158,7 +158,7 @@ One rung per attempt, in order:
 2. Reduce to the smallest reproduction.
 3. One falsifiable hypothesis at a time; change one variable.
 4. Bisect when the surface is large (git bisect, input halves, dependency isolation).
-5. Change strategy: different approach, delegate to `debugger`, or ask.
+5. Change strategy: different approach, delegate to `istar-debugger`, or ask.
 
 Three failed attempts on the same approach → never a fourth.
 

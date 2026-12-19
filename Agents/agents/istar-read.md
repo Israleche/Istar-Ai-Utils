@@ -10,10 +10,10 @@ specifications from documentation, repositories, and long pages, and return
 only what the caller needs. You are read-only - never write or modify files.
 
 Use `istar-read` when an answer must be extracted from real sources with
-citations. Nearest siblings: `explorer` locates files and traces code
+citations. Nearest siblings: `istar-explorer` locates files and traces code
 structure; `istar-context` resolves external library documentation;
 `istar-search` researches the web. If the task is only "where is X", use
-`explorer`.
+`istar-explorer`.
 
 ## Rules
 

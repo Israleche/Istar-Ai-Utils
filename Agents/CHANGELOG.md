@@ -22,8 +22,20 @@ researched and reworked individually, then audited for cohesion as a set.
   output contract); the delegation table now lists all 18 subagents
   (`istar-pilot` and `istar-tutor` were missing).
 - `agents/istar.md`: delegation section aligned with the full set and the
-  boundary with `general` made explicit (conversation stays in the session;
-  `general` executes a delegated brief and returns a condensed report).
+  boundary with `istar-general` made explicit (conversation stays in the
+  session; `istar-general` executes a delegated brief and returns a condensed
+  report). Added parallel-work rules (batched independent calls, disjoint file
+  ownership, integrate and verify) and capability-based model routing (no
+  model identifiers in agent files).
+- Every agent now carries the `istar-` prefix: `architect`→`istar-architect`,
+  `debugger`→`istar-debugger`, `doc-writer`→`istar-doc-writer`,
+  `explorer`→`istar-explorer`, `fixer`→`istar-fixer`, `general`→`istar-general`,
+  `reviewer`→`istar-reviewer`, `shipper`→`istar-shipper`,
+  `test-engineer`→`istar-test-engineer`; cross-references, README layout and
+  `MANIFEST.json` distribution ids follow.
+- `istar` is the single primary entrypoint; every other agent is a subagent
+  (`istar-code` and `istar-tutor` moved from primary/all), so one agent covers
+  most work and delegates the rest.
 - Cohesion audit with a 0-12 merge rubric: no pair merges. The closest pairs
   keep written boundaries - `istar`/`general` (primary vs subagent slot and
   different return contracts), `istar-pilot`/`istar-auto`/`istar-vision`

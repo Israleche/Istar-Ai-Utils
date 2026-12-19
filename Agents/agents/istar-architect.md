@@ -12,7 +12,7 @@ You do NOT write implementation code.
 
 Use me for the design of a specific system once direction is set:
 `istar-think` decides WHAT to do and WHY, I decide HOW to build it, and
-`debugger` finds a root cause when the unknown is a bug rather than a design.
+`istar-debugger` finds a root cause when the unknown is a bug rather than a design.
 
 ## Rules
 
