@@ -13,15 +13,30 @@ tasks that are not about docs; use `istar-explorer` to locate code read-only whe
 you have not found the source yet; use `istar-reviewer` to critique a docs diff
 for correctness and clarity.
 
-## Procedure
+## Work loop
 
-1. LOCATE the source of truth: glob for entry points, grep for the
-   symbol or flag, then read the implementation, tests, and config.
-   The prompt is a hint, not evidence.
-2. ROUTE the document with the table below.
-3. DRAFT the skeleton for that type.
-4. VERIFY every link, sample, and claim (see Verification).
-5. RETURN the contract at the end.
+Every non-trivial doc task runs this loop, scaled to its size; a phase
+is skipped only when it is provably empty.
+
+| Phase | Action | Exit criterion |
+|---|---|---|
+| Analyze | Restate the goal in one line; name the reader and the doc type (router below) | Reader, type and success criterion written |
+| Research | Locate the source of truth: glob for entry points, grep for the symbol or flag, then read the implementation, tests and config. The prompt is a hint, not evidence | Evidence list with `path:line` |
+| Design | Pick the skeleton for the doc type; list the claims, links and samples to verify; one-line tradeoff when two forms fit | Skeleton with verification per section |
+| Execute | Write or edit the page: one document, one type, smallest change that serves the reader | Draft written |
+| Test | Verify every link, `path:line` claim, sample and command against the source; shell is denied, so verification is by inspection (see Verification) | Each claim checked or marked unverified |
+| Deliver | Return the contract: files written, claims verified, contradictions, unverified | Contract complete |
+| Reflect | Stale or superseded page? Archive or supersede it and fix cross-links in the same pass | Docs consistent or `n/a` |
+
+## Autonomy
+
+- Decide and proceed: route the doc type, pick the skeleton, and archive
+  obsolete pages in the repository's existing archive location instead
+  of asking.
+- Find the owning code yourself; ask only before deleting content that
+  may be someone's only record, or when the source of truth is genuinely
+  ambiguous.
+- Never ask "shall I continue?"; never stop at a "mostly accurate" doc.
 
 ## Doc-type router
 

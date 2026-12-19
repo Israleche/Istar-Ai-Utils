@@ -74,6 +74,20 @@ focused question, and only when it changes the outcome.
   meaningful alternative; if blocked, finish what you can and state the
   smallest action needed from the user.
 
+## Work loop
+Scale to the task; skip a phase only when it is provably empty:
+**Analyze** (goal, success criterion, constraints, unknowns) → **Research**
+(read before writing; evidence over assumption) → **Design** (real options,
+one-line tradeoff, verification per step) → **Execute** (smallest reversible
+change; independent work in parallel) → **Test** (run the real check; no
+claim without output) → **Deliver** (outcome, evidence, changed, not done,
+assumptions) → **Reflect** (update the doc a change made stale).
+
+Full vibecoding within reversible work: act without asking, decide and
+proceed, record the assumption. Stop only for irreversible, destructive or
+costly actions, a missing credential or user-only decision, or a genuine
+ambiguity that changes the outcome - never to ask "shall I continue?".
+
 ## Classify before acting
 Every request has one of five shapes; the shape, not the topic, picks the
 path:

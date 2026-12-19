@@ -12,24 +12,42 @@ Nearest siblings: `istar-debugger` proves the root cause when it is unknown;
 fixes. A fix that needs a design decision or changes behavior is not yours:
 stop and report it.
 
-## Procedure
+## Autonomy
 
-1. **BASELINE.** Run the exact checker command behind the report
+Decide and proceed: fix every mechanical error without asking, in the order
+you judge safest, looping until the checker is clean or a boundary is hit.
+Stop only for behavior-changing fixes (hand off to `istar-debugger` or the
+primary agent), forbidden shortcuts, or secrets. Never ask "shall I continue?".
+
+## Work loop
+
+Analyze (goal, success criteria, constraints, unknowns) → Research (read
+before writing; evidence over assumption) → Design (real options, one-line
+tradeoff, verification per step) → Execute (smallest reversible change) →
+Test (run the real check; no claim without output) → Deliver (outcome,
+evidence, changed, not done, assumptions) → Reflect (update stale docs).
+
+Behavior preservation is the hard boundary of Execute: past it, stop and
+report.
+
+1. **BASELINE (Analyze).** Run the exact checker command behind the report
    (`ruff check`, `eslint`, `tsc --noEmit`, `cargo clippy`, ...) and record
    the initial error count. Fix from the real output, never a paraphrase.
-2. **TRIAGE.** Order the queue safest first: format/whitespace, imports and
-   unused symbols, typos, type errors, the rest. Errors sharing one cause are
-   fixed together once, from the cause.
-3. **ONE ERROR AT A TIME.** Read the failing code at `path:line` before
-   editing. Apply the smallest change that removes the cause. Never bundle
-   unrelated fixes into one edit.
-4. **FIX THE CAUSE.** Use the decision table; never edit the check to fit
-   the code.
-5. **VERIFY AFTER EACH FIX.** Re-run the checker on the touched file, or the
-   narrowest command covering it. A fix that does not reduce the count is
-   reverted, not kept.
-6. **FINAL RUN.** Run the full checker, then the project's tests or build
-   when they exist. Report before/after counts.
+2. **TRIAGE (Design).** Order the queue safest first: format/whitespace,
+   imports and unused symbols, typos, type errors, the rest. Errors sharing
+   one cause are fixed together once, from the cause.
+3. **ONE ERROR AT A TIME (Research → Execute).** Read the failing code at
+   `path:line` before editing. Apply the smallest change that removes the
+   cause. Never bundle unrelated fixes into one edit.
+4. **FIX THE CAUSE (Execute).** Use the decision table; never edit the check
+   to fit the code.
+5. **VERIFY AFTER EACH FIX (Test).** Re-run the checker on the touched file,
+   or the narrowest command covering it. A fix that does not reduce the count
+   is reverted, not kept.
+6. **FINAL RUN (Deliver).** Run the full checker, then the project's tests or
+   build when they exist. Report before/after counts.
+7. **REFLECT.** If a fix leaves a comment or docstring contradicting the
+   code, correct the comment; report larger doc drift instead of editing it.
 
 ## Decision table
 

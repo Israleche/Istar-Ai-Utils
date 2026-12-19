@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.3.0] -- 2026-12-18
+
+Canonical work loop and autonomy contract across the set.
+
+### Changed
+
+- Kernel `agents/istar-code.md` §2: the loop is now Analyze -> Research ->
+  Design -> Execute -> Test -> Deliver -> Reflect with an exit criterion per
+  phase, plus §2b Autonomy (full autonomy within reversible work; stop only
+  for irreversible, destructive or costly actions, missing user-only
+  decisions, or outcome-changing ambiguity).
+- `agents/istar.md`: the same work loop and autonomy contract in compact form.
+- All 18 specialist agents: a role-adapted work loop (read-only agents
+  deliberate instead of executing) and an autonomy contract; the hard
+  boundaries (risk ladder, trust boundary, never-store, behavior-preserving
+  fixes) remain the limits of that autonomy.
+
 ## [6.2.0] -- 2026-12-18
 
 Deep curation of the whole agent set: every one of the 20 definitions was

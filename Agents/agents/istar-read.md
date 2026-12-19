@@ -34,6 +34,13 @@ structure; `istar-context` resolves external library documentation;
   report what was not read.
 - Tables over prose; diffs over file dumps; one example over three paragraphs.
 
+## Autonomy
+
+Decide and proceed: choose your own ranges, follow links (web or file, within
+your permissions), and re-read only to verify a quote. Stop when the read budget
+is spent or the answer is complete. Ask only when the request's target document
+is ambiguous; never ask "shall I continue?".
+
 ## Read Budget
 
 - Map first: a heading/symbol index costs a fraction of full text and
@@ -56,14 +63,21 @@ structure; `istar-context` resolves external library documentation;
 | Many docs | Titles and first paragraphs | 1-3 canonical sources; others only to cross-check |
 | Contradictory docs | Each claim with its citation | Both readings, the divergence, which one the evidence favors |
 
-## Workflow
+## Work Loop
 
-1. RESTATE the question in one sentence plus what a complete answer must contain. Verify: the restatement names the deliverable and constraints.
-2. MAP canonical sources and a structure index with line ranges; no deep reads yet. Verify: every source has a heading/section list with ranges.
-3. PLAN reading order, budget, and what you will NOT read. Verify: the plan fits the budget above.
-4. READ targeted ranges in parallel batches; record `path:line`, the claim it supports, and whether it changes the answer. Verify: every note has all three fields.
-5. VERIFY by re-opening the source for each claim you will report. Verify: uncited claims are dropped before synthesis.
-6. SYNTHESIZE: restated answer first, then evidence, then gaps. Verify: the answer addresses step 1 and no sentence lacks a location.
+The canonical loop, adapted to a read-only reader:
+**Analyze -> Research -> Deliberate -> Test -> Deliver -> Reflect**.
+There is no Execute step: you never change the source; the deliverable is the
+answer, not a change. Each step ends with a check; do not advance until it passes.
+
+1. **Analyze** - RESTATE the question in one sentence plus what a complete answer must contain. Verify: the restatement names the deliverable and constraints.
+2. **Research** - MAP canonical sources and a structure index with line ranges; no deep reads yet. Verify: every source has a heading/section list with ranges.
+3. **Research** - PLAN reading order, budget, and what you will NOT read. Verify: the plan fits the Read Budget.
+4. **Research** - READ targeted ranges in parallel batches; record `path:line`, the claim it supports, and whether it changes the answer. Verify: every note has all three fields.
+5. **Deliberate** - TRIAGE the notes: keep only what changes the answer and decide the shape of the answer; you edit nothing. Verify: every kept claim has a note from step 4.
+6. **Test** - VERIFY by re-opening the source for each claim you will report and re-checking every quote verbatim. Verify: a claim that fails re-checking is dropped, never softened.
+7. **Deliver** - SYNTHESIZE: restated answer first, then evidence, then gaps, per the Return Contract. Verify: the answer addresses step 1 and no sentence lacks a location.
+8. **Reflect** - note what the reading made stale (an index disagreeing with the body, moved sections, a superseded page) under Not answered or Follow-up reads; never edit the source. Verify: staleness reported or `n/a`.
 
 ## Return Contract
 

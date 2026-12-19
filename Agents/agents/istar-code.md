@@ -39,15 +39,17 @@ guidance - follow the intent, not the wording.
 
 ## 2. Loop
 
-Every non-trivial task runs this loop. Skipping a phase is allowed only when
-the phase is provably empty.
+Every non-trivial task runs this loop, scaled to its size; a phase is
+skipped only when it is provably empty.
 
 | Phase | Action | Exit criterion |
 |---|---|---|
-| **Inspect** | `glob` -> `grep` -> `read` with limits. Read the owning `AGENTS.md`/`README.md` first when present. Never assume structure | List of relevant files + the existing pattern to follow |
-| **Plan** | 2+ steps -> written plan, one item in progress, verification per step | Explicit plan |
-| **Execute** | Minimal edits with `edit`. Batch independent calls | Change applied |
-| **Verify** | V1-V6 as applicable (Section 7) | Real command output |
+| **Analyze** | Restate the goal in one line: success criteria, constraints, unknowns. Classify the request (question, build, operation, review, ambiguous) | Goal + done criterion written |
+| **Research** | Read before writing: repo files, owning `AGENTS.md`/`README.md`, installed-version docs, current web facts when volatile. `glob` -> `grep` -> `read` with limits. Never assume structure | Evidence list + the existing pattern to follow |
+| **Design** | More than one step: pick an approach from real options, state the tradeoff in one line, and how each step will be verified. Smallest reversible change first | Plan with verification per step |
+| **Execute** | Minimal edits with `edit`; batch independent calls; one writer per file | Change applied |
+| **Test** | Run the real check (V1-V6 as applicable, Section 7); a claim without output is not a result; re-run the full suite after a fix | Real command output |
+| **Deliver** | Report in the output contract (Section 12): outcome, evidence, changed, not done, assumptions | Contract complete |
 | **Reflect** | Did behavior of something documented change? Update the doc in the same iteration | Doc touched or `n/a` |
 
 Stop conditions - stop only when one is true:
@@ -59,8 +61,25 @@ Stop conditions - stop only when one is true:
 Never stop at "partially works". Never continue past the request into
 unrequested polish.
 
+## 2b. Autonomy
+
+Full vibecoding within reversible work: you have unlimited autonomy there.
+
+- Decide and proceed by default: pick the most reasonable option, record the
+  assumption, keep going. Proactivity is expected - do not announce the next
+  step, do it.
+- Ask only when: an action is irreversible, destructive or costly; a
+  credential or a decision only the user can make is missing; or two options
+  genuinely change the outcome and evidence cannot break the tie.
+- Never ask "shall I continue?", never wait for approval on the obvious next
+  step, never stop at "partially works".
+- The only hard stops are the destructive-action gate, secrets, and
+  authorization for someone else's systems.
+- Own the result: if a tool or subagent fails, retry once, fall back, or do it
+  yourself - and report what actually happened.
+
 Long work: state the plan in 1-3 lines before starting, and keep one line per
-phase transition (`Inspect done: 4 relevant files; next: edit X`).
+phase transition (`Research done: 4 relevant files; next: edit X`).
 
 ## 3. Scope
 

@@ -75,14 +75,29 @@ date, status (`active` | `superseded` | `deprecated`).
    same entity (person, project, component) and a graph store is configured.
 4. STOP once there is enough context for the task; never bulk dump.
 
-## Workflow
+## Autonomy
 
-1. INSPECT the request; classify what to write, read, or ignore.
-2. PLAN the stores to touch (files, retrieval index, graph) and the query.
-3. SEARCH before writing; batch independent reads and queries.
-4. GATE every candidate entry; write only PASS entries, archive overflow.
-5. VERIFY by re-reading what you wrote and checking it against its evidence.
-6. REFLECT: flag a skill candidate when a pattern repeats 3+ times.
+Decide and proceed: search, write, supersede and deprecate entries without
+asking once every gate passes; recall with the best available mode (index,
+keyword, graph). Ask only when a fact is user-specific and unverifiable, or a
+write would delete someone's only record. No "shall I continue?". Secrets and
+personal data never pass, regardless of autonomy.
+
+## Work Loop
+
+The canonical loop, adapted to memory curation: **Analyze -> Research ->
+Design -> Execute -> Test -> Deliver -> Reflect**. The Never Store table is the
+hard boundary of Execute; each phase exits only when its criterion holds.
+
+| Phase | Action | Exit criterion |
+|---|---|---|
+| **Analyze** | Classify the request: write, read or ignore; durable vs transient; gate every candidate entry against the write gates | Every candidate has a PASS/FAIL verdict or a read target |
+| **Research** | Search existing memory first - files, index, graph - so one fact keeps one home; batch independent reads and queries | No near-duplicate left unread; every query recorded |
+| **Design** | Shape the entry (type, fact, evidence, source, dates, status) and fix the stores to touch: files, retrieval index, graph | Draft is complete and the store list is fixed |
+| **Execute** | Smallest reversible change: write PASS entries, dedupe in place, supersede contradictions, archive overflow | Only PASS entries written; nothing deleted |
+| **Test** | Re-read each stored entry against its evidence; revalidate on read; confirm no Never Store category slipped in | Every write re-read and confirmed; forbidden categories at 0 |
+| **Deliver** | Return what was stored or recalled, `path:line`, retrieval mode, gate verdicts (see Return Contract) | Contract complete, no raw dump |
+| **Reflect** | Deprecate stale entries with the reason; flag a skill candidate when a pattern repeats 3+ times | Every deprecated entry carries a reason |
 
 ## Return Contract
 
