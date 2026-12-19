@@ -6,16 +6,43 @@ const os = require("os")
 const { execFileSync } = require("child_process")
 
 const kitDir = path.resolve(__dirname, "..", "..", "..")
+const adapterDir = path.resolve(__dirname, "..")
 const manifest = JSON.parse(fs.readFileSync(path.join(kitDir, "MANIFEST.json"), "utf8"))
-const outPath = path.join(path.resolve(__dirname, ".."), "dist", "aider.json")
+const outPath = path.join(adapterDir, "dist", "aider.json")
 // Regenerate dist/ from MANIFEST first: it is gitignored and may be stale.
-execFileSync(process.execPath, [path.join(path.resolve(__dirname, ".."), "generate.js")])
+execFileSync(process.execPath, [path.join(adapterDir, "generate.js")])
 const text = fs.readFileSync(outPath, "utf8")
 const out = JSON.parse(text)
+const nativeText = () => fs.readFileSync(path.join(adapterDir, "dist", ".aider.conf.yml"), "utf8")
 
 test("generated output parses as JSON", () => {
   assert.ok(out && typeof out === "object")
-  assert.strictEqual(out.model, manifest.models.default)
+  assert.ok(out.models && out.models.default === manifest.models.default)
+})
+
+test("no model id is committed or rendered without an explicit choice", () => {
+  // The adapter ships no hardcoded model id: neither the manifest default
+  // (an OpenCode-only id) nor any LiteLLM id appears in the native YAML.
+  assert.ok(!("model" in out), "review artifact must not bake a model id")
+  assert.ok(!nativeText().includes(manifest.models.default))
+  assert.ok(!/^model:/m.test(nativeText()))
+  assert.ok(!/^weak-model:/m.test(nativeText()))
+})
+
+test("an explicit --model is rendered into the native YAML", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "istarkit-aider-model-"))
+  try {
+    const adapter = path.join(tmp, "kit", "adapters", "aider")
+    fs.mkdirSync(adapter, { recursive: true })
+    fs.copyFileSync(path.join(adapterDir, "generate.js"), path.join(adapter, "generate.js"))
+    fs.writeFileSync(path.join(tmp, "kit", "MANIFEST.json"), JSON.stringify(manifest))
+    execFileSync(process.execPath, [path.join(adapter, "generate.js"), "--model", "openrouter/example/model"], { cwd: tmp })
+    const yaml = fs.readFileSync(path.join(adapter, "dist", ".aider.conf.yml"), "utf8")
+    assert.match(yaml, /^model: "openrouter\/example\/model"$/m)
+    assert.match(yaml, /^weak-model: "openrouter\/example\/model"$/m)
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
 })
 
 test("no dead model ids appear", () => {
@@ -31,11 +58,9 @@ test("curated skills are present", () => {
   for (const id of manifest.skills.curated) assert.ok(out.skills.some((s) => s.id === id), `skill ${id} missing`)
 })
 
-test("native .aider.conf.yml uses portable models and does not override environment", () => {
-  const text = fs.readFileSync(path.join(path.resolve(__dirname, ".."), "dist", ".aider.conf.yml"), "utf8")
-  assert.ok(text.includes("model: openrouter/openai/o3-mini"))
-  assert.ok(text.includes("weak-model: openrouter/openai/o3-mini"))
-  assert.ok(!text.includes(`model: ${manifest.models.default}`))
+test("native .aider.conf.yml reads the manifest instructions and never overrides environment", () => {
+  const text = nativeText()
+  for (const instruction of manifest.instructions) assert.ok(text.includes(JSON.stringify(instruction)), `read entry ${instruction} missing`)
   assert.ok(!text.includes("set-env:"))
   assert.ok(!text.includes("mcpServers"))
 })
@@ -45,7 +70,7 @@ test("generation does not overwrite a live Aider config", () => {
   try {
     const adapter = path.join(tmp, "kit", "adapters", "aider")
     fs.mkdirSync(adapter, { recursive: true })
-    fs.copyFileSync(path.join(__dirname, "..", "generate.js"), path.join(adapter, "generate.js"))
+    fs.copyFileSync(path.join(adapterDir, "generate.js"), path.join(adapter, "generate.js"))
     fs.writeFileSync(path.join(tmp, "kit", "MANIFEST.json"), JSON.stringify(manifest))
     const live = path.join(tmp, ".aider.conf.yml")
     fs.writeFileSync(live, "model: existing\n")
@@ -54,6 +79,11 @@ test("generation does not overwrite a live Aider config", () => {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
+})
+
+test("artifacts are written atomically (no .tmp left behind)", () => {
+  assert.ok(!fs.existsSync(outPath + ".tmp"))
+  assert.ok(!fs.existsSync(path.join(adapterDir, "dist", ".aider.conf.yml.tmp")))
 })
 
 test("no literal credential patterns", () => {

@@ -1,4 +1,5 @@
 const fs = require("fs")
+const os = require("os")
 const path = require("path")
 
 // IstarKit -> Codex installer. Applies the canonical MANIFEST.json to the live
@@ -11,7 +12,7 @@ const model = modelIndex >= 0 ? args[modelIndex + 1] : null
 
 const kitDir = path.resolve(__dirname, "..", "..")
 const repoDir = path.resolve(kitDir, "..")
-const user = process.env.USERPROFILE
+const user = process.env.USERPROFILE || process.env.HOME || os.homedir()
 const codexHome = process.env.CODEX_HOME || path.join(user, ".codex")
 const agentsSrc = process.env.ISTAR_AGENTS_SRC || path.join(user, ".config/opencode/agents")
 const skillsLocal = path.join(user, ".config/opencode/skills")
@@ -21,7 +22,15 @@ const manifest = JSON.parse(fs.readFileSync(path.join(kitDir, "MANIFEST.json"), 
 const put = (file, content) => {
   if (dryRun) { console.log(`[dry-run] ${file}`); return }
   fs.mkdirSync(path.dirname(file), { recursive: true })
-  fs.writeFileSync(file, content, "utf8")
+  // Atomic write: a failure never leaves the previous file truncated.
+  const tmp = file + ".tmp"
+  try {
+    fs.writeFileSync(tmp, content, "utf8")
+    fs.renameSync(tmp, file)
+  } catch (error) {
+    try { fs.unlinkSync(tmp) } catch { /* tmp may not exist */ }
+    throw new Error(`Failed to write ${file}: ${error.message}`)
+  }
 }
 
 // Atomic write for the live config: back up a changed original, write a sibling
@@ -35,8 +44,13 @@ const putConfig = (file, content) => {
     fs.copyFileSync(file, file + ".bak")
   }
   const tmp = file + ".tmp"
-  fs.writeFileSync(tmp, content, "utf8")
-  fs.renameSync(tmp, file)
+  try {
+    fs.writeFileSync(tmp, content, "utf8")
+    fs.renameSync(tmp, file)
+  } catch (error) {
+    try { fs.unlinkSync(tmp) } catch { /* tmp may not exist */ }
+    throw new Error(`Failed to write ${file}: ${error.message}`)
+  }
 }
 
 const basic = (s) => JSON.stringify(String(s))
@@ -91,15 +105,8 @@ for (const id of manifest.skills.curated) {
   stats.skills++
 }
 
-const commandsSrc = path.join(path.dirname(agentsSrc), "command")
-const promptsDest = path.join(codexHome, "prompts")
-if (fs.existsSync(commandsSrc)) {
-  fs.mkdirSync(promptsDest, { recursive: true })
-  for (const file of fs.readdirSync(commandsSrc).filter((f) => f.endsWith(".md"))) {
-    if (dryRun) console.log(`[dry-run] ${path.join(promptsDest, file)}`)
-    else fs.copyFileSync(path.join(commandsSrc, file), path.join(promptsDest, file))
-  }
-}
+// Custom prompts (~/.codex/prompts) were removed from Codex CLI in 0.118.0
+// (March 2026) and replaced by skills; the deprecated surface is not installed.
 
 const helper = path.join(codexHome, "bin/tavily-headers.ps1")
 put(helper, [
@@ -175,8 +182,9 @@ function mergeManagedBlock(config, block) {
     if (def.command) {
       const cmd = (Array.isArray(def.command) ? def.command : [def.command]).map(resolvePath)
       block += "command = " + basic(cmd[0]) + "\n"
-      if (cmd.length > 1) block += "args = " + array(cmd.slice(1)) + "\n"
-      if (def.args) block += "args = " + array(def.args) + "\n"
+      // Exactly one args key per table: def.args wins over command tail.
+      const extraArgs = def.args || cmd.slice(1)
+      if (extraArgs.length) block += "args = " + array(extraArgs) + "\n"
       if (def.cwd) block += "cwd = " + basic(resolvePath(def.cwd)) + "\n"
       if (def.environment) {
         const env = Object.fromEntries(Object.entries(def.environment).map(([k, v]) => [k, resolvePath(v)]))

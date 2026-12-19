@@ -2,53 +2,90 @@ const fs = require("fs")
 const path = require("path")
 
 // IstarKit -> Kilo Code adapter.
-// Reads ONLY the canonical MANIFEST.json and emits a generated review artifact
+// Reads ONLY the canonical MANIFEST.json and emits generated review artifacts
 // into dist/. Never writes to a live app config (.kilo/kilo.json).
 const kitDir = path.resolve(__dirname, "..", "..")
 const manifestPath = path.join(kitDir, "MANIFEST.json")
-const outPath = path.join(__dirname, "dist", "kilo.json")
+const outDir = path.join(__dirname, "dist")
 
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"))
 
-const envName = (name) => name.replace(/[^A-Za-z0-9]/g, "_").toUpperCase() + "_API_KEY"
-
-const agents = manifest.agents.ids.map((id) => ({
-  id,
-  hidden: manifest.agents.hidden.includes(id),
-  disabled: manifest.agents.disabled.includes(id),
-  source: `{file:${manifest.agents.canonical_distribution}}`,
-}))
-
-const skills = [
-  ...manifest.skills.curated.map((id) => ({ id, enabled: true, source: `{file:${manifest.skills.sources.hub}/${id}}` })),
-  ...manifest.skills.hidden_local.map((id) => ({ id, enabled: false, source: `{file:${manifest.skills.sources.global}/${id}}` })),
-]
-
-const mcpServers = {}
-for (const name of manifest.mcp.always_on) mcpServers[name] = { enabled: true, token: `{env:${envName(name)}}` }
-for (const name of manifest.mcp.configured_off) mcpServers[name] = { enabled: false, token: `{env:${envName(name)}}` }
-
-const permissions = manifest.permissions.deny.map((rule) => ({ ...rule, effect: "deny" }))
-const models = { default: manifest.models.default, title: manifest.models.title, available: manifest.models.alive }
-
-// Local Kilo config (Istar-VSCode-Setup/configs/project-kilo.json) documents
-// that Kilo accepts $schema, mcp, permission and instructions as string[].
-const config = {
-  $comment: "IstarKit/Kilo generated review artifact. Never applied to .kilo/kilo.json automatically.",
-  $schema: "https://app.kilo.ai/config.json",
-  model: models.default,
-  default_agent: manifest.default_agent,
-  instructions: manifest.instructions.map((p) => `{file:${p}}`),
-  agents: agents,
-  skills: skills,
-  permission: { base: manifest.permissions.base, deny: permissions },
-  mcp: { servers: mcpServers },
-  presets: manifest.mcp.presets,
-  models: models,
+// Atomic write: a failed/interrupted run never leaves a truncated artifact.
+const writeAtomic = (file, content) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const tmp = `${file}.tmp`
+  try {
+    fs.writeFileSync(tmp, content, "utf8")
+    fs.renameSync(tmp, file)
+  } catch (error) {
+    try { fs.unlinkSync(tmp) } catch { /* tmp may not exist */ }
+    throw new Error(`Failed to write ${file}: ${error.message}`)
+  }
 }
 
-fs.mkdirSync(path.dirname(outPath), { recursive: true })
-fs.writeFileSync(outPath, JSON.stringify(config, null, 2) + "\n", "utf8")
+const alwaysOn = new Set(manifest.mcp.always_on)
+const configuredOff = new Set(manifest.mcp.configured_off)
 
-console.log(`IstarKit/Kilo fragment: ${outPath}`)
-console.log(`agents=${agents.length} skills=${manifest.skills.curated.length} mcp=${Object.keys(mcpServers).length}`)
+// permission is a tool -> action map (or tool -> pattern map). Rules evaluate in
+// order and the last match wins, so the catch-all goes first and deny patterns
+// after it.
+const permission = {}
+if (manifest.permissions.base) permission["*"] = manifest.permissions.base
+for (const rule of manifest.permissions.deny) {
+  permission[rule.action] = permission[rule.action] || { "*": manifest.permissions.base }
+  permission[rule.action][rule.resource] = "deny"
+}
+
+// mcp uses the OpenCode-family server shapes: local needs type + command,
+// remote needs type + url; enabled replaces the runtime disabled flag.
+const mcp = {}
+for (const [name, def] of Object.entries(manifest.mcp.runtime ?? {})) {
+  const enabled = alwaysOn.has(name) ? true : configuredOff.has(name) ? false : !def.disabled
+  if (def.url) {
+    const server = { type: "remote", url: def.url, enabled }
+    if (def.headers) server.headers = def.headers
+    if (def.oauth !== undefined) server.oauth = def.oauth
+    mcp[name] = server
+  } else if (Array.isArray(def.command) && def.command.length) {
+    const server = { type: "local", command: def.command, enabled }
+    if (def.environment && Object.keys(def.environment).length) server.environment = def.environment
+    if (def.cwd) server.cwd = def.cwd
+    mcp[name] = server
+  }
+}
+
+// agent.<id> holds only documented fields: hidden (subagent menu) and disable.
+const agent = {}
+for (const id of manifest.agents.hidden) agent[id] = { hidden: true }
+for (const id of manifest.agents.disabled) agent[id] = { disable: true }
+
+// No model id is written: manifest model ids are OpenCode-only and Kilo
+// resolves its own provider/model ids per machine.
+const native = {
+  $schema: "https://app.kilo.ai/config.json",
+  instructions: [".kilo/rules/istarkit.md"],
+  permission,
+  mcp,
+  skills: { paths: [manifest.skills.sources.hub] },
+  ...(Object.keys(agent).length ? { agent } : {}),
+}
+
+writeAtomic(path.join(outDir, ".kilo", "kilo.json"), JSON.stringify(native, null, 2) + "\n")
+writeAtomic(path.join(outDir, "kilo.json"), JSON.stringify({
+  $comment: "IstarKit/Kilo generated review artifact. Same content as dist/.kilo/kilo.json; never applied automatically.",
+  ...native,
+}, null, 2) + "\n")
+
+writeAtomic(path.join(outDir, ".kilo", "rules", "istarkit.md"), [
+  "# IstarKit rules",
+  "",
+  "Canonical instructions (read in this order):",
+  ...manifest.instructions.map((p) => `- ${p}`),
+  "",
+  `Curated skills: ${manifest.skills.sources.hub}`,
+  "",
+].join("\n"))
+
+console.log(`IstarKit/Kilo fragment: ${path.join(outDir, "kilo.json")}`)
+console.log(`native review: ${path.join(outDir, ".kilo")}`)
+console.log(`agents=${manifest.agents.ids.length} skills=${manifest.skills.curated.length} mcp=${Object.keys(mcp).length}`)

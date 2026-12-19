@@ -193,3 +193,63 @@ test("install hoists a model line trapped inside the managed block", () => {
     fs.rmSync(home, { recursive: true, force: true })
   }
 })
+
+test("install does not recreate the removed custom-prompts surface", () => {
+  const home = tempHome()
+  try {
+    // A commands source exists, but ~/.codex/prompts was removed in Codex 0.118.0.
+    fs.mkdirSync(path.join(home, "command"), { recursive: true })
+    fs.writeFileSync(path.join(home, "command", "example.md"), "# example\n")
+    runInstall(home)
+    assert.ok(!fs.existsSync(path.join(home, ".codex", "prompts")), "deprecated prompts dir was created")
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})
+
+test("install writes one args key per MCP table when command and args coexist", () => {
+  const home = tempHome()
+  try {
+    const kit = path.join(home, "kit")
+    const adapter = path.join(kit, "adapters", "codex")
+    fs.mkdirSync(adapter, { recursive: true })
+    fs.copyFileSync(installJs, path.join(adapter, "install.js"))
+    fs.mkdirSync(path.join(adapter, "instructions"))
+    fs.copyFileSync(
+      path.join(path.resolve(__dirname, ".."), "instructions", "AGENTS.md"),
+      path.join(adapter, "instructions", "AGENTS.md"),
+    )
+    const fixture = structuredClone(manifest)
+    fixture.mcp.always_on = ["demo"]
+    fixture.mcp.configured_off = []
+    fixture.mcp.runtime = {
+      demo: { type: "local", command: ["node", "server.js"], args: ["--port", "1"], environment: {}, disabled: false },
+    }
+    fs.writeFileSync(path.join(kit, "MANIFEST.json"), JSON.stringify(fixture))
+    const codexHome = path.join(home, ".codex")
+    execFileSync(process.execPath, [path.join(adapter, "install.js")], {
+      env: { ...process.env, USERPROFILE: home, CODEX_HOME: codexHome, ISTAR_AGENTS_SRC: path.join(home, "agents") },
+      stdio: "pipe",
+    })
+    const config = fs.readFileSync(path.join(codexHome, "config.toml"), "utf8")
+    const block = config.slice(config.indexOf("[mcp_servers.demo]"), config.indexOf("# ---- end Istar setup"))
+    assert.strictEqual(block.match(/^args = /gm).length, 1, "duplicate args key")
+    assert.match(block, /^args = \["--port", "1"\]$/m, "def.args must win over the command tail")
+    // no duplicate keys inside any managed table
+    const tables = new Map()
+    let table = "(root)"
+    for (const line of config.split("\n")) {
+      const header = /^\[([^\]]+)\]$/.exec(line.trim())
+      if (header) { table = header[1]; tables.set(table, tables.get(table) || []) ; continue }
+      const key = /^([A-Za-z0-9_]+)\s*=/.exec(line.trim())
+      if (key) {
+        const keys = tables.get(table) || []
+        assert.ok(!keys.includes(key[1]), `duplicate key ${key[1]} in [${table}]`)
+        keys.push(key[1])
+        tables.set(table, keys)
+      }
+    }
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+})

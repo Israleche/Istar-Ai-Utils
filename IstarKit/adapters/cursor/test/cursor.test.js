@@ -6,10 +6,11 @@ const os = require("os")
 const { execFileSync } = require("child_process")
 
 const kitDir = path.resolve(__dirname, "..", "..", "..")
+const adapterDir = path.resolve(__dirname, "..")
 const manifest = JSON.parse(fs.readFileSync(path.join(kitDir, "MANIFEST.json"), "utf8"))
-const outPath = path.join(path.resolve(__dirname, ".."), "dist", "cursor.json")
+const outPath = path.join(adapterDir, "dist", "cursor.json")
 // Regenerate dist/ from MANIFEST first: it is gitignored and may be stale.
-execFileSync(process.execPath, [path.join(path.resolve(__dirname, ".."), "generate.js")])
+execFileSync(process.execPath, [path.join(adapterDir, "generate.js")])
 const text = fs.readFileSync(outPath, "utf8")
 const out = JSON.parse(text)
 
@@ -31,18 +32,27 @@ test("curated skills are present", () => {
   for (const id of manifest.skills.curated) assert.ok(out.skills.some((s) => s.id === id), `skill ${id} missing`)
 })
 
-test("native Cursor artifacts declare transports, rules and agents", () => {
-  const root = path.join(path.resolve(__dirname, ".."), "dist", ".cursor")
+test("native Cursor artifacts declare transports, rules, agents and AGENTS.md", () => {
+  const root = path.join(adapterDir, "dist", ".cursor")
   const native = JSON.parse(fs.readFileSync(path.join(root, "mcp.json"), "utf8"))
   assert.deepStrictEqual(Object.keys(native), ["mcpServers"])
-  for (const server of Object.values(native.mcpServers)) {
-    assert.ok(server.type === "stdio" || server.type === "http")
-    assert.ok(server.command || server.url)
-    assert.ok(!/(?<!\$)\{env:/.test(JSON.stringify(server)))
+  for (const [name, server] of Object.entries(native.mcpServers)) {
+    if (server.command) assert.strictEqual(server.type, "stdio", `${name}: stdio needs an explicit type`)
+    else {
+      assert.ok(server.url, `${name}: remote entry needs a url`)
+      assert.ok(!("type" in server), `${name}: docs show remote entries without a type field`)
+    }
+    assert.ok(!/(?<!\$)\{env:/.test(JSON.stringify(server)), `${name}: unresolved {env:} placeholder`)
   }
-  assert.ok(fs.readFileSync(path.join(root, "rules", "istarkit.mdc"), "utf8").includes("alwaysApply: true"))
-  assert.ok(!fs.readFileSync(path.join(root, "rules", "istarkit.mdc"), "utf8").includes("globs: **/*"))
-  assert.ok(fs.existsSync(path.join(root, "agents", `${manifest.agents.ids[0]}.md`)))
+  const rule = fs.readFileSync(path.join(root, "rules", "istarkit.mdc"), "utf8")
+  assert.ok(rule.includes("alwaysApply: true"))
+  assert.ok(!rule.includes("globs: **/*"))
+  const agent = fs.readFileSync(path.join(root, "agents", `${manifest.agents.ids[0]}.md`), "utf8")
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(agent)
+  assert.ok(frontmatter, "agent has no frontmatter")
+  const keys = frontmatter[1].split(/\r?\n/).map((line) => line.split(":")[0])
+  assert.deepStrictEqual(keys, ["name", "description", "model"], "only documented frontmatter fields")
+  assert.ok(fs.existsSync(path.join(adapterDir, "dist", "AGENTS.md")))
 })
 
 test("generation preserves live config and interpolates header and environment values", () => {
@@ -50,11 +60,13 @@ test("generation preserves live config and interpolates header and environment v
   try {
     const adapter = path.join(tmp, "kit", "adapters", "cursor")
     fs.mkdirSync(adapter, { recursive: true })
-    fs.copyFileSync(path.join(__dirname, "..", "generate.js"), path.join(adapter, "generate.js"))
+    fs.copyFileSync(path.join(adapterDir, "generate.js"), path.join(adapter, "generate.js"))
     const fixture = structuredClone(manifest)
+    fixture.mcp.always_on = ["remote", "local"]
+    fixture.mcp.configured_off = []
     fixture.mcp.runtime = {
-      remote: { url: "https://example.test/mcp", headers: { Authorization: "Bearer {env:TEST_TOKEN}" } },
-      local: { command: ["node", "server.js"], env: { API_KEY: "{env:TEST_KEY}" } },
+      remote: { type: "remote", url: "https://example.test/mcp", headers: { Authorization: "Bearer {env:TEST_TOKEN}" } },
+      local: { type: "local", command: ["node", "server.js"], environment: { API_KEY: "{env:TEST_KEY}" } },
     }
     fs.writeFileSync(path.join(tmp, "kit", "MANIFEST.json"), JSON.stringify(fixture))
     const live = path.join(tmp, ".cursor", "mcp.json")
@@ -65,9 +77,16 @@ test("generation preserves live config and interpolates header and environment v
     const native = JSON.parse(fs.readFileSync(path.join(adapter, "dist", ".cursor", "mcp.json"), "utf8"))
     assert.strictEqual(native.mcpServers.remote.headers.Authorization, "Bearer ${env:TEST_TOKEN}")
     assert.strictEqual(native.mcpServers.local.env.API_KEY, "${env:TEST_KEY}")
+    assert.strictEqual(native.mcpServers.local.type, "stdio")
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
+})
+
+test("artifacts are written atomically (no .tmp left behind)", () => {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? walk(path.join(dir, entry.name)) : [entry.name])
+  assert.ok(!walk(path.join(adapterDir, "dist")).some((name) => name.endsWith(".tmp")))
 })
 
 test("no literal credential patterns", () => {

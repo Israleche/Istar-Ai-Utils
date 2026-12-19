@@ -2,15 +2,32 @@ const fs = require("fs")
 const path = require("path")
 
 // IstarKit -> Cursor adapter.
-// Reads ONLY the canonical MANIFEST.json and emits a generated review artifact
+// Reads ONLY the canonical MANIFEST.json and emits generated review artifacts
 // into dist/. Never writes to a live app config (.cursor/mcp.json / rules).
 const kitDir = path.resolve(__dirname, "..", "..")
 const manifestPath = path.join(kitDir, "MANIFEST.json")
-const outPath = path.join(__dirname, "dist", "cursor.json")
+const outDir = path.join(__dirname, "dist")
 
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"))
 
-const envName = (name) => name.replace(/[^A-Za-z0-9]/g, "_").toUpperCase() + "_API_KEY"
+// Atomic write: a failed/interrupted run never leaves a truncated artifact.
+const writeAtomic = (file, content) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const tmp = `${file}.tmp`
+  try {
+    fs.writeFileSync(tmp, content, "utf8")
+    fs.renameSync(tmp, file)
+  } catch (error) {
+    try { fs.unlinkSync(tmp) } catch { /* tmp may not exist */ }
+    throw new Error(`Failed to write ${file}: ${error.message}`)
+  }
+}
+
+// Cursor interpolates ${env:NAME}; IstarKit records {env:NAME}.
+const substitute = (value) =>
+  typeof value === "string" ? value.replace(/\{env:([A-Za-z0-9_]+)\}/g, "${env:$1}") : value
+
+const alwaysOn = new Set(manifest.mcp.always_on)
 
 const agents = manifest.agents.ids.map((id) => ({
   id,
@@ -24,18 +41,18 @@ const skills = [
   ...manifest.skills.hidden_local.map((id) => ({ id, enabled: false, source: `{file:${manifest.skills.sources.global}/${id}}` })),
 ]
 
-const mcpServers = {}
-for (const name of manifest.mcp.always_on) mcpServers[name] = { enabled: true, env: { TOKEN: `{env:${envName(name)}}` } }
-for (const name of manifest.mcp.configured_off) mcpServers[name] = { enabled: false, env: { TOKEN: `{env:${envName(name)}}` } }
-
 const permissions = manifest.permissions.deny.map((rule) => ({ ...rule, effect: "deny" }))
 const models = { default: manifest.models.default, title: manifest.models.title, available: manifest.models.alive }
 
+// Review artifact: IstarKit metadata plus the native-shaped subset. Not a
+// Cursor config file; the native artifacts live under dist/.cursor/.
 const config = {
-  $comment: "IstarKit/Cursor generated review artifact. Never applied to .cursor/mcp.json automatically.",
+  $comment: "IstarKit/Cursor generated review artifact. Native files are under dist/.cursor/ and dist/AGENTS.md; never applied automatically.",
   model: models.default,
   default_agent: manifest.default_agent,
-  mcpServers: mcpServers,
+  mcpServers: Object.fromEntries(
+    Object.keys(manifest.mcp.runtime ?? {}).map((name) => [name, { enabled: alwaysOn.has(name) }]),
+  ),
   rules: manifest.instructions.map((p) => `{file:${p}}`),
   agents: agents,
   skills: skills,
@@ -44,48 +61,62 @@ const config = {
   models: models,
 }
 
-fs.mkdirSync(path.dirname(outPath), { recursive: true })
-fs.writeFileSync(outPath, JSON.stringify(config, null, 2) + "\n", "utf8")
+writeAtomic(path.join(outDir, "cursor.json"), JSON.stringify(config, null, 2) + "\n")
 
-// Native review artifacts. Cursor expects .cursor/mcp.json with a transport for
-// every server, .cursor/rules/*.mdc and .cursor/agents/*.md. Nothing is written
-// to a live project.
-const nativeDir = path.join(__dirname, "dist", ".cursor")
+// Native review artifacts. Cursor expects .cursor/mcp.json, .cursor/rules/*.mdc
+// and .cursor/agents/*.md; AGENTS.md is the plain-markdown alternative.
+const nativeDir = path.join(outDir, ".cursor")
 const rulesDir = path.join(nativeDir, "rules")
 const agentsDir = path.join(nativeDir, "agents")
 fs.mkdirSync(rulesDir, { recursive: true })
 fs.mkdirSync(agentsDir, { recursive: true })
 
-const substitute = (value) => typeof value === "string" ? value.replace(/\{env:([A-Z0-9_]+)\}/g, "${env:$1}") : value
 const nativeServers = {}
 for (const [name, server] of Object.entries(manifest.mcp.runtime ?? {})) {
-  if (server.disabled) continue
+  if (!alwaysOn.has(name)) continue
   if (server.url) {
-    nativeServers[name] = { type: "http", url: substitute(server.url) }
+    // Official docs show remote entries as url + headers (no type field).
+    nativeServers[name] = { url: substitute(server.url) }
     if (server.headers) nativeServers[name].headers = Object.fromEntries(Object.entries(server.headers).map(([key, value]) => [key, substitute(value)]))
-  } else if (server.command?.length) {
+  } else if (Array.isArray(server.command) && server.command.length) {
+    // stdio entries require an explicit type.
     nativeServers[name] = { type: "stdio", command: substitute(server.command[0]), args: server.command.slice(1).map(substitute) }
-    if (server.env) nativeServers[name].env = Object.fromEntries(Object.entries(server.env).map(([key, value]) => [key, substitute(value)]))
+    if (server.environment) nativeServers[name].env = Object.fromEntries(Object.entries(server.environment).map(([key, value]) => [key, substitute(value)]))
   }
 }
-fs.writeFileSync(path.join(nativeDir, "mcp.json"), JSON.stringify({ mcpServers: nativeServers }, null, 2) + "\n", "utf8")
+writeAtomic(path.join(nativeDir, "mcp.json"), JSON.stringify({ mcpServers: nativeServers }, null, 2) + "\n")
 
 const rules = ["---", "description: IstarKit canonical instructions", "alwaysApply: true", "---", "", ...manifest.instructions.map((p) => `- Read ${p}`)].join("\n") + "\n"
-fs.writeFileSync(path.join(rulesDir, "istarkit.mdc"), rules, "utf8")
+writeAtomic(path.join(rulesDir, "istarkit.mdc"), rules)
+
 for (const agent of agents) {
+  // Documented subagent frontmatter is exactly name, description, model,
+  // readonly and is_background. Defaults (model: inherit, readonly: false,
+  // is_background: false) are omitted rather than invented.
   const body = [
     "---",
     `name: ${agent.id}`,
-    `description: IstarKit agent ${agent.id}`,
-    `readonly: ${agent.disabled || agent.hidden}`,
-    "is_background: true",
+    `description: IstarKit agent ${agent.id}. Use when the task matches this specialist.`,
+    "model: inherit",
     "---",
     "",
     `Canonical source: ${agent.source}`,
-  ].join("\n") + "\n"
-  fs.writeFileSync(path.join(agentsDir, `${agent.id}.md`), body, "utf8")
+    agent.hidden ? "Hidden in the OpenCode setup; invoke explicitly." : "",
+    agent.disabled ? "Disabled in the OpenCode setup." : "",
+  ].filter(Boolean).join("\n") + "\n"
+  writeAtomic(path.join(agentsDir, `${agent.id}.md`), body)
 }
 
-console.log(`IstarKit/Cursor fragment: ${outPath}`)
-console.log(`native review: ${path.join(nativeDir, "mcp.json")}`)
+writeAtomic(path.join(outDir, "AGENTS.md"), [
+  "# AGENTS.md",
+  "",
+  "Generated by IstarKit/Cursor. Cursor reads AGENTS.md at the project root and in subdirectories.",
+  "",
+  "Canonical instructions (read in this order):",
+  ...manifest.instructions.map((p) => `- ${p}`),
+  "",
+].join("\n"))
+
+console.log(`IstarKit/Cursor fragment: ${path.join(outDir, "cursor.json")}`)
+console.log(`native review: ${path.join(nativeDir, "mcp.json")} + AGENTS.md`)
 console.log(`agents=${agents.length} skills=${manifest.skills.curated.length} mcp=${Object.keys(nativeServers).length}`)

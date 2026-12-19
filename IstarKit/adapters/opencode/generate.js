@@ -234,7 +234,7 @@ let liveConfig
 try {
   liveConfig = JSON.parse(liveConfigText)
 } catch {
-  throw new Error("Invalid server definitions JSON")
+  throw new Error(`Invalid server definitions JSON: ${manifest.mcp.source_of_definitions}`)
 }
 const alwaysOn = new Set(manifest.mcp.always_on)
 const configuredOff = new Set(manifest.mcp.configured_off)
@@ -248,6 +248,8 @@ for (const [name, definition] of Object.entries(liveConfig.mcp.servers)) {
 }
 
 const agents = { title: { model: manifest.models.title } }
+// Agent overrides live in the config `agents` object; full definitions can also
+// come from markdown files under the global/project agents/ directories.
 for (const id of manifest.agents.hidden) agents[id] = { hidden: true }
 for (const id of manifest.agents.disabled) agents[id] = { disabled: true }
 
@@ -267,6 +269,10 @@ const fragment = {
   instructions: manifest.instructions,
   permissions,
   plugins: manifest.plugins,
+  // Explicit skills config entries rank above every discovery directory
+  // (built-in < .claude/skills < .agents/skills < global < project < config).
+  // The path resolves relative to where the config is applied, so this
+  // fragment belongs at the hub root (or the path must be adjusted).
   skills: ["./Skills"],
   mcp: { timeout: liveConfig.mcp.timeout, servers },
   ...manifest.settings,

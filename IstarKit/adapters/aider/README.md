@@ -1,28 +1,44 @@
 # IstarKit — Aider adapter
 
 ## Format emitted
-`node generate.js` reads only `IstarKit/MANIFEST.json` and writes
-`dist/aider.json`: a generated, reviewable JSON artifact. Aider's native
-format is YAML `.aider.conf.yml`, so JSON is used here purely as the safe,
-parseable review artifact; it is never applied to `.aider.conf.yml`. Secrets
-are `{env:VAR}` / `{file:path}` strings; dead model IDs are omitted.
+
+`node generate.js` reads only `IstarKit/MANIFEST.json` and writes two review artifacts:
+
+- `dist/aider.json` — generated JSON for safe review. Aider's native format is YAML
+  (`.aider.conf.yml`), so this artifact is never applied to Aider directly. Secrets
+  are `{env:VAR}` / `{file:path}` strings; dead model IDs are omitted.
+- `dist/.aider.conf.yml` — native-shaped YAML with documented Aider keys only:
+  `read` (the manifest instruction files), `git`, `architect`, and `model` /
+  `weak-model` when chosen explicitly.
+
+## Model ids are not committed
+
+Aider uses LiteLLM `provider/model` ids, which are not IstarKit's OpenCode ids.
+The adapter ships no model id: pass `--model <id>` (optionally `--weak-model`)
+or set `AIDER_MODEL` / `AIDER_WEAK_MODEL` when generating the native file. Without
+a choice, the YAML carries commented guidance only.
 
 ## Verified
-- Official Aider YAML config docs (aider.chat/docs/config/aider_conf.html)
-  confirm keys `model`, `weak-model`, `read`, `set-env`, `git` and `architect`,
-  and that API keys belong in `.env`, not the config file.
-- Local reference `Tools/FreeAI-Reference/config/aider.json` was also checked.
-- Contract tests pass (`node --test test/aider.test.js`): JSON parses, no dead
-  model IDs, all 33 agent IDs, curated skills, no literal credentials.
 
-- `dist/.aider.conf.yml` is also emitted. It does not set environment variables:
-  Aider's `set-env` assigns values and is not a safe way to forward MCP credentials.
-  Aider has no MCP client, and models use LiteLLM
-  `provider/model` IDs. The native file uses `openrouter/openai/o3-mini`, the
-  same provider style as the local Aider installer.
+- Official Aider YAML config docs (aider.chat/docs/config/aider_conf.html)
+  confirm `model`, `weak-model`, `read`, `set-env`, `git` and `architect`, the
+  config search order (home, git root, cwd; last wins), and that API keys belong
+  in `.env`, not the YAML file.
+- Official conventions docs (aider.chat/docs/usage/conventions.html): Aider does
+  not load `CONVENTIONS.md` by itself. `CONVENTIONS.md` is a conventional name,
+  not a fixed filename; it is loaded read-only through `/read`, `--read` or
+  `read:` in `.aider.conf.yml`. The adapter therefore lists the manifest
+  instruction files under `read:` instead of emitting a duplicate file.
+- Aider 0.86.2 (February 2026) has no MCP client in any release; MCP server names
+  stay as `set-env` placeholders in the JSON review artifact only.
+- Contract tests pass (`node --test test/aider.test.js`): JSON parses, no baked
+  model id, explicit `--model` rendering, all manifest agent IDs, curated
+  skills, native `read:` list, no live-config overwrite, atomic writes, no
+  literal credentials.
 
 ## ⚠️ unverified
-- `opencode/...` IDs remain in `dist/aider.json` only as IstarKit metadata; they
-  are not written to the native YAML.
-- The custom model name must be checked against the models available to your
-  OpenRouter account before copying the file to a project root.
+
+- The chosen LiteLLM model id must be checked against the models available to
+  your provider account before copying the file to a project root.
+- `set-env` in YAML is documented for API settings, not as a general MCP
+  credential channel; the JSON artifact keeps it as metadata only.
