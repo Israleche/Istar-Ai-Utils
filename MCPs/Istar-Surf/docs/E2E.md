@@ -74,3 +74,8 @@ Exact markers in the code:
 | `surf_task_run` reports `policy_used: heuristic` despite an endpoint | No registry model for kind `analysis`, or registry unreadable | Check `$env:ISTAR_SURF_MODELS` and `surf_models_list`; read `policy_note` |
 | `policy='http' requires ...` | Endpoint and/or registry model missing | Configure both variables, or use `policy="heuristic"` |
 | `unknown extra` from `uv` | Extra name typo | Valid extras: `test`, `wgc`, `vision` (`pyproject.toml`) |
+
+## Verified runs
+
+- 2026-12-19: Android E2E against a local emulator (AVD `istar_e2e`, android-34 google_apis x86_64, headless, WHPX): `uv run --extra test python -m pytest tests/test_android.py -q` -> 37 passed, 65 subtests (the 4 device tests no longer skip).
+
