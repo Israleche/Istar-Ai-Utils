@@ -1,0 +1,25 @@
+{
+  "skill": "istar-ops",
+  "cases": [
+    {"query": "Which of my agents here is best suited for a long coding task? Check what's actually configured on this machine.", "should_trigger": true},
+    {"query": "Is the IstarControl MCP server running in my current setup, or is it just sitting in the repo unused?", "should_trigger": true},
+    {"query": "Where does the istar-ops skill live in the hub, and is there a copy installed anywhere else?", "should_trigger": true},
+    {"query": "which model am i actually running right now in IstarOC? and what others are available to me?", "should_trigger": true},
+    {"query": "In my IstarKit setup, which component owns the model catalog? Check the live manifest, not just the docs.", "should_trigger": true},
+    {"query": "Do I have the memory plugin active here, and where is its data stored on this PC?", "should_trigger": true},
+    {"query": "Please inventory the MCP servers registered in my OpenCode config on this machine and tell me which Istar ones are enabled.", "should_trigger": true},
+    {"query": "quick check — is there a skill in my hub for windows maintenance? where is it?", "should_trigger": true},
+    {"query": "Which agent in my IstarClaw setup handles delegations, and is it the one I'm using now?", "should_trigger": true},
+    {"query": "can u see which skills are installed from the hub vs just lying in the S:\\Proyectos folder?", "should_trigger": true},
+    {"query": "Build me a new MCP server in Python that wraps my weather API, with proper tool schemas.", "should_trigger": false},
+    {"query": "My FastMCP server starts but the client gets 'tool not found' — debug the protocol handshake.", "should_trigger": false},
+    {"query": "What's the current pricing per million tokens for Claude Sonnet, and how does prompt caching affect it?", "should_trigger": false},
+    {"query": "Create a new SKILL.md for reviewing Terraform plans, trigger description and all.", "should_trigger": false},
+    {"query": "Write a skill that teaches agents my team's review checklist — file layout, frontmatter, the lot.", "should_trigger": false},
+    {"query": "which is the best free coding model on OpenRouter right now, generally speaking?", "should_trigger": false},
+    {"query": "Compare GPT-5, Gemini and Llama for general chat — which would you pick for a chatbot?", "should_trigger": false},
+    {"query": "Explain how MCP tool discovery works in general, I've never used it.", "should_trigger": false},
+    {"query": "Help me design an HTTP REST API for a bookstore — endpoints, auth, pagination.", "should_trigger": false},
+    {"query": "My C drive is full, how do I find what's eating space on this Windows machine?", "should_trigger": false}
+  ]
+}

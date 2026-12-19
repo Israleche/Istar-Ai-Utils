@@ -1,0 +1,25 @@
+{
+  "skill": "autonomous-workflow",
+  "cases": [
+    {"query": "Build a small invoice tracker end to end in this repo — data model, API, UI, tests, the works. Just run with it.", "should_trigger": true},
+    {"query": "I want a whole new feature: user invites by email with expiry, resend and revoke. Implement it fully and verify it works.", "should_trigger": true},
+    {"query": "Refactor the payments module and add test coverage, keep going until the whole suite passes.", "should_trigger": true},
+    {"query": "Take this half-finished CLI and finish it: commands, help text, error handling, tests, the full job.", "should_trigger": true},
+    {"query": "Please implement the reporting dashboard described in docs/spec.md end to end, including tests and build verification.", "should_trigger": true},
+    {"query": "can u just build the whole sync engine thing from scratch? from planning down to deployment checks, don't stop at a plan", "should_trigger": true},
+    {"query": "Move the auth handlers onto the new session store and bring the tests along — this is a multi-file job, see it through.", "should_trigger": true},
+    {"query": "Add offline mode to the todo app: storage, sync queue, conflict handling, UI states, tests, all of it.", "should_trigger": true},
+    {"query": "This repo needs a plugin system: loader, registry, a sample plugin and tests. Build the whole thing.", "should_trigger": true},
+    {"query": "pls do the full job on the search feature, backend endpoint through to the results page, and make sure it actually runs", "should_trigger": true},
+    {"query": "Why does the app crash only sometimes under load? Nothing obvious in the logs, help me figure out the cause.", "should_trigger": false},
+    {"query": "There's a race condition somewhere in the queue worker — jobs intermittently get processed twice. Diagnose it.", "should_trigger": false},
+    {"query": "Migrate this whole project from JavaScript to TypeScript, configs and everything.", "should_trigger": false},
+    {"query": "We're switching the backend from Express to Fastify. Plan the migration and set up the new project structure.", "should_trigger": false},
+    {"query": "Just review this PR diff and tell me what's wrong with it. Don't change any code.", "should_trigger": false},
+    {"query": "Read through my changes and give me a code review before merge, no edits please.", "should_trigger": false},
+    {"query": "Fix this typo in the error message on line 42.", "should_trigger": false},
+    {"query": "Change the button label from Save to Save changes, that's it.", "should_trigger": false},
+    {"query": "What does this function do? Explain it, don't touch anything.", "should_trigger": false},
+    {"query": "What's the difference between a mutex and a semaphore? Quick explanation pls.", "should_trigger": false}
+  ]
+}

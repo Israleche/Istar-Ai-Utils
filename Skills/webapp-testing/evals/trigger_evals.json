@@ -1,0 +1,25 @@
+{
+  "skill": "webapp-testing",
+  "cases": [
+    {"query": "Start the dev server and run Playwright against localhost:3000 — click through the checkout flow and grab screenshots.", "should_trigger": true},
+    {"query": "The button works in code review but not live — spin up the app locally and verify the UI in a real browser.", "should_trigger": true},
+    {"query": "test my vite app end to end with playwright, check console errors too", "should_trigger": true},
+    {"query": "can u run the local server and screenshot the homepage at 1280 and mobile widths? see if the layout breaks", "should_trigger": true},
+    {"query": "Please launch the development server, drive the app with Playwright, and report any console errors or broken interactions.", "should_trigger": true},
+    {"query": "verify the login form actually works in the running app — type credentials, submit, screenshot the result", "should_trigger": true},
+    {"query": "pls check the dev build in a browser, networkidle, console logs, the lot, before I merge", "should_trigger": true},
+    {"query": "playwright script to open localhost:5173, navigate to /settings, toggle dark mode, assert it sticks", "should_trigger": true},
+    {"query": "the modal opens on my machine supposedly — reproduce it locally in the browser and tell me what the console says", "should_trigger": true},
+    {"query": "run my app headlessly and capture screenshots of each route so I can eyeball regressions", "should_trigger": true},
+    {"query": "Automate this Windows desktop app: open it, click through the menus, fill the form.", "should_trigger": false},
+    {"query": "Tap through the settings app on my Android emulator and screenshot each screen.", "should_trigger": false},
+    {"query": "Audit our production site at example.com — scrape all pages and check for SEO issues.", "should_trigger": false},
+    {"query": "Pentest the live staging website and look for vulnerabilities.", "should_trigger": false},
+    {"query": "Drive my PowerShell TUI menu with arrow keys in a pseudo-terminal and assert the screen output.", "should_trigger": false},
+    {"query": "Write unit tests for the auth service functions, mock the DB.", "should_trigger": false},
+    {"query": "The unit tests pass but there's a logic bug in the calculator — help me debug it, no browser needed.", "should_trigger": false},
+    {"query": "Scrape this JS-heavy news site and extract article text into markdown.", "should_trigger": false},
+    {"query": "Hit the local API endpoints with curl and verify the JSON responses — no UI or browser involved.", "should_trigger": false},
+    {"query": "Explain how Playwright's locators work, I'm choosing a testing approach.", "should_trigger": false}
+  ]
+}

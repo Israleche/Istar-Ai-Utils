@@ -1,0 +1,25 @@
+{
+  "skill": "frontend-design",
+  "cases": [
+    {"query": "This landing page looks bland and generic — give it a proper visual hierarchy and make the CTA jump out.", "should_trigger": true},
+    {"query": "Critique the UX of my settings page. Too many boxes screaming at me, where should the eye go first?", "should_trigger": true},
+    {"query": "Redesign the dashboard: cleaner type scale, better spacing, one clear primary action per view.", "should_trigger": true},
+    {"query": "my app's UI feels overloaded and hard to scan, can you polish the layout and typography?", "should_trigger": true},
+    {"query": "design a fresh onboarding flow — 3 steps, friendly copy, empty and error states included", "should_trigger": true},
+    {"query": "Please review the frontend in src/pages and recommend hierarchy, contrast and copy improvements before we ship.", "should_trigger": true},
+    {"query": "the pricing page has no focal point, everything looks the same weight. fix the visual hierarchy pls", "should_trigger": true},
+    {"query": "make this settings screen feel calm — spacing, neutrals, one accent, readable at a glance", "should_trigger": true},
+    {"query": "new product page from scratch, need it to feel premium not template-y. typography and layout direction?", "should_trigger": true},
+    {"query": "check a11y and readability on this form: labels, focus states, contrast, error copy", "should_trigger": true},
+    {"query": "Architect our design token system: primitive, semantic and component layers across three brands.", "should_trigger": false},
+    {"query": "Define the brand identity system — logo usage, voice, palette governance for the whole company.", "should_trigger": false},
+    {"query": "Implement the GSAP scroll animation: pinned section, scrubbed timeline, parallax layers.", "should_trigger": false},
+    {"query": "What's that bouncy popover animation called? I want to prompt it correctly.", "should_trigger": false},
+    {"query": "Find me a premium shadcn-style dropdown block and install it into components/ui.", "should_trigger": false},
+    {"query": "Add a ready-made 21st.dev testimonial carousel block to the React app.", "should_trigger": false},
+    {"query": "Reproduce this Figma screenshot 1:1 pixel for pixel, here's the export.", "should_trigger": false},
+    {"query": "/istarformat redo the IstarClaw frontend following IstarFormat tokens and DESIGN.md", "should_trigger": false},
+    {"query": "Restyle the IstarFormat Design Lab page with the house palette and layout.", "should_trigger": false},
+    {"query": "Fix the failing backend tests and optimize the slow endpoint, no frontend work.", "should_trigger": false}
+  ]
+}

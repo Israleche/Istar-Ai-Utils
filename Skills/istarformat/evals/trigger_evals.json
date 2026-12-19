@@ -1,0 +1,25 @@
+{
+  "skill": "istarformat",
+  "cases": [
+    {"query": "/istarformat restyle the IstarClaw dashboard header using the house tokens, check it against IstarFormat/DESIGN.md", "should_trigger": true},
+    {"query": "Run the Test-RepoDocs checker over the hub README and fix whatever IstarFormat docs it flags.", "should_trigger": true},
+    {"query": "Build a new page in IstarFormat/Web that follows the IstarFormat layout and token palette.", "should_trigger": true},
+    {"query": "the ps1 menu script in Istar Scripts doesn't match the Istar house TUI format — redo it per the PS1 examples", "should_trigger": true},
+    {"query": "Update the IstarCloud frontend colors to the canonical IstarFormat palette in Frontend/.", "should_trigger": true},
+    {"query": "can u do the IstarFormat Design Lab landing page? tokens, the works", "should_trigger": true},
+    {"query": "make the IstarClaw app-desktop UI consistent with IstarFormat the way the stack doc describes", "should_trigger": true},
+    {"query": "Please align the PowerShell TUI in this Istar repo with the canonical banner and menu format from IstarFormat/AGENTS.md.", "should_trigger": true},
+    {"query": "rework the tokens file so IstarFormat, Frontend and IstarClaw all pull from one palette definition", "should_trigger": true},
+    {"query": "pls adapt this new IstarFormat example page to the house format — spacing, type scale, states, a11y", "should_trigger": true},
+    {"query": "Redesign my SaaS landing page — hero, pricing section, it's looking bland and generic.", "should_trigger": false},
+    {"query": "This dashboard UI feels cluttered. Critique the hierarchy and spacing, suggest a cleaner layout.", "should_trigger": false},
+    {"query": "Optimize this SQL query / add an index, it's slow on 2M rows. No UI involved.", "should_trigger": false},
+    {"query": "Refactor the FastAPI auth service and add refresh-token rotation, tests included.", "should_trigger": false},
+    {"query": "Add a GSAP scroll-triggered pinned animation for the product section — the motion itself is the deliverable.", "should_trigger": false},
+    {"query": "Install a shadcn hero block into my Next app and wire it up.", "should_trigger": false},
+    {"query": "Set up a company-wide token architecture — primitives, semantic layer, theming strategy for three products.", "should_trigger": false},
+    {"query": "Copy this screenshot 1:1, pixel-perfect, here's the reference image.", "should_trigger": false},
+    {"query": "Write a migration script for the Postgres schema and a backup cron job.", "should_trigger": false},
+    {"query": "Write a quick PowerShell script to rename 500 files in a folder by date.", "should_trigger": false}
+  ]
+}

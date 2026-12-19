@@ -1,0 +1,25 @@
+{
+  "skill": "claude-api",
+  "cases": [
+    {"query": "What's the current per-token pricing for Claude Opus and Sonnet, and do prompt caching discounts change the math?", "should_trigger": true},
+    {"query": "I'm getting 429s from Anthropic on my Claude calls — what are the rate limits per model and how do I stay under them?", "should_trigger": true},
+    {"query": "Add streaming to my @anthropic-ai/sdk code so tokens appear as they arrive, and handle the event types properly.", "should_trigger": true},
+    {"query": "Migrating our bot from claude-3-5-sonnet to the latest Claude models — what changed in the API params?", "should_trigger": true},
+    {"query": "how much context window does the current claude models actually have? need exact numbers before I pick one", "should_trigger": true},
+    {"query": "Please review our Anthropic SDK integration in src/llm/claude.ts for correct tool-use definitions and token counting.", "should_trigger": true},
+    {"query": "tool use with Claude keeps returning stop_reason errors — probably my schema. Can you check the current docs?", "should_trigger": true},
+    {"query": "compare Claude Sonnet vs Opus pricing for a long-context summarizer — use the up-to-date numbers pls", "should_trigger": true},
+    {"query": "need prompt caching on my Anthropic calls, the cache_control stuff in the python SDK — show me the right way", "should_trigger": true},
+    {"query": "write a small script using the anthropic python sdk to batch classify 500 texts with claude, as cheap as possible", "should_trigger": true},
+    {"query": "Our codebase uses import openai and gpt-4o — add structured outputs and reasoning effort handling to that client.", "should_trigger": false},
+    {"query": "This service is built on google.generativeai / Gemini — migrate the calls to the new Gemini SDK, keep the prompts.", "should_trigger": false},
+    {"query": "GPT-5 pricing dropped — update our OpenAI usage estimator and model constants.", "should_trigger": false},
+    {"query": "Switch my local ollama setup from Llama 3 to mistralai/mistral-small and benchmark the latency.", "should_trigger": false},
+    {"query": "Which AI model should I pick for a general chatbot? Just give me a recommendation.", "should_trigger": false},
+    {"query": "Explain embeddings vs fine-tuning at a high level, no specific provider in mind.", "should_trigger": false},
+    {"query": "My OpenAI function calling returns empty arguments sometimes (gpt-5-mini) — debug the JSON schema.", "should_trigger": false},
+    {"query": "We're using cohere embeddings via langchain_cohere — add batching and rerank, keep it Cohere.", "should_trigger": false},
+    {"query": "Implement SSE streaming in my Express API so the frontend gets progress events.", "should_trigger": false},
+    {"query": "Summarize this article about LLM agents for me.", "should_trigger": false}
+  ]
+}
