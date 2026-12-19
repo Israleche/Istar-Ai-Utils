@@ -6,7 +6,7 @@ import tempfile
 import threading
 import types
 import unittest
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 from istar_surf.browser import BrowserError, BrowserSession, _http_url
 
@@ -36,8 +36,8 @@ class BrowserTests(unittest.IsolatedAsyncioTestCase):
         self.context.new_page = AsyncMock(return_value=self.page)
         self.context.close = AsyncMock()
         self.context.on = MagicMock()
-        self.context.set_default_timeout = AsyncMock()
-        self.context.set_default_navigation_timeout = AsyncMock()
+        self.context.set_default_timeout = Mock()
+        self.context.set_default_navigation_timeout = Mock()
         self.context.pages = [self.page]
         self.browser = MagicMock()
         self.browser.new_context = AsyncMock(return_value=self.context)
@@ -70,8 +70,8 @@ class BrowserTests(unittest.IsolatedAsyncioTestCase):
             service_workers="block", accept_downloads=False
         )
         self.context.route.assert_awaited_once()
-        self.context.set_default_timeout.assert_awaited_once_with(10000)
-        self.context.set_default_navigation_timeout.assert_awaited_once_with(10000)
+        self.context.set_default_timeout.assert_called_once_with(10000)
+        self.context.set_default_navigation_timeout.assert_called_once_with(10000)
         self.page.goto.assert_awaited_once_with(
             "https://example.test/", wait_until="domcontentloaded", timeout=10000
         )
@@ -345,7 +345,7 @@ class BrowserTests(unittest.IsolatedAsyncioTestCase):
             "profile-dir", headless=True, service_workers="block", accept_downloads=False
         )
         self.playwright.chromium.launch.assert_not_awaited()
-        self.context.set_default_timeout.assert_awaited_once_with(10000)
+        self.context.set_default_timeout.assert_called_once_with(10000)
         await persistent.close()
         self.browser.close.assert_not_awaited()
         self.playwright.stop.assert_awaited_once()
@@ -439,7 +439,9 @@ class BrowserTests(unittest.IsolatedAsyncioTestCase):
     async def test_open_failure_remains_clear_when_cleanup_fails(self):
         self.page.goto.side_effect = RuntimeError("secret url")
         self.context.close.side_effect = RuntimeError("secret cleanup")
-        with self.assertRaisesRegex(BrowserError, "^Failed to open browser session$"):
+        with self.assertRaisesRegex(
+            BrowserError, r"^Failed to open browser session \(RuntimeError\)$"
+        ):
             await self.session.open("https://example.test/")
         self.browser.close.assert_awaited_once()
         self.playwright.stop.assert_awaited_once()

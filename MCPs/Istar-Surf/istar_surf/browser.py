@@ -189,8 +189,8 @@ class BrowserSession:
                     options["storage_state"] = self._storage_state
                 self._context = await self._browser.new_context(**options)
             await self._context.route("**/*", self._filter_request)
-            await self._context.set_default_timeout(self._timeout_ms)
-            await self._context.set_default_navigation_timeout(self._timeout_ms)
+            self._context.set_default_timeout(self._timeout_ms)
+            self._context.set_default_navigation_timeout(self._timeout_ms)
             self._page = await self._context.new_page()
             self._attach_page(self._page)
             self._context.on("page", self._on_new_page)
@@ -202,7 +202,8 @@ class BrowserSession:
                 pass
             if not isinstance(error, Exception):
                 raise
-            raise BrowserError("Failed to open browser session") from None
+            detail = type(error).__name__
+            raise BrowserError(f"Failed to open browser session ({detail})") from error
         finally:
             self._opening = False
 
