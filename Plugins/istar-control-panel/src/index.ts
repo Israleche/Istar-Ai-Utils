@@ -1,8 +1,13 @@
 import { Plugin } from "@opencode/plugin"
 import { IstarControl } from "./rpc.js"
-import { readStatus } from "./status.js"
+import { readStatus, type ControlStatus } from "./status.js"
 
 const POLL_INTERVAL_MS = 2000
+
+/** Everything an `updated` subscriber can observe, including the time-based stale flag. */
+function signature(status: ControlStatus): string {
+  return `${status.state}:${status.stale}:${status.action ?? ""}:${status.title ?? ""}`
+}
 
 /**
  * Server part of the Istar-Control companion surfaces.
@@ -15,7 +20,7 @@ const POLL_INTERVAL_MS = 2000
 export default Plugin.define({
   id: "opencode-istar-control-panel",
   async setup(ctx) {
-    let previous = ""
+    let previous = signature(readStatus())
 
     const registration = await ctx.rpc.register(IstarControl, {
       status: async () => readStatus(),
@@ -23,10 +28,10 @@ export default Plugin.define({
 
     const timer = setInterval(() => {
       const status = readStatus()
-      const signature = `${status.state}:${status.action ?? ""}:${status.title ?? ""}`
-      if (signature === previous) return
-      previous = signature
-      registration.events
+      const current = signature(status)
+      if (current === previous) return
+      previous = current
+      void registration.events
         .emit("updated", {
           state: status.state,
           action: status.action,
@@ -36,10 +41,12 @@ export default Plugin.define({
           // Event delivery is best effort; clients resynchronise on demand.
         })
     }, POLL_INTERVAL_MS)
+    // The plugin must not keep the server process alive on its own.
+    timer.unref()
 
-    return () => {
+    return async () => {
       clearInterval(timer)
-      void registration.dispose()
+      await registration.dispose()
     }
   },
 })

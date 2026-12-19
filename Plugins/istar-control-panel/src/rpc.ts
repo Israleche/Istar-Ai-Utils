@@ -16,11 +16,11 @@ const statusOutput = {
     },
     action: { type: ["string", "null"], maxLength: 32 },
     operation: { type: ["string", "null"], maxLength: 32 },
-    hwnd: { type: ["number", "null"] },
+    hwnd: { type: ["integer", "null"], minimum: 1 },
     title: { type: ["string", "null"], maxLength: 200 },
-    updated_at: { type: ["number", "null"] },
-    pid: { type: ["number", "null"] },
-    age_seconds: { type: ["number", "null"] },
+    updated_at: { type: ["number", "null"], minimum: 0 },
+    pid: { type: ["integer", "null"], minimum: 1 },
+    age_seconds: { type: ["number", "null"], minimum: 0 },
     stale: { type: "boolean" },
   },
   required: [
@@ -47,9 +47,9 @@ const statusInput = {
 const updatedEvent = {
   type: "object",
   properties: {
-    state: { type: "string" },
-    action: { type: ["string", "null"] },
-    title: { type: ["string", "null"] },
+    state: { type: "string", enum: ["active", "completed", "failed", "idle", "unknown"] },
+    action: { type: ["string", "null"], maxLength: 32 },
+    title: { type: ["string", "null"], maxLength: 200 },
   },
   required: ["state", "action", "title"],
   additionalProperties: false,

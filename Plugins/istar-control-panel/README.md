@@ -7,8 +7,8 @@ It shows what the MCP server is currently controlling. It does **not** inject in
 ## How it works
 
 1. The MCP server writes a small status file after each desktop or browser action:
-   `%LOCALAPPDATA%`/`~/.local/share/opencode/istar-control/status.json`
-   (override with `ISTAR_CONTROL_STATUS_PATH`).
+   `ISTAR_CONTROL_STATUS_PATH` when set, else `$XDG_DATA_HOME/opencode/istar-control/status.json`,
+   else `~/.local/share/opencode/istar-control/status.json`.
 2. This plugin's server part reads that file and exposes it as the plugin RPC `istar-control.status`.
 3. The TUI part renders the status in the footer and in a session panel.
 
@@ -38,6 +38,7 @@ Look for an entry with `id: "opencode-istar-control-panel"` and `features: { "se
 ### Use it in the TUI
 
 - Open the command palette (`Ctrl+P`) and run **Toggle Istar-Control activity** (also bound to `Ctrl+Alt+I`).
+  It opens the panel, or closes it when it is already open; outside a session it shows a toast instead.
 - The session panel shows the latest known status: the action, a stale marker if the last status is old, and a reminder that this panel is observer-only and cannot approve, block or stop desktop input.
 - The home footer shows the same one-line summary and refreshes every ~2 seconds after an actual action.
 
@@ -64,5 +65,8 @@ bun install
 bun run typecheck
 bun run test
 ```
+
+Without bun, the scripts are plain commands: `node_modules\.bin\tsc --noEmit` and
+`node --test "test/**/*.test.ts"` (Node 22 or newer; tests run on Node's built-in runner).
 
 The package pins `@opencode/plugin` to the version of the installed OpenCode release (2.0.27) because the plugin API changes between releases.
