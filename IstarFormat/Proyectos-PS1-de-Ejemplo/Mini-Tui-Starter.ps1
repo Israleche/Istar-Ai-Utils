@@ -103,6 +103,10 @@ function Clear-TaskbarProgress {
 $Script:BoxAscii = @{
     TopLeft = '+'; TopRight = '+'; BotLeft = '+'; BotRight = '+'
     H = '-'; V = '|'; CrossL = '+'; CrossR = '+'
+    # The L1 fallback replaces $Script:Box wholesale (:763), so every key the
+    # Unicode box uses must exist here: a missing Bullet dropped the
+    # selected-row marker entirely on ASCII-only terminals.
+    Bullet = '>'
 }
 
 function Get-TerminalLevel {

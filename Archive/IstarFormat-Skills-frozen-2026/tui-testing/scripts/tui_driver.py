@@ -69,7 +69,8 @@ class TuiDriver:
 
     def marker_line(self):
         for ln in self.snapshot().splitlines():
-            if "\u25ba" in ln:  # ► selected-row marker
+            # ► selected-row marker; L1 (ASCII-only) terminals fall back to '>'
+            if "\u25ba" in ln or re.search(r"\| > ", ln):
                 return ln
         return ""
 
