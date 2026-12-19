@@ -22,3 +22,4 @@ IstarKit/adapters/opencode/dist/*
 !IstarKit/adapters/opencode/dist/opencode.fragment.json
 build/
 desktop.ini
+*.user-backup
