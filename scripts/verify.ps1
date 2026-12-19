@@ -67,8 +67,8 @@
                             config). Without local deps it falls
                             back to the simulated validator with an explicit
                             message. Verify never installs anything.
-      -Only istar-control   MCPs/Istar-Control compileall + ruff +
-                            pytest (CI `istar-control` compile/lint/tests
+      -Only istar-surf   MCPs/Istar-Surf compileall + ruff +
+                            pytest (CI `istar-surf` compile/lint/tests
                             steps; compileall already runs locally and
                             in CI via -Only).
       -Only istar-control-panel
@@ -113,7 +113,7 @@
                             like istaroc/istar-control-panel: a project
                             with its own/heavy dependencies, deliberately
                             NOT part of -Full.
-      -Full                 Legacy default + IstarOC + Istar-Control +
+      -Full                 Legacy default + IstarOC + IstarSurf +
                             istar-control-panel + editors-tools + the
                             istarformat checks the legacy default never
                             ran: web assets sync, Design Lab check,
@@ -166,7 +166,7 @@
 [CmdletBinding()]
 param(
     [switch]$Full,
-    [ValidateSet('', 'istarformat', 'istarkit', 'istaroc', 'istar-control', 'istar-control-panel', 'hub', 'neuron', 'editors-tools')]
+    [ValidateSet('', 'istarformat', 'istarkit', 'istaroc', 'istar-surf', 'istar-control-panel', 'hub', 'neuron', 'editors-tools')]
     [string]$Only = ''
 )
 
@@ -542,17 +542,17 @@ $checkIstarControlPanelTypecheck = { npm --prefix Plugins/istar-control-panel ru
 $checkIstarControlPanelTests = { npm --prefix Plugins/istar-control-panel test }
 $checkIstarControlCompileall = {
     Assert-Uv
-    Push-Location (Join-Path $root 'MCPs/Istar-Control')
+    Push-Location (Join-Path $root 'MCPs/Istar-Surf')
     try { uv run python -m compileall -q istar_control } finally { Pop-Location }
 }
 $checkIstarControlLint = {
     Assert-Uv 'uvx'
-    Push-Location (Join-Path $root 'MCPs/Istar-Control')
+    Push-Location (Join-Path $root 'MCPs/Istar-Surf')
     try { uvx ruff check . } finally { Pop-Location }
 }
 $checkIstarControlTests = {
     Assert-Uv
-    Push-Location (Join-Path $root 'MCPs/Istar-Control')
+    Push-Location (Join-Path $root 'MCPs/Istar-Surf')
     try { uv run --extra test --extra wgc python -m pytest -q } finally { Pop-Location }
 }
 $checkIstarFormatSync = { node IstarFormat/Frontend/scripts/sync-web-assets.mjs --check }
@@ -563,7 +563,7 @@ $checkIstarFormatLab = {
 $checkIstarFormatLint = {
     # V2 at error level only (E9/F821/F822/F823: syntax / undefined names)
     # in IstarFormat skills Python; frozen snapshot style is deliberately
-    # not gated. Same uvx ruff pattern as the istar-control lint check.
+    # not gated. Same uvx ruff pattern as the istar-surf lint check.
     Assert-Uv 'uvx'
     Push-Location $root
     try { uvx ruff check --select E9,F821,F822,F823 $skillsFrozenRoot } finally { Pop-Location }
@@ -709,10 +709,10 @@ try {
     } elseif ($Only -eq 'istaroc') {
         Invoke-Check 'IstarOC typecheck' $checkIstarOCTypecheck
         Invoke-Check 'IstarOC tests' $checkIstarOCTests
-    } elseif ($Only -eq 'istar-control') {
-        Invoke-Check 'Istar-Control compileall' $checkIstarControlCompileall
-        Invoke-Check 'Istar-Control lint' $checkIstarControlLint
-        Invoke-Check 'Istar-Control tests' $checkIstarControlTests
+    } elseif ($Only -eq 'istar-surf') {
+        Invoke-Check 'IstarSurf compileall' $checkIstarControlCompileall
+        Invoke-Check 'IstarSurf lint' $checkIstarControlLint
+        Invoke-Check 'IstarSurf tests' $checkIstarControlTests
     } elseif ($Only -eq 'istar-control-panel') {
         Invoke-Check 'Control panel typecheck' $checkIstarControlPanelTypecheck
         Invoke-Check 'Control panel tests' $checkIstarControlPanelTests
@@ -750,9 +750,9 @@ try {
         if ($Full) {
             Invoke-Check 'IstarOC typecheck' $checkIstarOCTypecheck
             Invoke-Check 'IstarOC tests' $checkIstarOCTests
-            Invoke-Check 'Istar-Control compileall' $checkIstarControlCompileall
-            Invoke-Check 'Istar-Control lint' $checkIstarControlLint
-            Invoke-Check 'Istar-Control tests' $checkIstarControlTests
+            Invoke-Check 'IstarSurf compileall' $checkIstarControlCompileall
+            Invoke-Check 'IstarSurf lint' $checkIstarControlLint
+            Invoke-Check 'IstarSurf tests' $checkIstarControlTests
             Invoke-Check 'Control panel typecheck' $checkIstarControlPanelTypecheck
             Invoke-Check 'Control panel tests' $checkIstarControlPanelTests
             Invoke-Check 'Aider installer syntax' $checkAiderSyntax

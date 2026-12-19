@@ -63,8 +63,8 @@ Path: `S:\Proyectos\Istar-Ai-Utils\Archive\Plugins\OpenCode-Runtime-Context` (mo
 Path: `S:\Proyectos\Istar-Ai-Utils\Plugins\istar-control-panel`
 
 - `opencode-istar-control-panel` 0.1.0, `@opencode/plugin` pinned to 2.0.27.
-- Server part registers RPC `istar-control.status` and emits `updated` events; TUI part renders a footer slot and a session panel, with a `Ctrl+Alt+I` keymap layer and a command palette entry.
-- Observer only: it reads a status file written by the `MCPs/Istar-Control` server and never injects input or approves actions.
+- Server part registers RPC `istar-surf.status` and emits `updated` events; TUI part renders a footer slot and a session panel, with a `Ctrl+Alt+I` keymap layer and a command palette entry.
+- Observer only: it reads a status file written by the `MCPs/IstarSurf` server and never injects input or approves actions.
 - Six tests, CI workflow, typecheck script. Registered in `S:\Proyectos\Istar-Ai-Utils\opencode.json`.
 - This is the best local template for a V2 plugin: `Plugin.define`, `Rpc.define`, TUI keymap/slots and tests.
 

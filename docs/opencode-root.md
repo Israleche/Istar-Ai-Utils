@@ -5,7 +5,7 @@ Este documento describe el fichero **tal cual está hoy**; si el JSON cambia, ha
 
 ## Propósito en el hub
 
-Es la configuración de OpenCode específica de este proyecto: al abrir OpenCode dentro de `S:\Proyectos\Istar AI Utils`, este fichero añade, sobre la configuración global del usuario, (1) el directorio de skills curadas del hub, (2) dos plugins locales del repo y (3) un servidor MCP local (`istar-control`). Es deliberadamente mínimo: no define modelos, proveedores, agentes ni permisos (ver «Lo que no está» al final).
+Es la configuración de OpenCode específica de este proyecto: al abrir OpenCode dentro de `S:\Proyectos\Istar AI Utils`, este fichero añade, sobre la configuración global del usuario, (1) el directorio de skills curadas del hub, (2) dos plugins locales del repo y (3) un servidor MCP local (`istar-surf`). Es deliberadamente mínimo: no define modelos, proveedores, agentes ni permisos (ver «Lo que no está» al final).
 
 No contiene secretos literales ni placeholders `{env:…}`: sus valores son una URL de esquema, rutas, un array de comando y booleanos. Sí contiene dos rutas absolutas específicas de esta máquina (el `uv.exe` del comando MCP y el `cwd` del servidor), señaladas en su bloque.
 
@@ -33,7 +33,7 @@ Array con dos objetos, cada uno con `package` (ruta local relativa al hub):
 
 | # | `package` | `options` | Qué hace |
 |---|---|---|---|
-| 1 | `./Plugins/istar-control-panel` | — (sin clave `options`) | Plugin del panel de control de Istar-Control; es el companion MCP del servidor `istar-control` de abajo ([`../Plugins/istar-control-panel/README.md`](../Plugins/istar-control-panel/README.md)) |
+| 1 | `./Plugins/istar-control-panel` | — (sin clave `options`) | Plugin del panel de control de IstarSurf; es el companion MCP del servidor `istar-surf` de abajo ([`../Plugins/istar-control-panel/README.md`](../Plugins/istar-control-panel/README.md)) |
 | 2 | `./Plugins/IstarOC` | `memoryAutoInject: true`, `memoryAutoTtl: true`, `semanticSuggest: true` | Plugin de utilidades IstarOC ([`../Plugins/IstarOC/README.md`](../Plugins/IstarOC/README.md)) |
 
 Las tres opciones de IstarOC son booleanas y están activadas (semántica según `Plugins/IstarOC/README.md:68`):
@@ -49,22 +49,22 @@ Ambas rutas `package` existen en disco (comprobado 2026-12-15).
 ```json
 "mcp": {
   "servers": {
-    "istar-control": {
+    "istar-surf": {
       "type": "local",
       "command": ["C:\\Users\\Isra\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\uv.exe", "run", "-m", "istar_control.server"],
-      "cwd": "S:/Proyectos/Istar AI Utils/MCPs/Istar-Control",
+      "cwd": "S:/Proyectos/Istar AI Utils/MCPs/IstarSurf",
       "codemode": true
     }
   }
 }
 ```
 
-Un único servidor MCP registrado, `istar-control`:
+Un único servidor MCP registrado, `istar-surf`:
 
-- `servers`: mapa nombre → definición; aquí solo `istar-control`.
+- `servers`: mapa nombre → definición; aquí solo `istar-surf`.
 - `type: "local"`: servidor como proceso local lanzado por OpenCode (no una URL remota).
 - `command`: array argv que se ejecuta tal cual — el `uv.exe` de Python 3.13 del usuario seguido de `run -m istar_control.server`. **Ruta absoluta de esta máquina**: en otro equipo con otro usuario/intérprete este bloque no arrancaría sin adaptar.
-- `cwd`: directorio de trabajo del proceso, `S:/Proyectos/Istar AI Utils/MCPs/Istar-Control` (ruta absoluta, con `/`). Existe en disco. Es el paquete Python del servidor ([`../MCPs/Istar-Control/README.md`](../MCPs/Istar-Control/README.md)); el resto de MCP servers del ecosistema viven en la configuración global, no aquí (ver [`mcp-suite.md`](mcp-suite.md)).
+- `cwd`: directorio de trabajo del proceso, `S:/Proyectos/Istar AI Utils/MCPs/IstarSurf` (ruta absoluta, con `/`). Existe en disco. Es el paquete Python del servidor ([`../MCPs/IstarSurf/README.md`](../MCPs/IstarSurf/README.md)); el resto de MCP servers del ecosistema viven en la configuración global, no aquí (ver [`mcp-suite.md`](mcp-suite.md)).
 - `codemode: true`: las tools del servidor se alcanzan desde `execute` como `tools.<server>.<tool>`; con `codemode: false` se listarían directamente en el prompt del modelo ([`mcp-suite.md`](mcp-suite.md), línea 47).
 
 No hay clave `env` ni headers en este servidor: ningún valor lleva credenciales.
@@ -89,6 +89,6 @@ Claves de primer nivel presentes hoy, en orden de aparición en el JSON:
 | 1 | `$schema` | string | `"https://opencode.ai/config.json"` |
 | 2 | `skills` | array (1) | `["./Skills"]` |
 | 3 | `plugins` | array (2) | `./Plugins/istar-control-panel`, `./Plugins/IstarOC` (+options) |
-| 4 | `mcp` | object | `servers.istar-control` (local, `codemode: true`) |
+| 4 | `mcp` | object | `servers.istar-surf` (local, `codemode: true`) |
 
 Si una edición futura añade/quita una clave de primer nivel, esta tabla y las secciones anteriores dejan de coincidir y deben actualizarse a la vez.
