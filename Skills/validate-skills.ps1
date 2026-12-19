@@ -85,6 +85,52 @@ foreach ($dir in $dirs) {
     }
 }
 
+# Recursive warnings for nested/vendored skills and relative links. These
+# never fail validation and never affect the exit code: nested skills
+# legitimately reuse names (e.g. design-system) and follow different
+# conventions than the curated top-level set checked above.
+$topSkillFiles = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+foreach ($dir in $dirs) { [void]$topSkillFiles.Add((Join-Path $dir.FullName 'SKILL.md')) }
+$allSkillFiles = @(Get-ChildItem -LiteralPath $Path -Recurse -Filter 'SKILL.md' -File | Sort-Object FullName)
+
+foreach ($skillFile in $allSkillFiles) {
+    $relative = [System.IO.Path]::GetRelativePath($Path, $skillFile.FullName) -replace '\\', '/'
+    $raw = Get-Content -LiteralPath $skillFile.FullName -Raw
+
+    foreach ($match in [regex]::Matches($raw, '\]\(([^)]+)\)')) {
+        $target = $match.Groups[1].Value.Trim()
+        $skip = $target -match '^(https?:)?//' -or $target.StartsWith('#') -or $target.StartsWith('<') -or
+            $target.StartsWith('/') -or $target.StartsWith('\') -or $target -match '^[A-Za-z]:' -or
+            $target -match '^[A-Za-z][A-Za-z0-9+.-]*:' -or
+            $target.Contains('*') -or $target.Contains('?') -or $target.Contains('[') -or $target.Contains('{')
+        if ($skip) { continue }
+        $linkPath = ($target -split '[#\s]')[0]
+        if (-not $linkPath) { continue }
+        try { $linkPath = [System.Uri]::UnescapeDataString($linkPath) } catch { continue }  # malformed %-escape: not a path we can check
+        if (-not (Test-Path -LiteralPath (Join-Path $skillFile.DirectoryName $linkPath))) {
+            $warnings.Add("${relative}: broken relative link ']($target)'")
+        }
+    }
+
+    if (-not $topSkillFiles.Contains($skillFile.FullName)) {
+        $bodyText = $raw
+        if ($raw -match '(?s)\A---\r?\n(.*?)\r?\n---(?:\r?\n|\z)') {
+            $frontmatterBlock = $Matches[0]
+            $nestedFrontmatter = $Matches[1]
+            $nestedName = if ($nestedFrontmatter -match '(?m)^name:[ \t]*(.+)$') { $Matches[1].Trim().Trim('"', "'") } else { '' }
+            $nestedDesc = if ($nestedFrontmatter -match '(?m)^description:[ \t]*(.+)$') { $Matches[1].Trim().Trim('"', "'") } else { '' }
+            if (-not $nestedName) { $warnings.Add("${relative}: nested SKILL.md missing name") }
+            if ($nestedDesc.Length -gt 1024) { $warnings.Add("${relative}: nested description exceeds 1024 characters") }
+            $bodyText = $raw.Substring($frontmatterBlock.Length)
+        } else {
+            $warnings.Add("${relative}: nested SKILL.md missing or unparseable frontmatter")
+        }
+        $bodyLineCount = @($bodyText -split '\r\n|\n|\r').Count
+        if ($bodyText -match '(\r\n|\n|\r)\z') { $bodyLineCount-- }
+        if ($bodyLineCount -gt 500) { $warnings.Add("${relative}: nested body is $bodyLineCount lines (spec recommends <= 500)") }
+    }
+}
+
 if ($warnings.Count -gt 0) {
     $warnings | ForEach-Object { Write-Host "WARN $_" -ForegroundColor Yellow }
 }

@@ -8,7 +8,7 @@ Start here when returning to the repository after time away.
 | [`claude-desktop-3p.md`](claude-desktop-3p.md) | How the Windows Claude Desktop app runs without a claude.ai account: FableAI gateway, pinned models, managed MCP servers, skills junction, ported agents and commands, plugins and troubleshooting |
 | [`opencode-setup.md`](opencode-setup.md) | What is actually configured right now: models, MCP servers, plugins, skills, agents, permissions and verification commands |
 | [`opencode-root.md`](opencode-root.md) | Block-by-block explanation of the tracked root `opencode.json` (`$schema`, `skills`, `plugins`, `mcp`) with a top-level key checklist (R11) |
-| [`skills-global-inventory.md`](skills-global-inventory.md) | Drift inventory of the global OpenCode skills (`~/.config/opencode/skills`, 48) vs the hub set (37): hashes, per-skill classification stay/migrate-candidate (R15) |
+| [`skills-global-inventory.md`](skills-global-inventory.md) | Drift inventory of the global OpenCode skills (`~/.config/opencode/skills`, 48) vs the hub set (39): hashes, per-skill classification stay/migrate-candidate (R15) |
 | [`istar-opencode-plugin.md`](istar-opencode-plugin.md) | What an OpenCode v2 plugin can do, what was built before (V1 runtime context and the V2 control panel), and the proposed unified manager |
 | [`reorganization.md`](reorganization.md) | Which folders were moved here, which versions are canonical, where the duplicates went and how to reverse a move |
 | [`mcp-suite.md`](mcp-suite.md) | All 17 MCP servers, V2 configuration shape, per-project overrides and troubleshooting |

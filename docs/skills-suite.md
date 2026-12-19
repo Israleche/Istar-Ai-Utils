@@ -1,19 +1,19 @@
 # Skills suite
 
-State verified on 2026-11-30; hub curated count re-verified 2026-12-10 against `Skills/` on disk and `validate-skills.ps1` (canonical count: `Skills/README.md`).
+State verified on 2026-11-30; hub curated count re-verified 2026-12-18 against `Skills/` on disk and `validate-skills.ps1` (canonical count: `Skills/README.md`).
 
 ## Where skills live
 
 | Root | Count | Role |
 |---|---:|---|
-| `S:\Proyectos\Istar AI Utils\Skills` | 37 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root |
+| `S:\Proyectos\Istar AI Utils\Skills` | 39 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root |
 | `C:\Users\Isra\.config\opencode\skills` | 48 | Installed global skills |
 | `C:\Users\Isra\.agents\skills` | 49 | Installed agent skills (Anthropic, Strix, office, research) |
 | `S:\Proyectos\Istar AI Utils\Archive\IstarFormat-Skills-frozen-2026` | 20 | Frozen distribution with its own `Test-RepoDocs.ps1` check; not part of the curated set (moved 2026-12-09) |
 
 OpenCode lists permitted skills with descriptions unless autoinvocation is disabled. Only the Markdown body is loaded on demand. Discovery stops inside a directory containing `SKILL.md`, so nested reference `SKILL.md` files are not separate skills. Other global IDs remain discoverable; this project does not replace or disable them.
 
-A runtime `/api/skill` query for the repository root returned 33 directory skills plus the flat `Skills/README.md` registered as `README` without a description (and therefore not advertised). The query returned no skills from the nested `references/` directories. Discovery outside this working directory can differ.
+Historical runtime observation (dated, not a current count): a runtime `/api/skill` query for the repository root returned 33 directory skills plus the flat `Skills/README.md` registered as `README` without a description (and therefore not advertised). The query returned no skills from the nested `references/` directories. Discovery outside this working directory can differ.
 
 ## What changed
 
@@ -23,7 +23,7 @@ Per-owner source merges and the single-source entries are tracked in the canonic
 
 ## Verification
 
-- `pwsh -File Skills/validate-skills.ps1` requires Python with PyYAML; it parses top-level YAML and checks the suite's single-line frontmatter conventions, folder/name agreement, unique names, description length, and backtick-quoted top-level `references/` paths. These are suite policies, not OpenCode V2 runtime requirements; nested resource links and scripts are not checked.
+- `pwsh -File Skills/validate-skills.ps1` requires Python with PyYAML; it parses top-level YAML and checks the suite's single-line frontmatter conventions, folder/name agreement, unique names, description length, and backtick-quoted top-level `references/` paths. These are suite policies, not OpenCode V2 runtime requirements; nested `SKILL.md` files and relative Markdown links in all `SKILL.md` files now emit `WARN` warnings without failing validation (nested frontmatter/name/description/body-length checks, broken relative links), while nested scripts are not checked.
 - `pwsh -File IstarFormat/Test-RepoDocs.ps1` still verifies the frozen 20-skill distribution.
 - `node IstarKit/test/manifest.test.js` resolves every curated ID to a `SKILL.md` and checks `format.skill` is curated.
 

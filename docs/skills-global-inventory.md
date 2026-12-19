@@ -6,7 +6,7 @@ Solo se han leído nombres de carpeta, frontmatter (`name:` y, para juzgar solap
 ## Método
 
 - Directorio global: `%USERPROFILE%\.config\opencode\skills` (`C:\Users\Isra\.config\opencode\skills` en esta máquina) — existe, con **48** carpetas, todas con `SKILL.md`.
-- Set vivo del hub: `Skills/` en la raíz del repo — **37** skills (carpetas con skill).
+- Set vivo del hub: `Skills/` en la raíz del repo - **39** skills (carpetas con skill).
 - Por skill: nombre de carpeta; `name:` del frontmatter de su `SKILL.md`; SHA-256 de los bytes de `SKILL.md`; hash agregado de árbol = SHA-256 sobre, por cada fichero en orden alfabético de ruta relativa, `ruta-relativa + "\0" + sha256-hex(fichero) + "\n"` (excluidos solo `.git`, `node_modules`, `.venv`, `__pycache__`, `.pytest_cache`; `desktop.ini` **no** se excluye y cuenta en el hash).
 - Deriva (solo conteos, sin contenido): líneas añadidas/eliminadas entre el `SKILL.md` del hub y el global (diff por secuencias, `+` = líneas presentes solo en la global), ficheros comunes que difieren, ficheros solo-en-global y solo-en-hub, bytes y `mtime` UTC del `SKILL.md` de cada lado. Ninguna de las 11 skills solapadas lleva campo de versión en su frontmatter (solo `name`/`description`, y `license` en algunas copias globales), así que la dirección se decide por `mtime` + último commit del hub.
 - Criterios de clase: `idéntica al hub` (mismo SHA-256 de `SKILL.md` y de árbol); `divergente` (misma carpeta en ambos, hashes distintos) con dirección `quedarse`/`migrar`; `solo global` con `quedarse` (solape funcional con una skill del hub o capacidad local por diseño) o `migrar-candidata` (sin equivalente en el hub y reutilizable; candidata a evaluar, no migrada); `solo hub` = hueco de instalación, sin deriva.
@@ -105,7 +105,7 @@ Skills del hub sin copia en el directorio global (no son deriva; simplemente no 
 
 ```powershell
 (Get-ChildItem -Directory "$env:USERPROFILE\.config\opencode\skills").Count   # 48
-(Get-ChildItem -Directory "S:\Proyectos\Istar AI Utils\Skills").Count        # 37
+(Get-ChildItem -Directory "S:\Proyectos\Istar AI Utils\Skills").Count        # 39
 ```
 
 Si el directorio global cambia (nuevas skills, actualizaciones), esta tabla caduca: recalcular hashes con el método de arriba antes de citarla. Las dos candidatas `migrar` (`apple-design`, `ui-ux-pro-max`) requieren, antes de copiar nada, revisar el cuerpo completo buscando rutas locales o dependencias de máquina — fuera del alcance de este inventario por metadatos.

@@ -25,7 +25,7 @@ URL del JSON Schema de configuración de OpenCode. Sirve para que los editores v
 "skills": ["./Skills"]
 ```
 
-Array con una ruta: `./Skills`, relativa a la raíz del hub (donde vive el propio `opencode.json`). OpenCode carga como skills adicionales las carpetas de habilidad encontradas ahí — hoy las 37 skills curadas del hub (ver [`skills-suite.md`](skills-suite.md) y el inventario de deriva [`skills-global-inventory.md`](skills-global-inventory.md)). La ruta existe en disco (comprobado 2026-12-15).
+Array con una ruta: `./Skills`, relativa a la raíz del hub (donde vive el propio `opencode.json`). OpenCode carga como skills adicionales las carpetas de habilidad encontradas ahí — hoy las 39 skills curadas del hub (ver [`skills-suite.md`](skills-suite.md) y el inventario de deriva [`skills-global-inventory.md`](skills-global-inventory.md)). La ruta existe en disco (comprobado 2026-12-15).
 
 ### 3. `plugins`
 
