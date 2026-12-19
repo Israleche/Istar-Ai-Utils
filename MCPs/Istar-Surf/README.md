@@ -56,14 +56,23 @@ These are MCP tool names, not shell commands. The client supplies arguments usin
 | `browser_click` | Click a Playwright selector. |
 | `browser_fill` | Fill a Playwright selector. |
 | `browser_close` | Close the browser and discard its context. |
+| `browser_console_messages`, `browser_dialogs` | Read captured console/page-error entries by level, and recorded dialogs plus any pending held dialog. |
+| `browser_handle_dialog` | Answer the pending held dialog (accept or dismiss, optional prompt text). |
+| `browser_wait_for_selector`, `browser_wait_for_text`, `browser_wait_for_url` | Bounded waits for a selector state, element text or URL pattern. |
+| `browser_tabs`, `browser_current_url`, `browser_current_title` | List tabs, or read the current tab URL and title. |
+| `browser_select_tab`, `browser_new_tab`, `browser_close_tab` | Switch to a tab, open one (optionally at a URL) or close one. |
+| `browser_run_batch` | Run 1–50 whitelisted browser steps in order, halting at the first failure. |
 | `inspect_media` | Return local audio/video duration and stream metadata via ffprobe. |
 | `media_frame`, `media_audio_statistics` | Extract an in-memory frame or measure bounded peak, RMS and quiet-sample fraction with ffmpeg. |
 | `control_request` | Ask a human to approve desktop control of one window via a local dialog; issues a short-lived grant with capabilities (`focus`, `capture`, `input`) and an optional answer timeout.
 | `control_revoke`, `control_stop`, `control_resume` | Revoke one/all grants; emergency stop that blocks every desktop action; clear the stop.
 | `control_status` | Published activity state, grants, stop flag, budget and audit path.
-| `uia_observe` | Bounded UI Automation element metadata (limit 1–500); password controls omitted.
+| `uia_observe` | Bounded UI Automation element metadata (limit 1–500); password controls omitted; optional `control_type` filter.
 | `uia_invoke`, `uia_set_value`, `uia_toggle` | Window-scoped UI Automation actions on exactly one matching non-password control; value support is write-only.
+| `uia_wait_for` | Poll until exactly one matching non-password control exists (fails closed on ambiguity).
+| `uia_select`, `uia_expand`, `uia_collapse`, `uia_check`, `uia_scroll` | SelectionItem, ExpandCollapse, Toggle-on (never off) and Scroll/ScrollIntoView actions on one matching control.
 | `media_compare_frames`, `media_audio_profile` | Coarse frame-difference signal and descriptive 8 kHz PCM stats for local media. |
+| `surf_recording_info`, `surf_recording_replay_dry` | Summarize a JSONL recording (steps, skipped lines, action histogram) or replay it in dry-run mode with an echoing executor; no side effects. |
 
 The server also exposes the resource `istar-surf://guide` and the prompt `computer_use_workflow`.
 
@@ -91,7 +100,7 @@ Game input and screenshots are real-time, subject to latency, focus changes, ren
 
 ## Architecture
 
-`istar_surf.server` exposes FastMCP tools over stdio, plus `istar-surf://guide` and the `computer_use_workflow` prompt. Desktop operations run in worker threads behind a lock; `desktop.py` uses Win32 `SendInput` and Pillow screen capture. Every desktop/capture action passes through `guard.py` (consent, TTL, process-identity checks, session/minute budgets, emergency stop and JSONL audit). `wgc.py` uses an optional exact-HWND capture worker with a deadline. Browser operations share a lock and an owned Playwright Chromium session, which is closed on server shutdown. `media.py` invokes ffprobe/ffmpeg with a timeout and bounded output, and exposes coarse `compare_frames` and `audio_profile` helpers in addition to metadata probes. `bridge.py` publishes the local activity status. `uia.py` performs window-scoped, foreground-checked UI Automation with hard wall-clock timeouts; password controls are omitted and their descendants are never enumerated. `uia_set_value` is write-only and never reads or logs values. OCR and existing-profile browser access are not implemented.
+`istar_surf.server` exposes FastMCP tools over stdio, plus `istar-surf://guide` and the `computer_use_workflow` prompt. Desktop operations run in worker threads behind a lock; `desktop.py` uses Win32 `SendInput` and Pillow screen capture. Every desktop/capture action passes through `guard.py` (consent, TTL, process-identity checks, session/minute budgets, emergency stop and JSONL audit). `wgc.py` uses an optional exact-HWND capture worker with a deadline. Browser operations share a lock and an owned Playwright Chromium session, which is closed on server shutdown. `media.py` invokes ffprobe/ffmpeg with a timeout and bounded output, and exposes coarse `compare_frames` and `audio_profile` helpers in addition to metadata probes. `bridge.py` publishes the local activity status. `recording.py` writes redacted JSONL action logs with rotation and replays them best-effort; only the read-only summary and the dry-run replay (echoing executor, no side effects) are exposed as tools. `uia.py` performs window-scoped, foreground-checked UI Automation with hard wall-clock timeouts; password controls are omitted and their descendants are never enumerated. `uia_set_value` is write-only and never reads or logs values. OCR and existing-profile browser access are not implemented.
 
 ### Godot fixture harness
 

@@ -23,9 +23,19 @@ from .media import (
     extract_frame,
     probe_media,
 )
+from .recording import load_records, replay
 from .uia import (
     Selector,
     WindowTarget,
+)
+from .uia import (
+    check as _uia_check_impl,
+)
+from .uia import (
+    collapse as _uia_collapse_impl,
+)
+from .uia import (
+    expand as _uia_expand_impl,
 )
 from .uia import (
     invoke as _uia_invoke_impl,
@@ -34,10 +44,19 @@ from .uia import (
     observe as _uia_observe_impl,
 )
 from .uia import (
+    scroll as _uia_scroll_impl,
+)
+from .uia import (
+    select as _uia_select_impl,
+)
+from .uia import (
     set_value as _uia_set_value_impl,
 )
 from .uia import (
     toggle as _uia_toggle_impl,
+)
+from .uia import (
+    wait_for as _uia_wait_for_impl,
 )
 from .wgc import capture_window
 
@@ -69,6 +88,54 @@ BrowserUrl = Annotated[
 ]
 SelectorText = Annotated[
     str, Field(min_length=1, max_length=512, description="Playwright selector.")
+]
+BrowserTimeout = Annotated[
+    int | None,
+    Field(ge=1, le=120000, description="Optional timeout in milliseconds (1-120000)."),
+]
+UrlPattern = Annotated[
+    str,
+    Field(
+        min_length=1,
+        max_length=2048,
+        description="Glob or regular-expression URL pattern, for example **/next.",
+    ),
+]
+WaitState = Literal["attached", "detached", "visible", "hidden"]
+ConsoleLevel = Literal["debug", "info", "warning", "error"]
+ConsoleLimit = Annotated[
+    int | None,
+    Field(ge=1, le=1000, description="Most recent entries to return (1-1000)."),
+]
+DialogLimit = Annotated[
+    int | None,
+    Field(ge=1, le=50, description="Most recent dialogs to return (1-50)."),
+]
+DialogPrompt = Annotated[
+    str | None,
+    Field(
+        max_length=4096,
+        description="Text to answer a prompt dialog with; it is not echoed back.",
+    ),
+]
+TabIndex = Annotated[
+    int, Field(ge=0, le=49, description="Zero-based tab index from browser_tabs (0-49).")
+]
+BatchSteps = Annotated[
+    list[dict],
+    Field(
+        min_length=1,
+        max_length=50,
+        description=(
+            "1-50 whitelisted steps run in order: navigate, back, click, fill, press, "
+            "scroll, scroll_into_view, wait_for_selector, wait_for_text, wait_for_url, "
+            "select_tab; each step is {'action': <name>, ...arguments}."
+        ),
+    ),
+]
+RecordingPath = Annotated[
+    str,
+    Field(min_length=1, max_length=4096, description="Local JSONL recording file path."),
 ]
 
 # Behavioural hints for clients (the MCP spec treats them as hints, never as
@@ -794,6 +861,127 @@ async def browser_close() -> str:
     return "Browser closed."
 
 
+@server.tool(annotations=_BROWSER_READ)
+async def browser_console_messages(
+    level: ConsoleLevel = "info", limit: ConsoleLimit = None
+) -> list[dict]:
+    """Return captured console and page-error entries at or above a level.
+
+    Entries come from the owned browser and may contain sensitive page data.
+    """
+    async with browser_lock:
+        return browser.console_messages(level=level, limit=limit)
+
+
+@server.tool(annotations=_BROWSER_READ)
+async def browser_dialogs(limit: DialogLimit = None) -> dict:
+    """Return recorded dialogs and the pending held dialog, if any.
+
+    Dialog messages come from the page and may be sensitive.
+    """
+    async with browser_lock:
+        return {
+            "pending": browser.pending_dialog(),
+            "history": browser.dialog_history(limit=limit),
+        }
+
+
+@server.tool(annotations=_BROWSER_INPUT)
+async def browser_handle_dialog(accept: bool = True, prompt_text: DialogPrompt = None) -> str:
+    """Answer the pending held dialog; accepting can trigger irreversible page actions."""
+    async with browser_lock:
+        await browser.handle_dialog(accept=accept, prompt_text=prompt_text)
+    return "Dialog handled; application outcome is not verified."
+
+
+@server.tool(annotations=_BROWSER_READ)
+async def browser_wait_for_selector(
+    selector: SelectorText, state: WaitState = "visible", timeout_ms: BrowserTimeout = None
+) -> str:
+    """Wait for a selector to reach a state in the owned browser (default timeout 10 s)."""
+    async with browser_lock:
+        await browser.wait_for_selector(selector, state=state, timeout_ms=timeout_ms)
+    return "Wait completed."
+
+
+@server.tool(annotations=_BROWSER_READ)
+async def browser_wait_for_text(
+    text: Annotated[
+        str, Field(min_length=1, max_length=512, description="Text the element must contain.")
+    ],
+    selector: SelectorText = "body",
+    timeout_ms: BrowserTimeout = None,
+) -> str:
+    """Wait until the selected element contains a text in the owned browser."""
+    async with browser_lock:
+        await browser.wait_for_text(text, selector=selector, timeout_ms=timeout_ms)
+    return "Wait completed."
+
+
+@server.tool(annotations=_BROWSER_READ)
+async def browser_wait_for_url(url: UrlPattern, timeout_ms: BrowserTimeout = None) -> str:
+    """Wait for the current page URL to match a pattern in the owned browser."""
+    async with browser_lock:
+        await browser.wait_for_url(url, timeout_ms=timeout_ms)
+    return "Wait completed."
+
+
+@server.tool(annotations=_BROWSER_READ)
+async def browser_tabs() -> list[dict]:
+    """List open tabs (index, url, title, current); URLs and titles may be sensitive."""
+    async with browser_lock:
+        return await browser.tabs()
+
+
+@server.tool(annotations=_BROWSER_READ)
+async def browser_current_url() -> str:
+    """Return the current tab URL; it may contain sensitive query parameters."""
+    async with browser_lock:
+        return browser.current_url()
+
+
+@server.tool(annotations=_BROWSER_READ)
+async def browser_current_title() -> str:
+    """Return the current tab title; it may be sensitive."""
+    async with browser_lock:
+        return await browser.current_title()
+
+
+@server.tool(annotations=_BROWSER_CONTROL)
+async def browser_select_tab(index: TabIndex) -> str:
+    """Make one open tab (index from browser_tabs) the current tab."""
+    async with browser_lock:
+        await browser.select_tab(index)
+    return "Tab selected."
+
+
+@server.tool(annotations=_BROWSER_CONTROL)
+async def browser_new_tab(url: BrowserUrl | None = None) -> dict:
+    """Open a tab, optionally navigate it, make it current and return its index."""
+    async with browser_lock:
+        index = await browser.new_tab(url)
+    return {"index": index}
+
+
+@server.tool(annotations=_BROWSER_CONTROL)
+async def browser_close_tab(index: TabIndex | None = None) -> str:
+    """Close one tab by index, or the current tab when omitted."""
+    async with browser_lock:
+        await browser.close_tab(index)
+    return "Tab closed."
+
+
+@server.tool(annotations=_BROWSER_INPUT)
+async def browser_run_batch(steps: BatchSteps) -> list[dict]:
+    """Run 1-50 whitelisted browser steps in order, halting at the first failure.
+
+    Each result reports index, action, ok and, on failure, a bounded error.
+    Malformed steps are rejected before any action runs.
+    """
+    async with browser_lock:
+        return await browser.run_batch(steps)
+
+
 @server.tool(annotations=_READ_ONLY)
 async def inspect_media(
     path: Annotated[
@@ -871,12 +1059,20 @@ async def media_audio_profile(
 
 @server.tool(annotations=_READ_ONLY)
 async def uia_observe(
-    hwnd: Hwnd, limit: UiLimit = 60, depth: UiDepth = 5, timeout: UiTimeout = 10.0
+    hwnd: Hwnd,
+    limit: UiLimit = 60,
+    depth: UiDepth = 5,
+    timeout: UiTimeout = 10.0,
+    control_type: Annotated[
+        int | None,
+        Field(ge=50000, le=60000, description="Only return elements of this UIA control type id."),
+    ] = None,
 ) -> dict:
     """Bounded UI Automation metadata for one visible window.
 
     Limit 1-500, depth 0-20, timeout 1-60s. Names may be sensitive; password
-    controls are omitted and their descendants are not enumerated.
+    controls are omitted and their descendants are not enumerated. An optional
+    control_type filters the returned elements by UIA role.
     """
     target = _uia_target(hwnd)
     return await _desktop_call(
@@ -889,6 +1085,7 @@ async def uia_observe(
             limit=limit,
             depth=depth,
             timeout=timeout,
+            control_type=control_type,
             is_active=_active_predicate("capture"),
         ),
     )
@@ -1010,6 +1207,255 @@ async def uia_toggle(
         ),
     )
     return "Toggle sent; application outcome is not verified."
+
+
+async def _uia_action(
+    impl,
+    hwnd: int,
+    automation_id: str | None,
+    control_type: int | None,
+    limit: int,
+    depth: int,
+    timeout: float,
+) -> None:
+    """Run one window-scoped UIA input action on exactly one matching control.
+
+    Mirrors the uia_invoke body: guard, audit and stop predicate included.
+    """
+    target = _uia_target(hwnd)
+    selector = _uia_selector(automation_id, control_type)
+    await _desktop_call(
+        _guarded_action,
+        "uia",
+        hwnd,
+        "input",
+        lambda: impl(
+            target,
+            selector,
+            limit=limit,
+            depth=depth,
+            timeout=timeout,
+            is_active=_active_predicate("input"),
+        ),
+    )
+
+
+@server.tool(annotations=_READ_ONLY)
+async def uia_wait_for(
+    hwnd: Hwnd,
+    automation_id: Annotated[
+        str | None,
+        Field(min_length=1, max_length=256, description="Exact AutomationId to match."),
+    ] = None,
+    control_type: Annotated[
+        int | None, Field(ge=50000, le=60000, description="UIA control type id to match.")
+    ] = None,
+    limit: UiLimit = 100,
+    depth: UiDepth = 8,
+    timeout: UiTimeout = 10.0,
+) -> dict:
+    """Wait until exactly one matching non-password control exists (polls every 0.2 s).
+
+    Returns the same metadata shape as one uia_observe entry; fails closed on
+    truncation or ambiguity. The timeout bounds the wait (1-60 s).
+    """
+    target = _uia_target(hwnd)
+    selector = _uia_selector(automation_id, control_type)
+    return await _desktop_call(
+        _guarded_action,
+        "uia",
+        hwnd,
+        "capture",
+        lambda: _uia_wait_for_impl(
+            target,
+            selector,
+            limit=limit,
+            depth=depth,
+            timeout=timeout,
+            is_active=_active_predicate("capture"),
+        ),
+    )
+
+
+@server.tool(annotations=_DESKTOP_INPUT)
+async def uia_select(
+    hwnd: Hwnd,
+    automation_id: Annotated[
+        str | None,
+        Field(min_length=1, max_length=256, description="Exact AutomationId to match."),
+    ] = None,
+    control_type: Annotated[
+        int | None, Field(ge=50000, le=60000, description="UIA control type id to match.")
+    ] = None,
+    limit: UiLimit = 100,
+    depth: UiDepth = 8,
+    timeout: UiTimeout = 10.0,
+) -> str:
+    """Select exactly one matching non-password SelectionItemPattern control."""
+    await _uia_action(_uia_select_impl, hwnd, automation_id, control_type, limit, depth, timeout)
+    return "Selection sent; application outcome is not verified."
+
+
+@server.tool(annotations=_DESKTOP_INPUT)
+async def uia_expand(
+    hwnd: Hwnd,
+    automation_id: Annotated[
+        str | None,
+        Field(min_length=1, max_length=256, description="Exact AutomationId to match."),
+    ] = None,
+    control_type: Annotated[
+        int | None, Field(ge=50000, le=60000, description="UIA control type id to match.")
+    ] = None,
+    limit: UiLimit = 100,
+    depth: UiDepth = 8,
+    timeout: UiTimeout = 10.0,
+) -> str:
+    """Expand exactly one matching non-password ExpandCollapsePattern control."""
+    await _uia_action(_uia_expand_impl, hwnd, automation_id, control_type, limit, depth, timeout)
+    return "Expand sent; application outcome is not verified."
+
+
+@server.tool(annotations=_DESKTOP_INPUT)
+async def uia_collapse(
+    hwnd: Hwnd,
+    automation_id: Annotated[
+        str | None,
+        Field(min_length=1, max_length=256, description="Exact AutomationId to match."),
+    ] = None,
+    control_type: Annotated[
+        int | None, Field(ge=50000, le=60000, description="UIA control type id to match.")
+    ] = None,
+    limit: UiLimit = 100,
+    depth: UiDepth = 8,
+    timeout: UiTimeout = 10.0,
+) -> str:
+    """Collapse exactly one matching non-password ExpandCollapsePattern control."""
+    await _uia_action(_uia_collapse_impl, hwnd, automation_id, control_type, limit, depth, timeout)
+    return "Collapse sent; application outcome is not verified."
+
+
+@server.tool(annotations=_DESKTOP_INPUT)
+async def uia_check(
+    hwnd: Hwnd,
+    automation_id: Annotated[
+        str | None,
+        Field(min_length=1, max_length=256, description="Exact AutomationId to match."),
+    ] = None,
+    control_type: Annotated[
+        int | None, Field(ge=50000, le=60000, description="UIA control type id to match.")
+    ] = None,
+    limit: UiLimit = 100,
+    depth: UiDepth = 8,
+    timeout: UiTimeout = 10.0,
+) -> str:
+    """Ensure exactly one matching non-password TogglePattern control is on; never turns it off."""
+    await _uia_action(_uia_check_impl, hwnd, automation_id, control_type, limit, depth, timeout)
+    return "Check sent; application outcome is not verified."
+
+
+@server.tool(annotations=_DESKTOP_INPUT)
+async def uia_scroll(
+    hwnd: Hwnd,
+    automation_id: Annotated[
+        str | None,
+        Field(min_length=1, max_length=256, description="Exact AutomationId to match."),
+    ] = None,
+    control_type: Annotated[
+        int | None, Field(ge=50000, le=60000, description="UIA control type id to match.")
+    ] = None,
+    direction: Literal["up", "down", "left", "right", "into_view"] = "down",
+    amount: Literal["small", "large"] = "small",
+    limit: UiLimit = 100,
+    depth: UiDepth = 8,
+    timeout: UiTimeout = 10.0,
+) -> str:
+    """Scroll one matching non-password control, or bring it into view.
+
+    direction up/down/left/right uses ScrollPattern with a small or large
+    increment; into_view uses ScrollItemPattern.ScrollIntoView.
+    """
+    target = _uia_target(hwnd)
+    selector = _uia_selector(automation_id, control_type)
+    await _desktop_call(
+        _guarded_action,
+        "uia",
+        hwnd,
+        "input",
+        lambda: _uia_scroll_impl(
+            target,
+            selector,
+            direction,
+            amount=amount,
+            limit=limit,
+            depth=depth,
+            timeout=timeout,
+            is_active=_active_predicate("input"),
+        ),
+    )
+    return "Scroll sent; application outcome is not verified."
+
+
+def _recording_summary(path: str) -> dict:
+    """Load a recording and summarize it; nothing is replayed or executed."""
+    records, skipped = load_records(path)
+    histogram: dict[str, int] = {}
+    for record in records:
+        histogram[record["action"]] = histogram.get(record["action"], 0) + 1
+    return {
+        "path": path,
+        "steps": len(records),
+        "skipped": skipped,
+        "actions": dict(sorted(histogram.items())),
+    }
+
+
+def _replay_dry(path: str) -> dict:
+    """Replay a recording with an echoing executor: a report, never side effects."""
+    records, skipped = load_records(path)
+
+    def echo(action: str, args: dict) -> dict:
+        return {"action": action, "args": args}
+
+    report = replay(records, echo)
+    return {
+        "path": path,
+        "skipped": skipped,
+        "ok": report.ok,
+        "halted": report.halted,
+        "completed": report.completed,
+        "steps": [
+            {
+                "index": step.index,
+                "action": step.action,
+                "ok": step.ok,
+                "value": step.value,
+                "error": step.error,
+                "duration_ms": step.duration_ms,
+            }
+            for step in report.steps
+        ],
+    }
+
+
+@server.tool(annotations=_READ_ONLY)
+async def surf_recording_info(path: RecordingPath) -> dict:
+    """Summarize a JSONL recording: valid steps, skipped lines, action histogram.
+
+    Reads the local file only; nothing is replayed or executed. Malformed
+    lines are counted, not fatal.
+    """
+    return await asyncio.to_thread(_recording_summary, path)
+
+
+@server.tool(annotations=_READ_ONLY)
+async def surf_recording_replay_dry(path: RecordingPath) -> dict:
+    """Replay a recording in dry-run mode and return the per-step report.
+
+    The executor only echoes the stored (already redacted) action and
+    arguments, so no desktop, browser or other action runs. Replay is
+    best-effort and cannot recover a redacted secret.
+    """
+    return await asyncio.to_thread(_replay_dry, path)
 
 
 def main() -> None:

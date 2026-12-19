@@ -1,6 +1,7 @@
 import sys
 import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -8,9 +9,22 @@ from istar_surf import uia
 
 
 class Node:
-    def __init__(self, ident, children=(), *, password=False, enabled=True):
-        self.ident, self.children = ident, list(children)
-        self.password, self.enabled = password, enabled
+    def __init__(
+        self,
+        ident,
+        children=(),
+        *,
+        password=False,
+        enabled=True,
+        automation_id=None,
+        control_type=50000,
+    ):
+        self.ident = ident
+        self.children = list(children)
+        self.password = password
+        self.enabled = enabled
+        self.automation_id = ident if automation_id is None else automation_id
+        self.control_type = control_type
 
 
 class Backend:
@@ -18,6 +32,11 @@ class Backend:
         self.tree = root
         self.checks = []
         self.invoked = []
+        self.selected = []
+        self.expanded = []
+        self.collapsed = []
+        self.scrolled = []
+        self.checked = []
         self.siblings = {}
 
         def index(node):
@@ -44,19 +63,37 @@ class Backend:
             return None
         return {
             "name": node.ident,
-            "automation_id": node.ident,
-            "control_type": 50000,
+            "automation_id": node.automation_id,
+            "control_type": node.control_type,
             "enabled": node.enabled,
         }
 
     def invoke(self, node):
-        self.invoked.append(node.ident)
+        self.invoked.append(node.automation_id)
+
+    def select(self, node):
+        self.selected.append(node.automation_id)
+
+    def expand(self, node):
+        self.expanded.append(node.automation_id)
+
+    def collapse(self, node):
+        self.collapsed.append(node.automation_id)
+
+    def scroll(self, node, horizontal, vertical):
+        self.scrolled.append((node.automation_id, horizontal, vertical))
+
+    def scroll_into_view(self, node):
+        self.scrolled.append((node.automation_id, "into_view"))
+
+    def check_toggle(self, node):
+        self.checked.append(node.automation_id)
 
 
 @pytest.fixture
 def setup(monkeypatch):
-    def install(root):
-        backend = Backend(root)
+    def install(root=None, backend=None):
+        backend = backend if backend is not None else Backend(root)
         monkeypatch.setattr(
             uia,
             "_run",
@@ -69,6 +106,25 @@ def setup(monkeypatch):
     return install
 
 
+class Clock:
+    def __init__(self):
+        self.value = 0.0
+
+    def now(self):
+        return self.value
+
+    def pause(self, seconds):
+        self.value += seconds
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    clock = Clock()
+    monkeypatch.setattr(uia, "_now", clock.now)
+    monkeypatch.setattr(uia, "_pause", clock.pause)
+    return clock
+
+
 TARGET = uia.WindowTarget(100, 200)
 
 
@@ -78,6 +134,44 @@ def test_observe_bounded_and_password_subtree_hidden(setup):
     assert [e["name"] for e in result["elements"]] == ["root", "button"]
     assert not result["truncated"]
     assert uia.observe(TARGET, limit=2)["truncated"]
+
+
+def test_observe_role_filter_and_paths(setup):
+    setup(Node("root", [Node("ok"), Node("edit", control_type=50004)]))
+    full = uia.observe(TARGET)
+    assert [e["path"] for e in full["elements"]] == ["0", "0/0", "0/1"]
+    assert uia.observe(TARGET, control_type=50004)["elements"] == [
+        {
+            "depth": 1,
+            "name": "edit",
+            "automation_id": "edit",
+            "control_type": 50004,
+            "enabled": True,
+            "path": "0/1",
+            "address": "id:edit",
+        }
+    ]
+    with pytest.raises(ValueError):
+        uia.observe(TARGET, control_type=49999)
+
+
+def test_observe_address_priority(setup):
+    setup(
+        Node(
+            "root",
+            [
+                Node("identified"),
+                Node("named", automation_id=""),
+                Node("", automation_id=""),
+            ],
+        )
+    )
+    assert [e["address"] for e in uia.observe(TARGET)["elements"]] == [
+        "id:root",
+        "id:identified",
+        "name:named|type:50000",
+        "path:0/2",
+    ]
 
 
 def test_invoke_unique_and_foreground_checked_twice(setup):
@@ -133,6 +227,31 @@ def test_invalid_arguments(target, selector, limit, depth):
         uia.invoke(target, selector, limit=limit, depth=depth)
 
 
+@pytest.mark.parametrize(
+    "selector",
+    [
+        uia.Selector(name="x" * 257),
+        uia.Selector(path="1"),
+        uia.Selector(path="0/"),
+        uia.Selector(path="0/" + "1/" * 21 + "1"),
+        uia.Selector(control_type=49999),
+    ],
+)
+def test_invalid_selector_fields(selector):
+    with pytest.raises(ValueError):
+        uia.wait_for(TARGET, selector)
+
+
+def test_selector_by_name_and_path(setup):
+    backend = setup(
+        Node("root", [Node("button", automation_id="a"), Node("button", automation_id="b")])
+    )
+    with pytest.raises(uia.UIAError):
+        uia.invoke(TARGET, uia.Selector(name="button"))
+    uia.invoke(TARGET, uia.Selector(name="button", path="0/1"))
+    assert backend.invoked == ["b"]
+
+
 def test_set_value_and_toggle_unique(setup):
     backend = setup(Node("root", [Node("field")]))
 
@@ -158,14 +277,157 @@ def test_set_value_rejects_long_values(setup):
     assert not hasattr(backend, "values")
 
 
+def test_semantic_pattern_operations(setup):
+    backend = setup(Node("root", [Node("item")]))
+    selector = uia.Selector(automation_id="item")
+    uia.select(TARGET, selector)
+    uia.expand(TARGET, selector)
+    uia.collapse(TARGET, selector)
+    uia.scroll(TARGET, selector, "down")
+    uia.scroll(TARGET, selector, "up", amount="large")
+    uia.scroll(TARGET, selector, "into_view")
+    uia.check(TARGET, selector)
+    assert backend.selected == ["item"]
+    assert backend.expanded == ["item"]
+    assert backend.collapsed == ["item"]
+    assert backend.scrolled == [("item", 2, 3), ("item", 2, 0), ("item", "into_view")]
+    assert backend.checked == ["item"]
+    assert backend.checks == [True] * 14  # identity/foreground revalidated per action
+
+
+@pytest.mark.parametrize("action", [uia.select, uia.expand, uia.collapse, uia.scroll, uia.check])
+def test_semantic_operations_fail_closed(setup, action):
+    backend = setup(Node("root", [Node("item", enabled=False)]))
+    with pytest.raises(uia.UIAError, match="disabled"):
+        action(TARGET, uia.Selector(automation_id="item"))
+    assert backend.selected == backend.expanded == backend.collapsed == backend.checked == []
+    assert backend.scrolled == []
+
+
+def test_scroll_rejects_unknown_direction_and_amount(setup):
+    setup(Node("root", [Node("item")]))
+    selector = uia.Selector(automation_id="item")
+    for direction in ("sideways", "UP", None):
+        with pytest.raises(ValueError):
+            uia.scroll(TARGET, selector, direction)
+    with pytest.raises(ValueError):
+        uia.scroll(TARGET, selector, "down", amount="huge")
+
+
+class FakeElement:
+    def __init__(self, patterns):
+        self.patterns = patterns
+
+    def GetCurrentPattern(self, pattern_id):
+        value = self.patterns.get(pattern_id)
+        if isinstance(value, Exception):
+            raise value
+        return value
+
+
+class FakePattern:
+    def __init__(self, state=None):
+        self.calls = []
+        self.interface = None
+        self.state = state
+
+    def QueryInterface(self, interface):
+        self.interface = interface
+        return self
+
+    def Select(self):
+        self.calls.append("Select")
+
+    def Toggle(self):
+        self.calls.append("Toggle")
+
+    @property
+    def CurrentToggleState(self):
+        return self.state
+
+
+def test_backend_pattern_helpers_use_try_semantics():
+    backend = object.__new__(uia._WindowsBackend)
+    backend.module = SimpleNamespace(
+        IUIAutomationSelectionItemPattern=object,
+        IUIAutomationTogglePattern=object,
+    )
+    pattern = FakePattern()
+    backend.select(FakeElement({10010: pattern}))
+    assert pattern.calls == ["Select"]
+    assert pattern.interface is object
+
+    with pytest.raises(uia.UIAError, match="SelectionItem"):
+        backend.select(FakeElement({}))
+    with pytest.raises(uia.UIAError, match="SelectionItem"):
+        backend.select(FakeElement({10010: RuntimeError("provider failed")}))
+
+
+def test_backend_check_only_turns_toggle_on():
+    backend = object.__new__(uia._WindowsBackend)
+    backend.module = SimpleNamespace(IUIAutomationTogglePattern=object)
+    on = FakePattern(state=1)
+    backend.check_toggle(FakeElement({10015: on}))
+    assert on.calls == []
+    off = FakePattern(state=0)
+    backend.check_toggle(FakeElement({10015: off}))
+    assert off.calls == ["Toggle"]
+    with pytest.raises(uia.UIAError, match="indeterminate"):
+        backend.check_toggle(FakeElement({10015: FakePattern(state=2)}))
+
+
 def test_timeout_validation(setup):
     setup(Node("root", [Node("button")]))
-    with pytest.raises(ValueError):
-        uia.observe(TARGET, timeout=0)
-    with pytest.raises(ValueError):
-        uia.observe(TARGET, timeout=61)
-    with pytest.raises(ValueError):
-        uia.invoke(TARGET, uia.Selector(automation_id="button"), timeout=True)
+    for call in (
+        lambda: uia.observe(TARGET, timeout=0),
+        lambda: uia.observe(TARGET, timeout=61),
+        lambda: uia.invoke(TARGET, uia.Selector(automation_id="button"), timeout=True),
+        lambda: uia.wait_for(TARGET, uia.Selector(automation_id="button"), timeout=0),
+    ):
+        with pytest.raises(ValueError):
+            call()
+
+
+class LateBackend(Backend):
+    def __init__(self, root, polls):
+        super().__init__(root)
+        self.polls = polls
+
+    def child(self, node):
+        if node is self.tree:
+            self.polls -= 1
+            return None if self.polls > 0 else node.children[0]
+        return super().child(node)
+
+
+def test_wait_for_polls_until_element_appears(setup, clock):
+    setup(backend=LateBackend(Node("root", [Node("late")]), polls=2))
+    result = uia.wait_for(TARGET, uia.Selector(automation_id="late"), timeout=5)
+    assert result["name"] == "late"
+    assert result["path"] == "0/0"
+    assert clock.value == pytest.approx(uia._POLL_SECONDS)
+
+
+def test_wait_for_timeout(setup, clock):
+    setup(Node("root", [Node("other")]))
+    with pytest.raises(uia.UIAError, match="not found within"):
+        uia.wait_for(TARGET, uia.Selector(automation_id="late"), timeout=1)
+    assert clock.value >= 1
+
+
+def test_wait_for_rejects_ambiguity_and_truncation(setup, clock):
+    setup(Node("root", [Node("dup"), Node("dup")]))
+    with pytest.raises(uia.UIAError, match="exactly one"):
+        uia.wait_for(TARGET, uia.Selector(name="dup"))
+    setup(Node("root", [Node("a"), Node("b")]))
+    with pytest.raises(uia.UIAError, match="truncated"):
+        uia.wait_for(TARGET, uia.Selector(name="zzz"), limit=1)
+
+
+def test_wait_for_honours_stop_predicate(setup, clock):
+    setup(Node("root", [Node("late")]))
+    with pytest.raises(uia.UIAError, match="stopped or the grant was revoked"):
+        uia.wait_for(TARGET, uia.Selector(automation_id="late"), is_active=lambda hwnd: False)
 
 
 def test_require_active_deadline_expired_aborts_despite_active_predicate():

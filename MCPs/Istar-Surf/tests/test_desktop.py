@@ -1,6 +1,6 @@
 import threading
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 from istar_surf.desktop import _INPUT, Desktop, DesktopError
 
@@ -32,6 +32,19 @@ class DesktopTests(unittest.TestCase):
             return True
 
         self.u.GetClipCursor.side_effect = clip
+
+        def gui_info(thread, ptr):
+            ptr._obj.hwndActive = 123
+            ptr._obj.hwndCapture = 0
+            return True
+
+        self.u.GetGUIThreadInfo.side_effect = gui_info
+        self.u.SendMessageTimeoutW.return_value = 1
+        self.u.GetWindowThreadProcessId.return_value = 42
+        self.d._kernel32 = Mock()
+        self.d._kernel32.GetCurrentThreadId.return_value = 7
+        self.u.AttachThreadInput.return_value = True
+        self.u.BringWindowToTop.return_value = True
         self.u.SendInput.return_value = 2
         self.events = []
         self.d._send = lambda event: self.events.append(event)
@@ -47,28 +60,44 @@ class DesktopTests(unittest.TestCase):
 
     def test_combo_reverse_release_and_extended_key(self):
         self.u.MapVirtualKeyW.side_effect = [0x1D, 0x4B]
+        batches = []
+
+        def send_many(events):
+            batches.append([(e.ki.wScan, e.ki.dwFlags) for e in events])
+            return len(events)
+
+        self.d._send_many = send_many
         with patch("istar_surf.desktop.time.sleep"):
             self.d.press_keys(123, ["CTRL", "LEFT"], 0.1)
+        self.assertEqual(batches, [[(0x1D, 8), (0x4B, 9)]])
         self.assertEqual(
             [(e.ki.wScan, e.ki.dwFlags) for e in self.events],
-            [(0x1D, 8), (0x4B, 9), (0x4B, 11), (0x1D, 10)],
+            [(0x4B, 11), (0x1D, 10)],
         )
 
-    def test_combo_failed_intermediate_down_releases_all(self):
+    def test_combo_partial_down_batch_releases_only_inserted(self):
+        self.u.MapVirtualKeyW.side_effect = [0x1D, 0x1E]
+        self.d._send_many = lambda events: 1
+        with self.assertRaisesRegex(DesktopError, "incomplete"):
+            self.d.press_keys(123, ["CTRL", "A"])
+        self.assertEqual([(e.ki.wScan, e.ki.dwFlags) for e in self.events], [(0x1D, 10)])
+
+    def test_combo_failed_down_batch_releases_all(self):
         self.u.MapVirtualKeyW.side_effect = [0x1D, 0x1E]
 
-        def send(event):
-            self.events.append((event.ki.wScan, event.ki.dwFlags))
-            if len(self.events) == 2:
-                raise DesktopError("down failed")
+        def send_many(events):
+            raise DesktopError("down failed")
 
-        self.d._send = send
+        self.d._send_many = send_many
         with self.assertRaisesRegex(DesktopError, "down failed"):
             self.d.press_keys(123, ["CTRL", "A"])
-        self.assertEqual(self.events, [(0x1D, 8), (0x1E, 8), (0x1E, 10), (0x1D, 10)])
+        self.assertEqual(
+            [(e.ki.wScan, e.ki.dwFlags) for e in self.events], [(0x1E, 10), (0x1D, 10)]
+        )
 
     def test_combo_release_failure_does_not_prevent_other_release(self):
         self.u.MapVirtualKeyW.side_effect = [0x1D, 0x1E]
+        self.d._send_many = lambda events: len(events)
 
         def send(event):
             self.events.append((event.ki.wScan, event.ki.dwFlags))
@@ -81,7 +110,7 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(self.events[-2:], [(0x1E, 10), (0x1D, 10)])
 
     def test_combo_focus_loss_releases_pressed_keys(self):
-        self.u.GetForegroundWindow.side_effect = [123, 123, 123, 999]
+        self.u.GetForegroundWindow.side_effect = [123, 999]
         self.u.MapVirtualKeyW.side_effect = [0x1D, 0x1E]
         with patch("istar_surf.desktop.time.sleep"):
             with self.assertRaises(DesktopError):
@@ -206,10 +235,74 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(self.events, [])
 
     def test_focus_only_explicit_window(self):
-        self.u.GetForegroundWindow.side_effect = [999, 123]
+        self.u.GetForegroundWindow.side_effect = [999, 123, 123]
         self.u.SetForegroundWindow.return_value = True
         self.d.focus_window(123)
         self.u.SetForegroundWindow.assert_called_once_with(123)
+
+    def test_focus_waits_for_activation_and_readiness(self):
+        self.u.GetForegroundWindow.side_effect = [999, 123, 123]
+        self.u.SetForegroundWindow.return_value = True
+        with patch("istar_surf.desktop.time.sleep"):
+            self.d.focus_window(123)
+        args = self.u.SendMessageTimeoutW.call_args.args
+        self.assertEqual(args[:4], (123, 0, 0, 0))
+
+    def test_focus_attaches_thread_input_when_refused(self):
+        self.u.GetForegroundWindow.side_effect = [999, 123, 123]
+        self.u.SetForegroundWindow.return_value = False
+        self.d.focus_window(123)
+        self.assertEqual(
+            self.u.AttachThreadInput.call_args_list,
+            [call(7, 42, True), call(7, 42, False)],
+        )
+        self.u.BringWindowToTop.assert_called_once_with(123)
+
+    def test_focus_gives_up_when_activation_never_arrives(self):
+        self.u.GetForegroundWindow.side_effect = [999, 777]
+        self.u.SetForegroundWindow.return_value = True
+        with (
+            patch("istar_surf.desktop.time.sleep"),
+            patch("istar_surf.desktop.time.monotonic", side_effect=[0.0, 2.0]),
+        ):
+            with self.assertRaisesRegex(DesktopError, "did not become foreground"):
+                self.d.focus_window(123)
+
+    def test_focus_unresponsive_window_fails(self):
+        self.u.GetForegroundWindow.side_effect = [999, 123, 123]
+        self.u.SetForegroundWindow.return_value = True
+        self.u.SendMessageTimeoutW.return_value = 0
+        with self.assertRaisesRegex(DesktopError, "not responding"):
+            self.d.focus_window(123)
+
+    def test_foreground_requires_active_window_and_free_capture(self):
+        def inactive(thread, ptr):
+            ptr._obj.hwndActive = 999
+            ptr._obj.hwndCapture = 0
+            return True
+
+        self.u.GetGUIThreadInfo.side_effect = inactive
+        with self.assertRaisesRegex(DesktopError, "active"):
+            self.d.press_key(123, "A")
+        self.assertFalse(self.events)
+
+        def captured(thread, ptr):
+            ptr._obj.hwndActive = 123
+            ptr._obj.hwndCapture = 555
+            return True
+
+        self.u.GetGUIThreadInfo.side_effect = captured
+        self.u.GetAncestor.return_value = 999
+        with self.assertRaisesRegex(DesktopError, "captured"):
+            self.d.press_key(123, "A")
+        self.assertFalse(self.events)
+
+    def test_foreground_unverifiable_fails_closed(self):
+        self.u.GetGUIThreadInfo.side_effect = None
+        self.u.GetGUIThreadInfo.return_value = False
+        with self.assertRaisesRegex(DesktopError, "verify"):
+            self.d.press_key(123, "A")
+        self.assertFalse(self.events)
 
     def test_click_success_releases_button(self):
         self.mouse_target()
@@ -460,6 +553,29 @@ class DesktopTests(unittest.TestCase):
         with patch("PIL.ImageGrab.grab", return_value="image") as grab:
             self.assertEqual(self.d.screenshot(123), "image")
             grab.assert_called_once_with(bbox=(1, 2, 30, 40), all_screens=True)
+
+    def test_screenshot_clips_to_virtual_screen_and_rejects_offscreen(self):
+        def rect(_, ptr):
+            ptr._obj.left, ptr._obj.top, ptr._obj.right, ptr._obj.bottom = -200, -100, 30, 40
+            return True
+
+        self.u.GetWindowRect.side_effect = rect
+        with patch("PIL.ImageGrab.grab", return_value="image") as grab:
+            self.assertEqual(self.d.screenshot(123), "image")
+            grab.assert_called_once_with(bbox=(-100, -50, 30, 40), all_screens=True)
+
+        def outside(_, ptr):
+            ptr._obj.left, ptr._obj.top, ptr._obj.right, ptr._obj.bottom = 2000, 1200, 2100, 1300
+            return True
+
+        self.u.GetWindowRect.side_effect = outside
+        with self.assertRaisesRegex(DesktopError, "outside the virtual desktop"):
+            self.d.screenshot(123)
+
+    def test_type_text_paces_long_runs(self):
+        with patch("istar_surf.desktop.time.sleep") as sleep:
+            self.d.type_text(123, "a" * 33)
+        self.assertEqual(sleep.call_args_list, [call(0.01)])
 
 
 if __name__ == "__main__":

@@ -1,7 +1,12 @@
 """Targeted Windows desktop input. Input injection is subject to Windows UIPI.
 
-Coordinates are relative to the target's client area. Foreground checks cannot
-make global Windows input atomic with respect to an external focus change.
+Coordinates are relative to the target's client area and are physical pixels:
+coordinate-consuming calls run under a per-monitor-v2 thread context, because
+Windows otherwise virtualizes GetWindowRect, WindowFromPoint and
+GetSystemMetrics for the calling thread. In mixed-DPI layouts the same window
+can change physical size when it moves to another monitor, so geometry is
+re-read for every action. Foreground checks cannot make global Windows input
+atomic with respect to an external focus change.
 """
 
 from __future__ import annotations
@@ -75,6 +80,29 @@ class _INPUTUNION(ctypes.Union):
 class _INPUT(ctypes.Structure):
     _anonymous_ = ("data",)
     _fields_ = [("type", wintypes.DWORD), ("data", _INPUTUNION)]
+
+
+class _GUITHREADINFO(ctypes.Structure):
+    _fields_ = [
+        ("cbSize", wintypes.DWORD),
+        ("flags", wintypes.DWORD),
+        ("hwndActive", wintypes.HWND),
+        ("hwndFocus", wintypes.HWND),
+        ("hwndCapture", wintypes.HWND),
+        ("hwndMenuOwner", wintypes.HWND),
+        ("hwndMoveSize", wintypes.HWND),
+        ("hwndCaret", wintypes.HWND),
+        ("rcCaret", wintypes.RECT),
+    ]
+
+
+# Pacing for long text: a single SendInput burst can overrun the target
+# thread's input queue, which silently drops characters while SendInput still
+# reports success. Short text needs no pause.
+_TEXT_CHUNK = 32
+_TEXT_CHUNK_PAUSE = 0.01
+_FOCUS_WAIT = 1.0
+_INPUT_READY_TIMEOUT = 1000  # milliseconds for the WM_NULL responsiveness probe
 
 
 _KEYS = {
@@ -157,10 +185,39 @@ class Desktop:
                 [wintypes.UINT, ctypes.POINTER(_INPUT), ctypes.c_int],
                 wintypes.UINT,
             ),
+            "GetGUIThreadInfo": (
+                [wintypes.DWORD, ctypes.POINTER(_GUITHREADINFO)],
+                wintypes.BOOL,
+            ),
+            "GetWindowThreadProcessId": (
+                [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)],
+                wintypes.DWORD,
+            ),
+            "AttachThreadInput": (
+                [wintypes.DWORD, wintypes.DWORD, wintypes.BOOL],
+                wintypes.BOOL,
+            ),
+            "BringWindowToTop": ([wintypes.HWND], wintypes.BOOL),
+            "SendMessageTimeoutW": (
+                [
+                    wintypes.HWND,
+                    wintypes.UINT,
+                    wintypes.WPARAM,
+                    wintypes.LPARAM,
+                    wintypes.UINT,
+                    wintypes.UINT,
+                    ctypes.POINTER(ULONG_PTR),
+                ],
+                ctypes.c_ssize_t,
+            ),
         }
         for name, (args, result) in signatures.items():
             fn = getattr(u, name)
             fn.argtypes, fn.restype = args, result
+        # GetCurrentThreadId is exported by kernel32, not user32.
+        self._kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        self._kernel32.GetCurrentThreadId.argtypes = []
+        self._kernel32.GetCurrentThreadId.restype = wintypes.DWORD
         try:
             self._set_thread_dpi = u.SetThreadDpiAwarenessContext
             self._set_thread_dpi.argtypes = [ctypes.c_void_p]
@@ -200,9 +257,26 @@ class Desktop:
             raise DesktopError("target window must be visible and not minimized")
 
     def _foreground(self, hwnd: int) -> None:
+        """Require the target to own the foreground input state.
+
+        GetForegroundWindow equality alone misses an active popup or a window
+        that captured input. GetGUIThreadInfo succeeds even when the active
+        window belongs to another process (Microsoft Learn); it may report
+        stale handles while activation is changing, so a mismatch is
+        fail-closed rather than ignored.
+        """
         self._valid(hwnd)
-        if self._user32.GetForegroundWindow() != hwnd:
+        u = self._user32
+        if u.GetForegroundWindow() != hwnd:
             raise DesktopError("target window is not foreground")
+        info = _GUITHREADINFO()
+        info.cbSize = ctypes.sizeof(_GUITHREADINFO)
+        if not u.GetGUIThreadInfo(0, ctypes.byref(info)):
+            raise DesktopError("could not verify the foreground input state")
+        if info.hwndActive != hwnd:
+            raise DesktopError("target window is not the active window")
+        if info.hwndCapture and u.GetAncestor(info.hwndCapture, 2) != hwnd:
+            raise DesktopError("another window has captured input")
 
     def _require_active(self, hwnd: int) -> None:
         """Abort (fail-closed) when the injected stop predicate says inactive.
@@ -257,10 +331,56 @@ class Desktop:
 
     def focus_window(self, hwnd: int) -> None:
         self._valid(hwnd)
-        if self._user32.GetForegroundWindow() != hwnd:
-            if not self._user32.SetForegroundWindow(hwnd):
-                raise DesktopError("Windows refused to focus target window")
+        u = self._user32
+        if u.GetForegroundWindow() != hwnd:
+            if not u.SetForegroundWindow(hwnd):
+                self._force_foreground(hwnd)
+            self._wait_foreground(hwnd)
         self._foreground(hwnd)
+        self._wait_input_ready(hwnd)
+
+    def _force_foreground(self, hwnd: int) -> None:
+        """Attach to the target's input queue when Windows refuses focus.
+
+        SetForegroundWindow is restricted to the process that owns the
+        current foreground window or received the last input event.
+        Attaching the input queues lets this thread set the foreground
+        window; they are detached immediately afterwards.
+        """
+        u = self._user32
+        target_thread = u.GetWindowThreadProcessId(hwnd, None)
+        current_thread = self._kernel32.GetCurrentThreadId()
+        if not target_thread or target_thread == current_thread:
+            raise DesktopError("Windows refused to focus target window")
+        if not u.AttachThreadInput(current_thread, target_thread, True):
+            raise DesktopError("Windows refused to focus target window")
+        try:
+            u.BringWindowToTop(hwnd)
+            u.SetForegroundWindow(hwnd)
+        finally:
+            u.AttachThreadInput(current_thread, target_thread, False)
+
+    def _wait_foreground(self, hwnd: int) -> None:
+        """Poll briefly: activation after SetForegroundWindow is asynchronous."""
+        deadline = time.monotonic() + _FOCUS_WAIT
+        while self._user32.GetForegroundWindow() != hwnd:
+            if time.monotonic() >= deadline:
+                raise DesktopError("target window did not become foreground")
+            time.sleep(0.01)
+
+    def _wait_input_ready(self, hwnd: int) -> None:
+        """Probe the window's input queue with WM_NULL before injecting input.
+
+        WaitForInputIdle is per process and one-shot (it returns immediately
+        after the first idle transition), so a bounded SendMessageTimeout is a
+        better readiness signal for an already-running window. A hung window
+        rejects the probe and the action fails closed.
+        """
+        result = ULONG_PTR()
+        if not self._user32.SendMessageTimeoutW(
+            hwnd, 0, 0, 0, 0x0002 | 0x0001, _INPUT_READY_TIMEOUT, ctypes.byref(result)
+        ):
+            raise DesktopError("target window is not responding")
 
     def screenshot(self, hwnd: int):
         """Return an in-memory screen crop, including any overlapping windows.
@@ -278,21 +398,42 @@ class Desktop:
             raise DesktopError("GetWindowRect failed")
         if rect.right <= rect.left or rect.bottom <= rect.top:
             raise DesktopError("window has an empty rectangle")
+        left, top, width, height = (self._user32.GetSystemMetrics(n) for n in (76, 77, 78, 79))
+        if not (1 <= width <= 65536 and 1 <= height <= 65536):
+            raise DesktopError("invalid or unsupported virtual desktop dimensions")
+        # Intersect with the virtual desktop: the crop never extends past the
+        # window rectangle nor asks for pixels that do not exist.
+        bbox = (
+            max(rect.left, left),
+            max(rect.top, top),
+            min(rect.right, left + width),
+            min(rect.bottom, top + height),
+        )
+        if bbox[2] <= bbox[0] or bbox[3] <= bbox[1]:
+            raise DesktopError("window is outside the virtual desktop")
         try:
             from PIL import ImageGrab
         except ImportError as exc:
             raise DesktopError("Pillow is required for screenshots") from exc
         self._foreground(hwnd)
         try:
-            return ImageGrab.grab(
-                bbox=(rect.left, rect.top, rect.right, rect.bottom), all_screens=True
-            )
+            return ImageGrab.grab(bbox=bbox, all_screens=True)
         except OSError as exc:
             raise DesktopError("screenshot failed") from exc
 
     def _send(self, event: _INPUT) -> None:
         if self._user32.SendInput(1, ctypes.byref(event), ctypes.sizeof(_INPUT)) != 1:
             raise DesktopError("SendInput failed (possibly blocked by UIPI)")
+
+    def _send_many(self, events) -> int:
+        """Insert a batch in one SendInput call and report how many landed.
+
+        One call keeps the events contiguous: SendInput never interleaves them
+        with other input, which matters for chords (modifier down before key
+        down). The return count is authoritative for what was inserted.
+        """
+        batch = (_INPUT * len(events))(*events)
+        return self._user32.SendInput(len(events), batch, ctypes.sizeof(_INPUT))
 
     def _hold(self, hwnd: int, duration: float) -> None:
         # Stop holding promptly when foreground changes; key-up is still sent
@@ -374,18 +515,33 @@ class Desktop:
                     _INPUT(type=1, ki=_KEYBDINPUT(0, scan, flags | 0x0002, 0, 0)),
                 )
             )
-        releases = []
+        downs = [down for down, _ in events]
+        ups = [up for _, up in events]
         try:
-            for down, up in events:
-                self._foreground(hwnd)
-                # Failed injection may have ambiguous effects; attempt release.
-                releases.append(up)
-                self._send(down)
+            sent = self._send_many(downs)
+        except BaseException as exc:
+            # Ambiguous insertion: attempt every release, keep the original error.
+            for up in reversed(ups):
+                try:
+                    self._send(up)
+                except BaseException as release_exc:
+                    exc.add_note(f"Key release failed: {release_exc!r}")
+            raise
+        if sent != len(downs):
+            # Only the first `sent` downs were inserted; release exactly those.
+            error = DesktopError(f"SendInput key batch incomplete ({sent}/{len(downs)})")
+            for up in reversed(ups[:sent]):
+                try:
+                    self._send(up)
+                except BaseException as exc:
+                    error.add_note(f"Key release failed: {exc!r}")
+            raise error
+        try:
             self._hold(hwnd, duration)
         finally:
             active_error = sys.exception()
             release_error = None
-            for up in reversed(releases):
+            for up in reversed(ups):
                 try:
                     self._send(up)
                 except BaseException as exc:
@@ -427,6 +583,10 @@ class Desktop:
                 raise
             finally:
                 _release(lambda value=up: self._send(value), error)
+            # Pace long runs: the target drains its queue between bursts
+            # instead of silently dropping characters.
+            if (offset // 2 + 1) % _TEXT_CHUNK == 0 and offset + 2 < len(encoded):
+                time.sleep(_TEXT_CHUNK_PAUSE)
 
     def click(
         self, hwnd: int, x: int, y: int, button: str = "left", duration: float = 0.05

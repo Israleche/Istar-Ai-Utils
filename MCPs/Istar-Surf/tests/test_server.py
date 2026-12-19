@@ -13,7 +13,7 @@ from mcp.client.stdio import stdio_client
 from PIL import Image as PILImage
 
 from istar_surf import guard as guard_module
-from istar_surf import server
+from istar_surf import recording, server
 
 _ORIGINAL_WINDOW_IDENTITY = guard_module.Guard._window_identity
 
@@ -222,7 +222,71 @@ server.main()
 
     async def test_tool_schemas_are_narrowed_and_annotated(self):
         tools = {tool.name: tool for tool in await server.server.list_tools()}
-        self.assertEqual(len(tools), 38)
+        self.assertEqual(len(tools), 59)
+        self.assertEqual(
+            set(tools),
+            {
+                "browser_aria_snapshot",
+                "browser_back",
+                "browser_click",
+                "browser_close",
+                "browser_close_tab",
+                "browser_console_messages",
+                "browser_current_title",
+                "browser_current_url",
+                "browser_dialogs",
+                "browser_fill",
+                "browser_handle_dialog",
+                "browser_navigate",
+                "browser_new_tab",
+                "browser_open",
+                "browser_press",
+                "browser_run_batch",
+                "browser_scroll",
+                "browser_scroll_into_view",
+                "browser_select_tab",
+                "browser_screenshot",
+                "browser_snapshot",
+                "browser_tabs",
+                "browser_wait_for_selector",
+                "browser_wait_for_text",
+                "browser_wait_for_url",
+                "control_request",
+                "control_resume",
+                "control_revoke",
+                "control_status",
+                "control_stop",
+                "desktop_capture_window",
+                "desktop_click",
+                "desktop_drag",
+                "desktop_move",
+                "desktop_press_key",
+                "desktop_press_keys",
+                "desktop_screenshot",
+                "desktop_scroll",
+                "desktop_show_indicator",
+                "desktop_type_text",
+                "focus_window",
+                "inspect_media",
+                "list_windows",
+                "media_audio_profile",
+                "media_audio_statistics",
+                "media_compare_frames",
+                "media_frame",
+                "surf_recording_info",
+                "surf_recording_replay_dry",
+                "uia_check",
+                "uia_collapse",
+                "uia_expand",
+                "uia_invoke",
+                "uia_observe",
+                "uia_scroll",
+                "uia_select",
+                "uia_set_value",
+                "uia_toggle",
+                "uia_wait_for",
+            },
+        )
         for name, tool in tools.items():
             with self.subTest(tool=name):
                 self.assertIsNotNone(tool.annotations)
@@ -246,6 +310,63 @@ server.main()
         )
         self.assertIsNotNone(tools["list_windows"].outputSchema)
         self.assertIn("grants", tools["control_status"].outputSchema["properties"])
+
+    async def test_new_browser_tools_are_annotated_and_narrowed(self):
+        tools = {tool.name: tool for tool in await server.server.list_tools()}
+        for name in (
+            "browser_console_messages",
+            "browser_dialogs",
+            "browser_wait_for_selector",
+            "browser_wait_for_text",
+            "browser_wait_for_url",
+            "browser_tabs",
+            "browser_current_url",
+            "browser_current_title",
+        ):
+            with self.subTest(tool=name):
+                self.assertTrue(tools[name].annotations.readOnlyHint)
+                self.assertTrue(tools[name].annotations.openWorldHint)
+        for name in ("browser_handle_dialog", "browser_run_batch"):
+            with self.subTest(tool=name):
+                self.assertFalse(tools[name].annotations.readOnlyHint)
+        self.assertTrue(tools["browser_run_batch"].annotations.destructiveHint)
+        self.assertFalse(tools["browser_select_tab"].annotations.readOnlyHint)
+        self.assertFalse(tools["browser_close_tab"].annotations.readOnlyHint)
+        self.assertEqual(
+            tools["browser_wait_for_selector"].inputSchema["properties"]["state"]["enum"],
+            ["attached", "detached", "visible", "hidden"],
+        )
+        self.assertEqual(
+            tools["browser_console_messages"].inputSchema["properties"]["level"]["enum"],
+            ["debug", "info", "warning", "error"],
+        )
+        self.assertEqual(
+            tools["browser_run_batch"].inputSchema["properties"]["steps"]["maxItems"], 50
+        )
+        self.assertEqual(
+            tools["browser_select_tab"].inputSchema["properties"]["index"]["maximum"], 49
+        )
+
+    async def test_new_uia_tools_are_annotated_and_narrowed(self):
+        tools = {tool.name: tool for tool in await server.server.list_tools()}
+        self.assertTrue(tools["uia_wait_for"].annotations.readOnlyHint)
+        for name in ("uia_select", "uia_expand", "uia_collapse", "uia_check", "uia_scroll"):
+            with self.subTest(tool=name):
+                self.assertFalse(tools[name].annotations.readOnlyHint)
+                self.assertTrue(tools[name].annotations.destructiveHint)
+        self.assertEqual(
+            tools["uia_scroll"].inputSchema["properties"]["direction"]["enum"],
+            ["up", "down", "left", "right", "into_view"],
+        )
+        self.assertEqual(
+            tools["uia_scroll"].inputSchema["properties"]["amount"]["enum"],
+            ["small", "large"],
+        )
+        control_type = tools["uia_observe"].inputSchema["properties"]["control_type"]
+        integer_branch = next(
+            branch for branch in control_type["anyOf"] if branch.get("type") == "integer"
+        )
+        self.assertEqual((integer_branch["minimum"], integer_branch["maximum"]), (50000, 60000))
 
     async def test_control_request_forwards_timeout_and_sanitizes_title(self):
         os.environ.pop("ISTAR_SURF_AUTO_APPROVE", None)
@@ -325,3 +446,46 @@ server.main()
             async with server.lifespan(server.server):
                 pass
             browser.close.assert_awaited_once()
+
+
+class RecordingToolTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.directory = tempfile.mkdtemp(prefix="istar-surf-rec-")
+        self.path = os.path.join(self.directory, "actions.jsonl")
+
+    def _write_recording(self):
+        recorder = recording.Recorder(self.path)
+        recorder.record("browser_open", {"url": "https://example.test"})
+        recorder.record("browser_click", {"selector": "#go"}, ok=False, summary="timeout")
+        with open(self.path, "a", encoding="utf-8") as handle:
+            handle.write("not json\n")
+
+    async def test_recording_info_summarizes_steps_skipped_and_actions(self):
+        self._write_recording()
+        info = await server.surf_recording_info(self.path)
+        self.assertEqual(info["path"], self.path)
+        self.assertEqual(info["steps"], 2)
+        self.assertEqual(info["skipped"], 1)
+        self.assertEqual(info["actions"], {"browser_click": 1, "browser_open": 1})
+
+    async def test_recording_replay_dry_echoes_without_side_effects(self):
+        self._write_recording()
+        report = await server.surf_recording_replay_dry(self.path)
+        self.assertTrue(report["ok"])
+        self.assertFalse(report["halted"])
+        self.assertEqual(report["completed"], 2)
+        self.assertEqual(report["skipped"], 1)
+        self.assertEqual(
+            [step["action"] for step in report["steps"]], ["browser_open", "browser_click"]
+        )
+        self.assertEqual(
+            report["steps"][1]["value"],
+            {"action": "browser_click", "args": {"selector": "#go"}},
+        )
+        self.assertTrue(all(step["error"] is None for step in report["steps"]))
+
+    async def test_recording_tools_reject_a_missing_file(self):
+        missing = os.path.join(self.directory, "absent.jsonl")
+        for tool in (server.surf_recording_info, server.surf_recording_replay_dry):
+            with self.subTest(tool=tool.__name__), self.assertRaises(FileNotFoundError):
+                await tool(missing)
