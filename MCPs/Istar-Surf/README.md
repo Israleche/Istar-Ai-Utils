@@ -73,6 +73,9 @@ These are MCP tool names, not shell commands. The client supplies arguments usin
 | `uia_select`, `uia_expand`, `uia_collapse`, `uia_check`, `uia_scroll` | SelectionItem, ExpandCollapse, Toggle-on (never off) and Scroll/ScrollIntoView actions on one matching control.
 | `media_compare_frames`, `media_audio_profile` | Coarse frame-difference signal and descriptive 8 kHz PCM stats for local media. |
 | `surf_recording_info`, `surf_recording_replay_dry` | Summarize a JSONL recording (steps, skipped lines, action histogram) or replay it in dry-run mode with an echoing executor; no side effects. |
+| `surf_task_validate` | Validate a JSON task plan (`tool`, `args`, optional `expect`, `on_fail`, `max_retries`) against the registered tool names without running it; returns `valid`, `errors` and `step_count`. |
+| `surf_task_run_dry` | Validate a task plan and return a per-step preview (`index`, `tool`, `args` with text-bearing values redacted) without executing anything. |
+| `surf_models_list` | List the host-configured model registry (`ISTAR_SURF_MODELS`): count, load errors and each model's id, tier, location, capabilities, context limit and enabled flag; empty when unset. |
 | `surf_vision_ocr`, `surf_vision_find_text` | Recognize text in one local image with an optional OCR engine (`windows` or `tesseract`), or locate a query and return matches with pixel boxes; bounded summaries only, nothing written. |
 | `surf_android_devices`, `surf_android_screenshot`, `surf_android_dump_ui` | List adb devices, capture the screen (returned in memory, or saved as PNG when `path` is given), or dump the foreground UI hierarchy with bounds and rotation. |
 | `surf_android_tap`, `surf_android_swipe`, `surf_android_text`, `surf_android_key` | Inject a tap, swipe, printable ASCII text or key event into one selected device. |
@@ -109,7 +112,7 @@ The server can run in a stricter mode that bounds what it does to the machine. T
 | Mode | Behaviour |
 | --- | --- |
 | `full` | Every tool runs normally (default). |
-| `read-only` | Every tool not annotated `readOnlyHint: true` refuses to run with a clean error: desktop input, focus and indicator, UI Automation actions, browser actions that change the session or page, Android input and app start/stop, and the `control_*` tools that change guard state. Screenshots and captures, `uia_observe`, `uia_wait_for`, browser reads and waits, media/OCR/recording reads, and Android device listing, screenshot and UI dump keep working. |
+| `read-only` | Every tool not annotated `readOnlyHint: true` refuses to run with a clean error: desktop input, focus and indicator, UI Automation actions, browser actions that change the session or page, Android input and app start/stop, and the `control_*` tools that change guard state. Screenshots and captures, `uia_observe`, `uia_wait_for`, browser reads and waits, media/OCR/recording/task/model reads, and Android device listing, screenshot and UI dump keep working. |
 | `dry-run` | The same tools validate their arguments exactly as in `full` mode but do not run. Each returns a preview `{"would_call": "<tool>", "args": {...}}`: text tools return it as a JSON document, `browser_run_batch` returns one element in its list, and object tools return the object. Text-bearing arguments (`text`, `value`, `prompt_text`) are redacted as `<redacted>`. Read-only tools run normally. |
 
 ```powershell

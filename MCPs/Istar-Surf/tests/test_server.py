@@ -228,7 +228,7 @@ server.main()
 
     async def test_tool_schemas_are_narrowed_and_annotated(self):
         tools = {tool.name: tool for tool in await server.server.list_tools()}
-        self.assertEqual(len(tools), 70)
+        self.assertEqual(len(tools), 73)
         self.assertEqual(
             set(tools),
             {
@@ -288,8 +288,11 @@ server.main()
                 "surf_android_swipe",
                 "surf_android_tap",
                 "surf_android_text",
+                "surf_models_list",
                 "surf_recording_info",
                 "surf_recording_replay_dry",
+                "surf_task_run_dry",
+                "surf_task_validate",
                 "surf_vision_find_text",
                 "surf_vision_ocr",
                 "uia_check",
@@ -703,6 +706,130 @@ class RecordingToolTests(unittest.IsolatedAsyncioTestCase):
                 await tool(missing)
 
 
+class TaskAndModelsToolTests(unittest.IsolatedAsyncioTestCase):
+    """surf_task_validate, surf_task_run_dry and surf_models_list."""
+
+    async def test_new_tools_are_read_only_and_narrowed(self):
+        tools = {tool.name: tool for tool in await server.server.list_tools()}
+        for name in ("surf_task_validate", "surf_task_run_dry", "surf_models_list"):
+            with self.subTest(tool=name):
+                self.assertTrue(tools[name].annotations.readOnlyHint)
+                self.assertFalse(tools[name].annotations.openWorldHint)
+        steps = tools["surf_task_validate"].inputSchema["properties"]["steps"]
+        self.assertEqual((steps["minItems"], steps["maxItems"]), (1, 50))
+        step = tools["surf_task_validate"].inputSchema["$defs"]["TaskStepInput"]
+        self.assertEqual(step["required"], ["tool"])
+        self.assertEqual(step["properties"]["on_fail"]["enum"], ["retry", "replan", "stop"])
+        self.assertEqual(step["properties"]["max_retries"]["minimum"], 0)
+        self.assertEqual(tools["surf_models_list"].inputSchema["properties"], {})
+
+    async def test_task_validate_accepts_a_valid_plan(self):
+        result = await server.surf_task_validate(
+            [
+                {"tool": "list_windows"},
+                {"tool": "control_status", "args": {}, "expect": {"server": "IstarSurf"}},
+            ]
+        )
+        self.assertEqual(result, {"valid": True, "errors": [], "step_count": 2})
+
+    async def test_task_validate_reports_an_unknown_tool(self):
+        result = await server.surf_task_validate([{"tool": "delete_everything"}])
+        self.assertFalse(result["valid"])
+        self.assertEqual(result["step_count"], 1)
+        self.assertEqual(len(result["errors"]), 1)
+        self.assertIn("unknown tool", result["errors"][0])
+
+    async def test_task_validate_reports_a_plan_over_the_limit(self):
+        steps = [{"tool": "list_windows", "args": {"n": index}} for index in range(51)]
+        result = await server.surf_task_validate(steps)
+        self.assertFalse(result["valid"])
+        self.assertEqual(result["step_count"], 51)
+        self.assertIn("over the limit of 50", result["errors"][0])
+
+    async def test_task_tools_reject_malformed_steps(self):
+        malformed = (
+            [{"args": {}}],
+            ["not a step"],
+            [{"tool": "list_windows", "extra": 1}],
+        )
+        for steps in malformed:
+            with self.subTest(steps=steps), self.assertRaises(ToolError):
+                await server.surf_task_validate(steps)
+        with self.assertRaises(ToolError):
+            await server.surf_task_run_dry([{"tool": "list_windows", "on_fail": ["retry"]}])
+
+    async def test_task_run_dry_previews_without_executing(self):
+        steps = [
+            {"tool": "desktop_click", "args": {"hwnd": 7, "x": 10, "y": 20}},
+            {
+                "tool": "desktop_type_text",
+                "args": {"hwnd": 7, "text": "hunter2"},
+                "on_fail": "stop",
+                "max_retries": 0,
+            },
+        ]
+        with patch.object(server.task, "TaskRunner") as runner:
+            preview = await server.surf_task_run_dry(steps)
+        runner.assert_not_called()
+        self.assertEqual(
+            preview,
+            [
+                {"index": 0, "tool": "desktop_click", "args": {"hwnd": 7, "x": 10, "y": 20}},
+                {
+                    "index": 1,
+                    "tool": "desktop_type_text",
+                    "args": {"hwnd": 7, "text": "<redacted>"},
+                },
+            ],
+        )
+
+    async def test_task_run_dry_rejects_an_invalid_plan(self):
+        with self.assertRaises(ToolError) as raised:
+            await server.surf_task_run_dry([{"tool": "not_a_tool"}])
+        self.assertIn("unknown tool", str(raised.exception))
+
+    async def test_models_list_is_empty_without_a_registry(self):
+        with patch.dict(os.environ, {"ISTAR_SURF_MODELS": "", "ISTAR_CONTROL_MODELS": ""}):
+            result = await server.surf_models_list()
+        self.assertEqual(result, {"count": 0, "errors": [], "models": []})
+
+    async def test_models_list_serializes_entries_and_errors(self):
+        directory = tempfile.mkdtemp(prefix="istar-surf-models-")
+        path = os.path.join(directory, "models.json")
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(
+                [
+                    {
+                        "id": "local-vision",
+                        "tier": "vision",
+                        "location": "local",
+                        "context_limit": 32768,
+                        "capabilities": ["text", "vision"],
+                    },
+                    {"id": "broken", "tier": "warp"},
+                ],
+                handle,
+            )
+        with patch.dict(os.environ, {"ISTAR_SURF_MODELS": path, "ISTAR_CONTROL_MODELS": ""}):
+            result = await server.surf_models_list()
+        self.assertEqual(result["count"], 1)
+        self.assertEqual(len(result["errors"]), 1)
+        self.assertIn("models[1]", result["errors"][0])
+        self.assertEqual(
+            result["models"],
+            [
+                {
+                    "id": "local-vision",
+                    "tier": "vision",
+                    "location": "local",
+                    "capabilities": ["text", "vision"],
+                    "context_limit": 32768,
+                    "enabled": True,
+                }
+            ],
+        )
+
+
 class IsolationModeTests(unittest.IsolatedAsyncioTestCase):
     """The full/read-only/dry-run modes and their call-time gate."""
 
@@ -919,5 +1046,5 @@ class PluginWiringTests(unittest.IsolatedAsyncioTestCase):
         registry = server._register_plugin_tools()
         self.assertEqual(registry.errors, [])
         tools = await server.server.list_tools()
-        self.assertEqual(len(tools), 70)
+        self.assertEqual(len(tools), 73)
         self.assertEqual(set(registry.tools()), {tool.name for tool in tools})

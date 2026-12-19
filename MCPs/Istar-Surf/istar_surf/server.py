@@ -11,13 +11,14 @@ import sys
 import tempfile
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated, Literal, TypedDict, get_origin
+from typing import Annotated, Any, Literal, NotRequired, TypedDict, get_origin
 
 from mcp.server.fastmcp import FastMCP, Image
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
+from . import task
 from .android import AndroidDevice, AndroidError
 from .bridge import CONTROL_RE, BridgeError, publish, read_status
 from .browser import BrowserSession
@@ -32,6 +33,7 @@ from .media import (
     extract_frame,
     probe_media,
 )
+from .models import load_registry
 from .plugins import PluginRegistry, load_plugins
 from .recording import load_records, replay
 from .uia import (
@@ -203,6 +205,57 @@ PackageOrActivity = Annotated[
 AndroidPackage = Annotated[
     str,
     Field(min_length=1, max_length=255, description="Dotted Android package name."),
+]
+
+
+class TaskStepInput(TypedDict):
+    """One planned tool call: the JSON subset of istar_surf.task.Step.
+
+    ``expect`` is limited to its data forms (a string or a mapping); a callable
+    matcher cannot arrive over MCP.
+    """
+
+    tool: Annotated[
+        str, Field(min_length=1, max_length=128, description="Registered IstarSurf tool name.")
+    ]
+    args: NotRequired[
+        Annotated[dict[str, Any], Field(description="Arguments passed to the tool call.")]
+    ]
+    expect: NotRequired[
+        Annotated[
+            str | dict[str, Any],
+            Field(
+                description=(
+                    "Acceptance check: a substring of the result, or a mapping the "
+                    "result must contain."
+                )
+            ),
+        ]
+    ]
+    on_fail: NotRequired[
+        Annotated[
+            Literal["retry", "replan", "stop"],
+            Field(description="Failure route: retry, replan or stop (default retry)."),
+        ]
+    ]
+    max_retries: NotRequired[
+        Annotated[
+            int, Field(ge=0, description="Extra attempts after a retryable failure (default 1).")
+        ]
+    ]
+
+
+TaskSteps = Annotated[
+    list[TaskStepInput],
+    Field(
+        min_length=1,
+        max_length=task.DEFAULT_MAX_STEPS,
+        description=(
+            "1-50 planned steps as JSON objects {'tool': <registered tool>, "
+            "'args': {...}} with optional 'expect', 'on_fail' (retry|replan|stop) "
+            "and 'max_retries'; checked against the registered tool names."
+        ),
+    ),
 ]
 
 # Behavioural hints for clients (the MCP spec treats them as hints, never as
@@ -1664,6 +1717,110 @@ async def surf_recording_replay_dry(path: RecordingPath) -> dict:
     best-effort and cannot recover a redacted secret.
     """
     return await asyncio.to_thread(_replay_dry, path)
+
+
+_TASK_STEP_KEYS = frozenset({"tool", "args", "expect", "on_fail", "max_retries"})
+
+
+def _registered_tool_names() -> set[str]:
+    """Every tool name registered on the server, plugin tools included."""
+    return {tool.name for tool in server._tool_manager.list_tools()}
+
+
+def _task_plan(steps: list[dict]) -> list[task.Step]:
+    """Convert JSON step objects into Steps; structural problems are ToolErrors.
+
+    Semantic problems (unknown tool, duplicates, plan size, bad on_fail,
+    max_retries or expect) stay with task.validate_plan so callers get its
+    exact messages.
+    """
+    plan: list[task.Step] = []
+    for index, entry in enumerate(steps):
+        if not isinstance(entry, dict):
+            raise ToolError(f"step {index} must be a JSON object")
+        unknown = sorted(set(entry) - _TASK_STEP_KEYS)
+        if unknown:
+            raise ToolError(f"step {index} has unknown field(s): {', '.join(unknown)}")
+        tool = entry.get("tool")
+        if not isinstance(tool, str) or not tool.strip():
+            raise ToolError(f"step {index} needs a non-empty tool name")
+        on_fail = entry.get("on_fail", "retry")
+        if not isinstance(on_fail, str):
+            raise ToolError(f"step {index} on_fail must be a string")
+        plan.append(
+            task.Step(
+                tool=tool,
+                args=entry.get("args", {}),
+                expect=entry.get("expect"),
+                on_fail=on_fail,
+                max_retries=entry.get("max_retries", 1),
+            )
+        )
+    return plan
+
+
+@server.tool(annotations=_READ_ONLY)
+async def surf_task_validate(steps: TaskSteps) -> dict:
+    """Validate a task plan against the registered tool names without running it.
+
+    Each step is checked for a registered tool, dict args, a valid on_fail
+    route and retry count, a supported expect value, the plan size limit and
+    duplicates. Validation stops at the first error, returned in errors;
+    valid is true only when the plan is accepted. Nothing is executed.
+    """
+    try:
+        plan = _task_plan(steps)
+        task.validate_plan(plan, known_tools=_registered_tool_names())
+    except task.PlanError as error:
+        return {"valid": False, "errors": [str(error)], "step_count": len(steps)}
+    return {"valid": True, "errors": [], "step_count": len(steps)}
+
+
+@server.tool(annotations=_READ_ONLY)
+async def surf_task_run_dry(steps: TaskSteps) -> list[dict]:
+    """Validate a task plan and preview each step without executing anything.
+
+    No task runner is created and no desktop, browser or Android call is
+    dispatched: the result is one {index, tool, args} object per step, with
+    text-bearing arguments redacted exactly like the dry-run isolation mode.
+    An invalid plan is a ToolError carrying the plan error.
+    """
+    plan = _task_plan(steps)
+    try:
+        validated = task.validate_plan(plan, known_tools=_registered_tool_names())
+    except task.PlanError as error:
+        raise ToolError(f"invalid plan: {error}") from None
+    return [
+        {"index": index, "tool": step.tool, "args": _redact(step.args)}
+        for index, step in enumerate(validated)
+    ]
+
+
+@server.tool(annotations=_READ_ONLY)
+async def surf_models_list() -> dict:
+    """List the host-configured model registry: count, load errors and models.
+
+    The registry is read from ISTAR_SURF_MODELS (legacy ISTAR_CONTROL_MODELS)
+    pointing at a local JSON file; with no variable set it is empty. Loading
+    never raises for bad entries: valid models are kept and every problem is
+    reported in errors. Model IDs are host configuration, not a fixed list.
+    """
+    registry = await asyncio.to_thread(load_registry)
+    return {
+        "count": len(registry),
+        "errors": list(registry.errors),
+        "models": [
+            {
+                "id": spec.id,
+                "tier": spec.tier.value,
+                "location": spec.location.value,
+                "capabilities": sorted(spec.capabilities),
+                "context_limit": spec.context_limit,
+                "enabled": spec.enabled,
+            }
+            for spec in registry
+        ],
+    }
 
 
 # ocr/find_text summaries are bounded here so one screenshot cannot flood the
