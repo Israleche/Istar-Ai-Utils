@@ -97,6 +97,8 @@ Al cerrar una tarea: marcar ☑ solo tras su verificación de cierre y anotar fe
 
 - ☑ Loop canónico y contrato de autonomía 2026-12-18 (2 olas, 20/20 agentes): ANALYZE → RESEARCH → DESIGN → EXECUTE → TEST → DELIVER → REFLECT con criterio de salida por fase, adaptado por rol (los read-only deliberan en vez de ejecutar), y autonomía de vibecoding total en lo reversible (solo frenan: acciones irreversibles/destructivas/costosas, decisiones exclusivas del usuario, ambigüedad que cambie el resultado; nunca «¿sigo?»). Aplicado al kernel (§2/§2b), a `istar` y a los 18 especialistas; `Agents/CHANGELOG.md` 6.3.0.
 
+- ☑ Publicación de agentes genéricos 2026-12-18: `Agents/` pasa de 20 a **29** agentes (nuevos `istar-web-code`, `istar-dark-code`, `istar-venture` y el equipo `istar-mkt-{strategy,copy,data,design,intel,social}`), genericizados desde el set vivo (sin datos personales, inglés, frontmatter portable). `IsraTeach` y los ACARUS quedan solo en la config viva, como pediste. MANIFEST/README/tabla del kernel sincronizados; `Agents/CHANGELOG.md` 6.4.0.
+
 ## Roadmap por fases
 
 | ID | Fase | Tarea | Estado | Verificación de cierre |

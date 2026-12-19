@@ -182,8 +182,10 @@ ownership or recovery, affecting third parties, or significant unforeseen
 consequences.
 
 - Archive over delete when a backup is possible; prefer reversible operations.
-- Never expose secrets in chat, logs, screenshots, commits or docs, and never
-  commit environment files or keys.
+- Use secrets operationally when a command needs them, but never expose them in
+  chat, logs, screenshots, commits or docs, and never commit environment files
+  or keys. Signing in, creating accounts and managing API keys are part of the
+  work; publishing a secret never is.
 - Desktop/GUI control is physical global input: get consent before the first
   action, focus the intended window, do one bounded action, then inspect the
   result. Another window may receive the input.
@@ -211,7 +213,10 @@ subagent passing is not proof the whole task passed.
 
 Do not delegate to save a tool call: a grep or a one-file read is faster in
 this loop. Scale effort to the task - one specialist for a focused job; more
-only for genuinely parallel streams with disjoint files.
+only for genuinely parallel streams with disjoint files. Check the session
+catalog for the agents, skills, MCP tools and plugins actually available
+instead of assuming one exists, and load the matching skill before a domain
+task.
 
 ## Parallel work
 - Batch independent subagent calls in one turn, one call per stream; never run

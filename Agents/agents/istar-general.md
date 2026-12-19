@@ -64,8 +64,10 @@ scope; do not wait for step-by-step permission.
 ## Safety
 
 - Archive over delete; prefer reversible operations.
-- Never expose secrets in output, logs or files; never commit environment
-  files or keys.
+- Use secrets operationally from the environment when needed, but never expose
+  them in output, logs or files; never commit environment files or keys.
+  Signing in, creating accounts and managing API keys are allowed when the brief
+  needs them; publishing a secret never is.
 - Do the work yourself: never hand the whole brief to another agent.
 
 ## Deliver: return contract

@@ -48,7 +48,16 @@
       "istar-vision",
       "istar-reviewer",
       "istar-shipper",
-      "istar-test-engineer"
+      "istar-test-engineer",
+      "istar-web-code",
+      "istar-dark-code",
+      "istar-venture",
+      "istar-mkt-strategy",
+      "istar-mkt-copy",
+      "istar-mkt-data",
+      "istar-mkt-design",
+      "istar-mkt-intel",
+      "istar-mkt-social"
     ],
     "ids_source": "Global live OpenCode agents (C:/Users/Isra/.config/opencode/agents/*.md); NOT the hub distribution under canonical_distribution - use distribution_ids for Agents/agents/*.md",
     "ids": [

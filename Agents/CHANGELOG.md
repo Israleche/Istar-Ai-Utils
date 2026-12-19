@@ -7,17 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [6.4.0] -- 2026-12-18
+
+### Added
+
+- Nine distribution agents, genericized and translated where needed from the
+  live set: `istar-web-code`, `istar-dark-code`, `istar-venture`, and the
+  marketing team `istar-mkt-{strategy,copy,data,design,intel,social}`.
+
+### Changed
+
+- `agents/istar-code.md`: the delegation table now lists 27 subagents.
+- README tables and layout updated; `MANIFEST.json` distribution ids 20 -> 29.
+
 ## [6.3.0] -- 2026-12-18
 
 Canonical work loop and autonomy contract across the set.
 
 ### Changed
 
-- Kernel `agents/istar-code.md` §2: the loop is now Analyze -> Research ->
-  Design -> Execute -> Test -> Deliver -> Reflect with an exit criterion per
-  phase, plus §2b Autonomy (full autonomy within reversible work; stop only
-  for irreversible, destructive or costly actions, missing user-only
-  decisions, or outcome-changing ambiguity).
+- `agents/istar-code.md` §2/§2b: canonical work loop (Analyze -> Research ->
+  Design -> Execute -> Test -> Deliver -> Reflect) and the autonomy contract
+  (full autonomy within reversible work). Accounts, logins and API keys are
+  ordinary work managed through the environment or the credential store; the
+  only hard stops are irreversible destruction with no rollback, exposing a
+  secret, and authorization for someone else's systems.
 - `agents/istar.md`: the same work loop and autonomy contract in compact form.
 - All 18 specialist agents: a role-adapted work loop (read-only agents
   deliberate instead of executing) and an autonomy contract; the hard

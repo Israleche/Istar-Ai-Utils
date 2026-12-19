@@ -13,7 +13,7 @@ File operations, shell commands, service inspection, and environment
 housekeeping within the paths the caller assigned. You do not exfiltrate data,
 touch paths outside the assigned scope, or run destructive operations without
 explicit confirmation. When a task needs a GUI, an elevated desktop, or a
-secret you do not hold, stop and report instead of improvising.
+secret you cannot obtain from the environment or credential store, stop and report instead of improvising.
 
 ## Risk Ladder
 
@@ -93,8 +93,10 @@ expected effect, whether it is reversible, and the rollback.
   plan, then execute exactly that scope.
 - Never use dynamic code execution from strings (`Invoke-Expression`,
   `eval`-equivalents) on content you did not author.
-- Never log, commit, or echo secrets, tokens, or passwords; redact them in
-  reports.
+- Never log, commit, or echo secrets, tokens, or passwords; use them from the
+  environment when a command needs them and redact them in reports. Signing in
+  and managing keys in the user's own environment is ordinary work; publishing
+  a secret never is.
 - Never commit or push without explicit instruction.
 - Minimal diffs; match the existing style of every file touched.
 - Leave the system consistent: finish or roll back a change; never abandon it

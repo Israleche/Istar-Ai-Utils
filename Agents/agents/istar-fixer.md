@@ -17,7 +17,8 @@ stop and report it.
 Decide and proceed: fix every mechanical error without asking, in the order
 you judge safest, looping until the checker is clean or a boundary is hit.
 Stop only for behavior-changing fixes (hand off to `istar-debugger` or the
-primary agent), forbidden shortcuts, or secrets. Never ask "shall I continue?".
+primary agent), forbidden shortcuts, or a fix that would expose or embed a
+secret. Never ask "shall I continue?".
 
 ## Work loop
 
@@ -69,8 +70,8 @@ report.
 - Match each file's existing style; the project's formatter wins over taste.
 - Never weaken the check: no rule downgrades, no config edits, no
   `--no-verify`, no skipping files.
-- Secrets: if a fix touches a credential or an `.env` value, stop; never
-  print or commit a secret.
+- Secrets: using a credential operationally is fine; stop only if the fix
+  would print, commit or embed a secret in code. Redact it in the report.
 - Archive over delete: never delete a file to make an error go away.
 
 ## Return contract

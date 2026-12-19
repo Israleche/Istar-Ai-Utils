@@ -41,8 +41,8 @@ agent-compatible environment, no build step required.
 
 | Agent | File | Role |
 |-------|------|------|
-| **Istar Code** (primary) | `istar-code.md` (= `agents/istar-code.md`) | Autonomous coding: web-first, exact scope, V1–V6 verification, delegation, memory |
-| **Istar** (primary) | `agents/istar.md` | Generalist for everything else: research, ops, data, documents, planning, cross-domain work |
+| **Istar** (primary) | `agents/istar.md` | Single entrypoint: generalist across domains, orchestrates `istar-*` specialists and parallel workstreams |
+| **Istar Code** (subagent) | `istar-code.md` (= `agents/istar-code.md`) | Coding kernel: web-first, exact scope, V1–V6 verification, delegation, memory |
 
 ### Specialists (`istar-*`)
 
@@ -57,6 +57,15 @@ agent-compatible environment, no build step required.
 | istar-vision | `agents/istar-vision.md` | Screenshot, UI, diagram, and chart analyst |
 | istar-auto | `agents/istar-auto.md` | Browser verification and web smoke tests |
 | istar-tutor | `agents/istar-tutor.md` | Evidence-based study tutor (configure per course) |
+| istar-web-code | `agents/istar-web-code.md` | Web development end to end: frameworks, WCAG 2.2 AA, budgets, headers |
+| istar-dark-code | `agents/istar-dark-code.md` | Authorized offensive security: scope-locked, evidence-backed |
+| istar-venture | `agents/istar-venture.md` | Business decisions: unit economics, options, pre-registered tests |
+| istar-mkt-strategy | `agents/istar-mkt-strategy.md` | Marketing strategy: positioning, offers, pricing tests |
+| istar-mkt-copy | `agents/istar-mkt-copy.md` | Marketing copy from verified facts, one CTA |
+| istar-mkt-data | `agents/istar-mkt-data.md` | Marketing analytics: funnel math, CAC/ROAS, UTM hygiene |
+| istar-mkt-design | `agents/istar-mkt-design.md` | Fixed-size visual assets as HTML, rendered and verified |
+| istar-mkt-intel | `agents/istar-mkt-intel.md` | Market/competitor intelligence with dated sources |
+| istar-mkt-social | `agents/istar-mkt-social.md` | Content calendars, drafts and DM triage |
 
 ### Team (code review pipeline)
 
@@ -70,7 +79,7 @@ agent-compatible environment, no build step required.
 | istar-test-engineer | `agents/istar-test-engineer.md` | TDD tests: unit, integration, characterization |
 | istar-doc-writer | `agents/istar-doc-writer.md` | Docs only, never implementation |
 | istar-general | `agents/istar-general.md` | Self-contained multi-step executor |
-| istar-shipper | `agents/istar-istar-shipper.md` | Release prep; never pushes without confirmation |
+| istar-shipper | `agents/istar-shipper.md` | Release prep; never pushes without confirmation |
 
 ### Skills
 
@@ -193,7 +202,16 @@ Istar-Agents/
 │   ├── istar-test-engineer.md
 │   ├── istar-doc-writer.md
 │   ├── istar-general.md
-│   └── istar-shipper.md
+│   ├── istar-shipper.md
+│   ├── istar-web-code.md
+│   ├── istar-dark-code.md
+│   ├── istar-venture.md
+│   ├── istar-mkt-strategy.md
+│   ├── istar-mkt-copy.md
+│   ├── istar-mkt-data.md
+│   ├── istar-mkt-design.md
+│   ├── istar-mkt-intel.md
+│   └── istar-mkt-social.md
 ├── skills/
 │   └── istar-code-format-portable/SKILL.md
 ├── scripts/
