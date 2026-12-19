@@ -4,7 +4,7 @@ Local stdio MCP server for explicitly targeted Windows desktop input and window 
 
 ## Install
 
-Prerequisites: Windows, Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/). From `S:\Proyectos\Istar-Ai-Utils\MCPs\Istar-Control` in PowerShell:
+Prerequisites: Windows, Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/). From `S:\Proyectos\Istar AI Utils\MCPs\Istar-Control` in PowerShell:
 
 ```powershell
 uv sync --extra test --extra wgc
@@ -15,7 +15,7 @@ uv run playwright install chromium
 
 ## OpenCode configuration
 
-The project root is `S:\Proyectos\Istar-Ai-Utils`. Its `opencode.json` registers `istar-control` under the OpenCode V2 `mcp.servers` configuration, using the Python313 `uv.exe` executable (`uv run` resolves this project's virtual environment) and `MCPs/Istar-Control` as its absolute working directory. The paths are absolute and must be changed if the project moves. This is project configuration, not a global installation. OpenCode discovers it when working in the project scope; verify the connection in your OpenCode session. See [V2 MCP configuration](https://opencode.ai/v2/docs/mcp-servers/) and [V1 migration](https://opencode.ai/v2/docs/migrate-v1).
+The project root is `S:\Proyectos\Istar AI Utils`. Its `opencode.json` registers `istar-control` under the OpenCode V2 `mcp.servers` configuration, using the Python313 `uv.exe` executable (`uv run` resolves this project's virtual environment) and `MCPs/Istar-Control` as its absolute working directory. The paths are absolute and must be changed if the project moves. This is project configuration, not a global installation. OpenCode discovers it when working in the project scope; verify the connection in your OpenCode session. See [V2 MCP configuration](https://opencode.ai/v2/docs/mcp-servers/) and [V1 migration](https://opencode.ai/v2/docs/migrate-v1).
 
 The MCP server is not an OpenCode Desktop GUI plugin. The separate [GUI plugin API](https://opencode.ai/v2/docs/build/plugins/gui) is experimental. The project ships an optional companion plugin at `Plugins/istar-control-panel` that publishes the server's activity status to OpenCode; it is an observer only. Desktop input attempts display a best-effort, non-activating indicator with an action and HWND. It can be obscured and is not an authorization control; `COMPLETED` means the call ended, not that the application responded.
 
@@ -26,7 +26,7 @@ Every desktop or browser action publishes a small status file: `ISTAR_CONTROL_ST
 The companion plugin reads that file and exposes it read-only over plugin RPC as `istar-control.status`. It cannot inject input, approve an action or stop the server. The RPC is registered per location, so an HTTP caller must pass the location:
 
 ```powershell
-opencode api post '/api/rpc/istar-control/status?location[directory]=S:\Proyectos\Istar-Ai-Utils' --data '{"input":{}}'
+opencode api post '/api/rpc/istar-control/status?location[directory]=S:\Proyectos\Istar AI Utils' --data '{"input":{}}'
 ```
 
 The status file is a local hint, not an authorization channel: any local process can write it, and a stale file is reported as idle.
@@ -58,7 +58,7 @@ These are MCP tool names, not shell commands. The client supplies arguments usin
 | `browser_close` | Close the browser and discard its context. |
 | `inspect_media` | Return local audio/video duration and stream metadata via ffprobe. |
 | `media_frame`, `media_audio_statistics` | Extract an in-memory frame or measure bounded peak, RMS and quiet-sample fraction with ffmpeg. |
-| `control_request` | Ask a human to approve desktop control of one window via a local dialog; issues a short-lived grant with capabilities (`focus`, `capture`, `input`).
+| `control_request` | Ask a human to approve desktop control of one window via a local dialog; issues a short-lived grant with capabilities (`focus`, `capture`, `input`) and an optional answer timeout.
 | `control_revoke`, `control_stop`, `control_resume` | Revoke one/all grants; emergency stop that blocks every desktop action; clear the stop.
 | `control_status` | Published activity state, grants, stop flag, budget and audit path.
 | `uia_observe` | Bounded UI Automation element metadata (limit 1–500); password controls omitted.
@@ -69,7 +69,7 @@ The server also exposes the resource `istar-control://guide` and the prompt `com
 
 ## Usage and safety
 
-Every desktop action requires an active **grant** for the target window. Consent is a local Windows dialog raised by `control_request`; only an explicit Yes creates a short-lived grant (default 5 minutes, scope: that HWND + the process it had at grant time, with `focus`, `capture`, `input` capabilities). `control_status` lists active grants, the stop flag and the budget used. `control_stop` revokes every grant and blocks all desktop actions; `control_resume` clears the stop flag but does not restore old grants.
+Every desktop action requires an active **grant** for the target window. Consent is a local Windows dialog raised by `control_request`; only an explicit Yes creates a short-lived grant (default 5 minutes, scope: that HWND + the process it had at grant time, with `focus`, `capture`, `input` capabilities). `control_request` accepts an optional `timeout_seconds`: when it elapses the request is denied (the dialog may stay on screen and its later answer is ignored). `control_status` lists active grants, the stop flag and the budget used. `control_stop` revokes every grant and blocks all desktop actions; `control_resume` clears the stop flag but does not restore old grants.
 
 Grants expire on TTL, on process change, on window invalidation and on an explicit stop; the session budget (default 300 actions) and per-minute budget (default 60) also apply. Audit events are written to `$ISTAR_CONTROL_DATA_DIR/audit.jsonl` (default `%LOCALAPPDATA%\opencode\istar-control\audit.jsonl`) with rotation; typed text, screenshots and credentials are never audited. Set `ISTAR_CONTROL_DATA_DIR` to relocate it.
 
@@ -99,10 +99,11 @@ Game input and screenshots are real-time, subject to latency, focus changes, ren
 
 ## Tests
 
-After installation, from `S:\Proyectos\Istar-Ai-Utils\MCPs\Istar-Control`:
+After installation, from `S:\Proyectos\Istar AI Utils\MCPs\Istar-Control`:
 
 ```powershell
 uv run python -m compileall -q istar_control
+uvx ruff check .
 uv run --extra test --extra wgc python -m pytest
 ```
 

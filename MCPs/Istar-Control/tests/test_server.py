@@ -213,6 +213,98 @@ server.main()
         self.assertFalse(predicate(123))
         self.assertFalse(passed(123))
 
+    def test_safe_text_strips_controls_and_bounds(self):
+        self.assertEqual(server._safe_text("  a\x1b[31m b\u202e c  "), "a[31m b c")
+        self.assertIsNone(server._safe_text(None))
+        self.assertIsNone(server._safe_text(" \x00\x1b\u2066 "))
+        self.assertEqual(len(server._safe_text("x" * 500)), 200)
+        self.assertEqual(len(server._safe_text("x" * 500, limit=10)), 10)
+
+    async def test_tool_schemas_are_narrowed_and_annotated(self):
+        tools = {tool.name: tool for tool in await server.server.list_tools()}
+        self.assertEqual(len(tools), 38)
+        for name, tool in tools.items():
+            with self.subTest(tool=name):
+                self.assertIsNotNone(tool.annotations)
+        self.assertTrue(tools["list_windows"].annotations.readOnlyHint)
+        self.assertTrue(tools["media_frame"].annotations.readOnlyHint)
+        self.assertFalse(tools["desktop_type_text"].annotations.readOnlyHint)
+        self.assertTrue(tools["browser_open"].annotations.openWorldHint)
+        self.assertFalse(tools["control_request"].annotations.idempotentHint)
+        request = tools["control_request"].inputSchema["properties"]
+        self.assertEqual(request["capabilities"]["items"]["enum"], ["focus", "capture", "input"])
+        self.assertEqual(request["capabilities"]["minItems"], 1)
+        self.assertEqual(request["ttl_seconds"]["maximum"], 3600)
+        self.assertIsNone(request["timeout_seconds"]["default"])
+        self.assertEqual(
+            tools["desktop_click"].inputSchema["properties"]["button"]["enum"],
+            ["left", "right", "middle"],
+        )
+        self.assertEqual(
+            tools["browser_snapshot"].inputSchema["properties"]["max_chars"]["maximum"],
+            20000,
+        )
+        self.assertIsNotNone(tools["list_windows"].outputSchema)
+        self.assertIn("grants", tools["control_status"].outputSchema["properties"])
+
+    async def test_control_request_forwards_timeout_and_sanitizes_title(self):
+        os.environ.pop("ISTAR_CONTROL_AUTO_APPROVE", None)
+        guard_module.reset_guard()
+        seen = {}
+
+        def fake_ask(self, exe, title, pid, caps, timeout):
+            seen["timeout"] = timeout
+            return False, "timeout"
+
+        with (
+            patch.object(guard_module.Guard, "_ask", fake_ask),
+            patch.object(server, "_target_title", return_value="win\x1b\u202e title"),
+            patch.object(server, "_publish_status") as published,
+        ):
+            result = await server.control_request(
+                hwnd=42, capabilities=["input"], timeout_seconds=5
+            )
+        self.assertFalse(result["approved"])
+        self.assertEqual(result["reason"], "timeout")
+        self.assertEqual(seen["timeout"], 5.0)
+        self.assertEqual(result["title"], "win title")
+        self.assertEqual(published.call_count, 2)
+
+    async def test_control_revoke_validates_hwnd(self):
+        for hwnd in (True, 0, -1):
+            with self.subTest(hwnd=hwnd), self.assertRaises(ValueError):
+                await server.control_revoke(hwnd)
+        self.assertEqual(await server.control_revoke(7), {"revoked": 7})
+        self.assertEqual(await server.control_revoke(), {"revoked": "all"})
+
+    async def test_control_status_sanitizes_grant_titles(self):
+        guard = guard_module.get_guard()
+        guard._grants[42] = guard_module.Grant(
+            hwnd=42,
+            capabilities=frozenset({"input"}),
+            pid=1,
+            title="evil\x1b[31m\u202e title",
+            created_at=0,
+            expires_at=10**12,
+        )
+        with patch.object(server, "read_status", return_value={"state": "idle"}):
+            status = await server.control_status()
+        self.assertEqual(status["grants"][0]["title"], "evil[31m title")
+
+    async def test_list_windows_sanitizes_titles(self):
+        from istar_control.desktop import Window
+
+        desktop = MagicMock()
+        desktop.list_windows.return_value = [Window(1, "a\x1b b\u202e")]
+        with patch.object(server, "Desktop", return_value=desktop):
+            windows = await server.list_windows()
+        self.assertEqual(windows, [{"hwnd": 1, "title": "a b"}])
+
+    async def test_indicator_seconds_are_bounded(self):
+        for seconds in (0, -1, 61):
+            with self.subTest(seconds=seconds), self.assertRaises(ValueError):
+                await server.desktop_show_indicator(seconds)
+
     async def test_screenshots_and_shutdown(self):
         desktop = MagicMock()
         desktop.screenshot.return_value = PILImage.new("RGB", (1, 1))

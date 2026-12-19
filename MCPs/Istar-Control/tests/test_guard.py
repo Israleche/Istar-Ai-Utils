@@ -206,6 +206,75 @@ def test_capabilities_are_validated(monkeypatch):
         g.request(123, "input", ttl_seconds=99999)
 
 
+def test_consent_timeout_is_validated(monkeypatch):
+    fake_window(monkeypatch)
+    g = auto_guard()
+    for timeout in (0, -1, 3601, float("nan"), float("inf"), "soon", True):
+        with pytest.raises(ValueError):
+            g.request(123, ["input"], timeout=timeout)
+    assert g._grants == {}
+    # None (wait indefinitely) and a bounded positive number are accepted.
+    g.request(123, ["input"], timeout=None)
+    g.request(123, ["input"], timeout=30)
+
+
+def test_unanswered_consent_timeout_denies_without_grant(monkeypatch):
+    fake_window(monkeypatch)
+    g = make_guard()
+    seen = {}
+
+    def fake_ask(self, exe, title, pid, caps, timeout):
+        seen["timeout"] = timeout
+        return False, "timeout"
+
+    monkeypatch.setattr(guard.Guard, "_ask", fake_ask)
+    result = g.request(123, ["input"], timeout=5)
+    assert result == {"approved": False, "reason": "timeout", "hwnd": 123}
+    assert seen["timeout"] == 5.0
+    assert g._grants == {}
+
+
+def test_hwnd_must_be_a_positive_integer(monkeypatch):
+    fake_window(monkeypatch)
+    g = auto_guard()
+    for hwnd in (True, 0, -1, "123", 1.5):
+        with pytest.raises(ValueError):
+            g.request(hwnd, ["input"])
+        with pytest.raises(ValueError):
+            g.check(hwnd, "input")
+        with pytest.raises(ValueError):
+            g.revoke(hwnd)
+
+
+def test_ask_returns_the_dialog_answer(monkeypatch):
+    class FakeUser32:
+        def MessageBoxW(self, *args):
+            return 6  # IDYES
+
+    monkeypatch.setattr(guard.ctypes, "WinDLL", lambda name, **kw: FakeUser32())
+    assert make_guard()._ask("game.exe", "title", 1, ["input"], 5) == (True, "dialog")
+
+
+def test_ask_times_out_when_dialog_is_unanswered(monkeypatch):
+    release = threading.Event()
+
+    class FakeUser32:
+        def MessageBoxW(self, *args):
+            release.wait(5)
+            return 6  # late answer, after the caller already gave up
+
+    monkeypatch.setattr(guard.ctypes, "WinDLL", lambda name, **kw: FakeUser32())
+    started = time.monotonic()
+    try:
+        assert make_guard()._ask("game.exe", "title", 1, ["input"], 0.1) == (
+            False,
+            "timeout",
+        )
+        assert time.monotonic() - started < 2
+    finally:
+        release.set()
+
+
 def test_audit_records_without_typed_text(monkeypatch):
     fake_window(monkeypatch)
     g = auto_guard()

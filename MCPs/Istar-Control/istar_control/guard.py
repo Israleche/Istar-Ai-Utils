@@ -191,8 +191,10 @@ class Guard:
             self.audit("consent", hwnd, "denied", reason="stopped")
             return {"approved": False, "reason": "stopped", "hwnd": hwnd}
 
+        hwnd = self._valid_hwnd(hwnd)
         caps = self._normalize_capabilities(capabilities)
         ttl = self._normalize_ttl(ttl_seconds)
+        timeout = self._normalize_timeout(timeout)
         pid, title, exe = self._window_identity(hwnd)
 
         if self._auto_approve:
@@ -231,6 +233,12 @@ class Guard:
             "expires_at": now + ttl,
         }
 
+    @staticmethod
+    def _valid_hwnd(hwnd):
+        if type(hwnd) is not int or hwnd <= 0:
+            raise ValueError("hwnd must be a positive integer")
+        return hwnd
+
     def _normalize_capabilities(self, capabilities):
         if isinstance(capabilities, str):
             capabilities = [capabilities]
@@ -257,6 +265,19 @@ class Guard:
         if not math.isfinite(ttl) or not 1 <= ttl <= MAX_TTL_SECONDS:
             raise ValueError(f"ttl_seconds must be between 1 and {MAX_TTL_SECONDS}")
         return int(ttl)
+
+    def _normalize_timeout(self, timeout):
+        if timeout is None:
+            return None
+        if isinstance(timeout, bool):
+            raise ValueError("timeout must be a number of seconds or None")
+        try:
+            value = float(timeout)
+        except (TypeError, ValueError):
+            raise ValueError("timeout must be a number of seconds or None") from None
+        if not math.isfinite(value) or not 0 < value <= MAX_TTL_SECONDS:
+            raise ValueError(f"timeout must be between 0 and {MAX_TTL_SECONDS} seconds, or None")
+        return value
 
     def _ask(self, exe, title, pid, caps, timeout):
         if sys.platform != "win32":
@@ -294,18 +315,19 @@ class Guard:
         """Raise GuardError unless the action is currently allowed."""
         if capability not in CAPABILITIES:
             raise ValueError(f"unsupported capability: {capability}")
+        hwnd = self._valid_hwnd(hwnd)
         with self._lock:
             if self._stopped:
                 raise GuardError("Istar-Control is stopped; call control_resume to continue")
             self._enforce_budget()
-            grant = self._grants.get(int(hwnd)) if isinstance(hwnd, int) else None
+            grant = self._grants.get(hwnd)
             if grant is None:
                 if not self._auto_approve:
                     raise GuardError(f"no grant for window {hwnd}; call control_request first")
-                pid, title, exe = self._window_identity(int(hwnd))
+                pid, title, exe = self._window_identity(hwnd)
                 now = time.time()
                 grant = Grant(
-                    hwnd=int(hwnd),
+                    hwnd=hwnd,
                     capabilities=frozenset(CAPABILITIES),
                     pid=pid,
                     title=title,
@@ -398,9 +420,10 @@ class Guard:
             return capability is None or capability in grant.capabilities
 
     def revoke(self, hwnd: int) -> None:
+        hwnd = self._valid_hwnd(hwnd)
         with self._lock:
-            self._grants.pop(int(hwnd), None)
-        self.audit("consent", int(hwnd), "revoked")
+            self._grants.pop(hwnd, None)
+        self.audit("consent", hwnd, "revoked")
 
     def revoke_all(self) -> None:
         with self._lock:
