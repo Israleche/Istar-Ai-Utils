@@ -1,6 +1,6 @@
 ---
 name: system-admin
-description: "Administer Windows or Linux systems and maintain the machine: services, scheduled tasks, registry, firewall, users, backups, temporary files, startup items, and disk usage. Use for system configuration or maintenance."
+description: "Administer Windows or Linux systems and maintain the machine: services, scheduled tasks, registry, firewall, users, backups, temporary files, startup items, and disk usage. Use for system configuration or maintenance. Not for authoring a script (→shell) or operating a native GUI (→computer-use)."
 ---
 
 # System administration
@@ -28,7 +28,7 @@ Inspect before changing, change one thing at a time, and verify the resulting st
 - Ask before deleting data, disabling a service, or changing permissions.
 - Never run `Format-Volume`, `Clear-Disk`, `Initialize-Disk`, or `Remove-Partition` without explicit approval.
 - Do not edit the registry without a backup and a targeted key.
-- Use absolute paths; never `Invoke-Expression` with external input.
+- Global path/security rules (absolute paths, no `Invoke-Expression` on external input): follow the global agent rules (AGENTS.md §6, §8).
 - Keep logs of what changed.
 - Maintenance must not remove files outside the intended cache or temp scope.
 

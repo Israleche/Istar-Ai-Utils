@@ -5,7 +5,7 @@ description: 'Android modding lab: root (Magisk, KernelSU/Next, APatch), bootloa
 
 # Android Modding (Istardroid)
 
-Laboratorio en el repo sibling Istardroid, localizado con la variable de entorno `ISTARDROID_DIR`. Toolkit instalado y verificado 2026-10-25.
+Laboratorio en el repo sibling Istardroid, localizado con la variable de entorno `ISTARDROID_DIR`. Toolkit instalado — reverificar antes de usarlo (no asumir estado de esta máquina): `pwsh -File "$env:ISTARDROID_DIR\scripts\Get-AndroidDevice.ps1"`, `adb devices` y `adb shell getprop ro.build.version.sdk`.
 
 ## Antes de tocar nada
 
@@ -42,7 +42,7 @@ Laboratorio en el repo sibling Istardroid, localizado con la variable de entorno
 |-----------|----------|
 | Kernel GKI 5.10+ | KernelSU Next (LKM, OTA sin reflashear) |
 | Kernel < 5.10 / no GKI | Magisk (parchear `init_boot` o `boot`) |
-| Android 17 (API 37) | Magisk **beta** (Zygisk) o KSU-Next (LKM `android17-6.18`); APatch no soporta 6.18 |
+| Android 17 (API 37) | Magisk **beta** (Zygisk) o KSU-Next (LKM `android17-6.18`); APatch no soporta 6.18 — snapshot: verificar contra SDK/dispositivo (`adb shell uname -r`, `adb shell getprop ro.build.version.sdk`) y `docs/00-INDEX.md` del repo antes de asumir el pin |
 | Apps bancarias | SUSFS + Zygisk Next + PIF + TrickyStore (cadena completa, no un módulo) |
 | Bootloader bloqueado | GhostLock (temporal) — verificar perfil del build exacto |
 

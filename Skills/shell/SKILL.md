@@ -27,10 +27,8 @@ Choose the shell the environment actually runs, then write a script that fails l
 
 - PowerShell: `CmdletBinding`, approved verbs, `[Parameter()]`, `try/catch`, object output, no aliases in scripts.
 - Bash: `set -euo pipefail`, quote variables, `trap` for cleanup, `printf` over `echo` for data.
-- Never use `Invoke-Expression` with external input.
-- Never hard-code secrets; read from env or a secret store.
 - Avoid parsing human-readable output when a structured mode exists.
-- Prefer `workdir` over `cd`; use absolute paths.
+- Global shell/security rules (`workdir` over `cd`, absolute paths, no `Invoke-Expression` on external input, no hard-coded secrets, no empty `catch {}`): follow the global agent rules (AGENTS.md §6, §8); the bullets above are the PowerShell/bash-specific delta.
 
 ## References
 

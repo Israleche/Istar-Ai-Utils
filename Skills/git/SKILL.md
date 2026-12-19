@@ -17,17 +17,11 @@ One entry point for non-trivial git work and for commit messages.
 
 ## Commit contract
 
-- Conventional Commits: `type(scope): imperative subject`, 72 characters or fewer, no trailing period.
-- One logical change per commit; do not mix formatting with behavior.
-- Before committing: `git status` and `git diff --cached`.
-- Never commit secrets, `.env` files, credentials, or generated caches.
-- New commit over `--amend` unless the user explicitly asks to amend.
+- Commit contract (Conventional Commits, ≤72 chars, `git status` + `git diff --cached` before committing, new commit over `--amend`, never commit secrets/`.env`): follow the global agent rules (AGENTS.md §7) and `references/commits/SKILL.md` for message generation. One logical change per commit; do not mix formatting with behavior.
 
 ## Safety
 
-- Ask before `push --force`, `reset --hard`, deleting a branch with unpushed work, publishing, or deploying.
-- Inspect before destructive commands; prefer `--dry-run` where available.
-- Preserve unrelated changes in the working tree.
+- Git-specific delta: ask before deleting a branch with unpushed work; inspect before destructive commands and prefer `--dry-run` where available; preserve unrelated changes in the working tree. Destructive/publish actions (`push --force`, `reset --hard`, publish/deploy) follow the global ask-first rule in AGENTS.md §7.
 
 ## References
 

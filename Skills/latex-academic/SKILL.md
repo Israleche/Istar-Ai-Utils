@@ -5,11 +5,11 @@ description: 'Academic LaTeX: thesis and paper structure, BibTeX and biblatex, t
 
 # LaTeX Academic
 
-## State of this machine
+## Toolchain availability (verify first)
 
-Nothing in the TeX toolchain is installed: `pdflatex`, `xelatex`, `latexmk`,
-`biber`, `bibtex`, `pandoc` and `soffice` are all missing (checked 2026-10-28).
-Two routes:
+Before assuming a local compile loop, check what is actually installed:
+`Get-Command pdflatex, xelatex, latexmk, biber, bibtex, pandoc, soffice -ErrorAction SilentlyContinue`
+(or `latexmk -v`, `biber -v`, `pandoc -v`). If the TeX toolchain is missing, use one of two routes:
 
 | Route | When | Cost |
 |---|---|---|

@@ -90,7 +90,7 @@ $w.SendKeys("texto a escribir{ENTER}")  # ver docs SendKeys: {TAB} ^c (ctrl+c) %
 | Tarea | Herramienta |
 |-------|-------------|
 | Web / browser | **playwright MCP** (IstarAuto) — accessibility tree, NO screenshots |
-| App de escritorio con árbol UIA | **PowerShell + `UIAutomationClient`** (ver *UIA sin MCP* abajo). `ufo-computer` se retiró el 2026-10-28: su venv era PE ARM64 en una máquina AMD64 y el MCP nunca arrancó aquí |
+| App de escritorio con árbol UIA | **PowerShell + `UIAutomationClient`** (ver *UIA sin MCP* abajo). `ufo-computer` está retirado: si alguien propone reinstalarlo, verificar primero que su venv sea de la arquitectura de la máquina y que el MCP arranque aquí |
 | App sin árbol UIA (canvas, juegos, remoto) | **scripts pwsh** de esta skill (screenshot + user32 + SendKeys, ver abajo) |
 | Path sin GUI existe (API/CLI/config) | **usar el path sin GUI** — computer use es último recurso |
 

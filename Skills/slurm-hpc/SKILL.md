@@ -5,7 +5,7 @@ description: 'SLURM on ACARUS (UNISON): connection with 2FA and SSH tunnels, sba
 
 # SLURM HPC (ACARUS)
 
-## Cluster facts (verified)
+## Cluster facts (snapshot — verify before relying)
 
 | Item | Value |
 |---|---|
@@ -16,10 +16,9 @@ description: 'SLURM on ACARUS (UNISON): connection with 2FA and SSH tunnels, sba
 | Quotas | 500 CPU cores · 4 GPUs · 7-day walltime · 100 GB `$HOME` |
 | GPU | AMD Instinct MI210, 64 GB each. `gfx90a` / CDNA2 — **no FP8, no MXFP4** |
 | Quota extensions | email `carmen.heras@unison.mx` |
-| Local repo | `S:\Proyectos\IstarDeploy-ACARUS` — `README.md`, `docs/09-mi-acceso-yuca.md`, `docs/10-resumen-acceso-y-capacidades.md`, `docs/05-uso-hpc-slurm.md`, `bitacora/uso-p079.md` |
+| Local repo | `$env:ACARUS_DEPLOY_DIR` (IstarDeploy-ACARUS checkout; if unset, ask/locate, never guess) — `README.md`, `docs/09-mi-acceso-yuca.md`, `docs/10-resumen-acceso-y-capacidades.md`, `docs/05-uso-hpc-slurm.md`, `bitacora/uso-p079.md` |
 
-Never guess a partition name or a module name: run `sinfo -s` and
-`module avail` first. Cluster config drifts and stale guesses cost a queue wait.
+Snapshot: verify before relying — recheck with `sinfo -s`, `module avail`, `squeue -A p079`, `rocminfo`/`rocm-smi` and `du -sh ~` first (partitions, modules, quotas and GPU visibility drift; never guess a partition or module name, stale guesses cost a queue wait).
 
 ## Job script anatomy
 

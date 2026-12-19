@@ -7,7 +7,7 @@ metadata:
 
 # Rive Integration
 
-Animaciones interactivas state-driven vía rive.app. Stack ya instalado en `S:\GitHub\IstarClaw`.
+Animaciones interactivas state-driven vía rive.app. Stack ya instalado en el repo IstarClaw (`$env:ISTARCLAW_DIR`; si no está definida, localizar la copia local en el workspace, no asumir ruta).
 
 ## Cuándo usar Rive vs alternativas
 
@@ -21,7 +21,7 @@ Animaciones interactivas state-driven vía rive.app. Stack ya instalado en `S:\G
 ## Recursos disponibles (no re-instalar)
 
 - npm raíz IstarClaw: `@rive-app/canvas`, `@rive-app/react-canvas`
-- Runtime standalone (sin bundler): copiar `S:\GitHub\IstarClaw\portal\demos\rive.js`
+- Runtime standalone (sin bundler): copiar `$env:ISTARCLAW_DIR\portal\demos\rive.js` (repo IstarClaw vía env/relativo al workspace; si no está definida, localizar la copia local, no asumir ruta)
 - Assets demo: `portal/assets/rive/*.riv` · Demo funcional referencia: `portal/demos/rive-demo.html`
 - Doc completa: `docs/herramientas/rive.md`
 

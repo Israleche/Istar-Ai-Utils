@@ -1,6 +1,6 @@
 ---
 name: context-management
-description: "Manage context and memory: durable-memory gates, token budgets, output compression, and session handoff. Use when context is full, a task is hard to track, or a session must continue in another agent or model."
+description: "Manages context and memory: durable-memory gates, token budgets, output compression, and session handoff. Use when context is near full, the session must continue in another agent/model, or a memory/handoff call is needed. Not for ordinary tasks with ample context."
 ---
 
 # Context management
@@ -22,7 +22,7 @@ Store only:
 - a reproducible failure and its fix,
 - a verified convention that is not obvious from the code.
 
-Never store credentials, secrets, transient progress, or unverified assumptions. Keep each memory file under 50 lines.
+Apply the global memory rules (AGENTS.md §10: durable/actionable only, never secrets or transient state, ≤50 lines per file); the list above is the gate delta for what qualifies.
 
 ## Compression
 

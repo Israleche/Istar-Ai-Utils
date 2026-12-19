@@ -1,3 +1,8 @@
+---
+name: istar-ecosystem-map
+description: "Index of the Istar ecosystem: where each hub component lives and which source is authoritative for boundaries, host routing and live inspection."
+---
+
 # Istar ecosystem map
 
 Paths below are relative to the hub root, not to this reference. Find the hub

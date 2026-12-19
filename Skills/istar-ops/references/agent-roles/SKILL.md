@@ -1,3 +1,8 @@
+---
+name: istarclaw-agent-runtime
+description: "IstarClaw agent runtime orientation: locate the application workspace, preserve plan, risk, tool and response boundaries, and discover the host's agents and permissions instead of assuming OpenCode parity."
+---
+
 # IstarClaw agent runtime
 
 IstarClaw is a separate application. Locate its actual workspace before acting;
