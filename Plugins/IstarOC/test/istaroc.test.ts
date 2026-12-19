@@ -8,7 +8,8 @@ import { pathToFileURL } from "node:url"
 import { formatFindings, inspectConfig } from "../src/config-doctor.ts"
 import { formatInventory, normalizeTopic } from "../src/inventory.ts"
 import { formatRuntimeContext } from "../src/runtime-context.ts"
-import { checkGitignore, redactSecrets, scanLiteralSecrets } from "../src/secret-guard.ts"
+import { checkGitignore, gitignorePathFor, redactSecrets, scanLiteralSecrets } from "../src/secret-guard.ts"
+import { uptimeHours } from "../src/system-info.ts"
 import { archiveMemory, discardInbox, formatIndex, parseIndex, promoteMemory, statusOfFiles } from "../src/memory/memory-index.ts"
 import { validateCapture, validatePromote, validateWrite } from "../src/memory/gates.ts"
 import { isWritableTopic, layerOf, GLOBAL_MEMORY_DIR, PROJECT_MEMORY_DIR } from "../src/memory/layers.ts"
@@ -428,4 +429,14 @@ test("runtime context stays compact and caps the MCP list", () => {
   assert.match(output, /runtime: OpenCode 2\.0\.27/)
   assert.match(output, /mcp: 8 connected/)
   assert.ok(!output.includes(", i"))
+})
+
+test("uptime converts seconds to hours and the gitignore sits next to json or jsonc", () => {
+  assert.equal(uptimeHours(0), 0)
+  assert.equal(uptimeHours(7200), 2)
+  assert.equal(uptimeHours(3599), 1)
+  assert.equal(gitignorePathFor("C:/cfg/opencode.json"), "C:/cfg/.gitignore")
+  assert.equal(gitignorePathFor("C:/cfg/opencode.jsonc"), "C:/cfg/.gitignore")
+  assert.equal(gitignorePathFor("opencode.json"), ".gitignore")
+  assert.equal(gitignorePathFor("C:/cfg/other.json"), "")
 })

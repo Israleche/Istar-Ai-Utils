@@ -55,6 +55,13 @@ export function scanLiteralSecrets(text: string, label: string): SecretFinding[]
   return findings
 }
 
+// The ignore file sits next to the config, which may be opencode.json or
+// opencode.jsonc. Returns "" when the name is neither, so callers skip the read.
+export function gitignorePathFor(configPath: string): string {
+  const replaced = configPath.replace(/(^|[\\/])opencode\.jsonc?$/, "$1.gitignore")
+  return replaced === configPath ? "" : replaced
+}
+
 export function checkGitignore(text: string, label: string): SecretFinding[] {
   if (text.split("\n").some((line) => line.trim() === "secrets/")) {
     return [{ severity: "info", location: label, message: "secrets/ is ignored" }]

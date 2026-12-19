@@ -72,7 +72,7 @@ Other options:
 - `injectContext: true` — adds a short runtime block through the `context` hook on every model call (off by default).
 - `memoryWritesEnabled: false` — disables memory mutations, including RPC promotion/discard and graph writes.
 
-The installed SDK 2.0.27 exposes `ctx.permission.list/get/reply` but not `assert`; writes are gated by tool options and validation, not by a runtime permission prompt.
+The installed SDK (`@opencode/plugin` 2.3.2) exposes `ctx.permission.list/get/reply/assert`; memory writes stay gated by tool options and validation by design, without a runtime permission prompt.
 
 ## RPC
 
@@ -86,4 +86,4 @@ npm run typecheck
 npm test
 ```
 
-Tests cover the pure modules and RPC write guards. GUI build: `npm run build:gui`.
+Tests cover the pure modules, RPC write guards, memory rollback and cross-process locking, and the GUI bundle (37 tests: 36 run plus the opt-in two-process graph test). GUI build: `npm run build:gui`.

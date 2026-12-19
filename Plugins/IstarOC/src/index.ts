@@ -4,7 +4,7 @@ import { Plugin } from "@opencode/plugin"
 import { inspectConfig, formatFindings } from "./config-doctor.ts"
 import { formatRuntimeContext } from "./runtime-context.ts"
 import { formatInventory } from "./inventory.ts"
-import { checkGitignore, scanLiteralSecrets } from "./secret-guard.ts"
+import { checkGitignore, gitignorePathFor, scanLiteralSecrets } from "./secret-guard.ts"
 import { networkSnapshot, systemSnapshot } from "./system-info.ts"
 import { IstarOC } from "./rpc.ts"
 import { archiveMemory, captureMemory, discardInbox, findDuplicate, formatDigest, formatStatus, isMemoryLockBusy, listInbox, promoteMemory, searchMemory, staleTopics } from "./memory/memory-index.ts"
@@ -96,11 +96,19 @@ export default Plugin.define({
       configLabel = String(manifest.mcp?.source_of_definitions ?? configLabel)
       live = readJson(configLabel)
       liveRaw = readFileSync(configLabel, "utf8")
-      gitignoreRaw = readFileSync(configLabel.replace(/opencode\.json$/, ".gitignore"), "utf8")
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       loadError = message
       console.error(`[istaroc] manifest/config unavailable: ${message}`)
+    }
+    // A missing ignore file must not mark the loaded config as unavailable.
+    const gitignorePath = gitignorePathFor(configLabel)
+    if (gitignorePath) {
+      try {
+        gitignoreRaw = readFileSync(gitignorePath, "utf8")
+      } catch {
+        gitignoreRaw = ""
+      }
     }
     const graphServer = live.mcp?.servers?.memory ?? live.mcp?.memory
     const graphCommand = graphServer?.command
@@ -206,7 +214,7 @@ export default Plugin.define({
         input: { type: "object", properties: {}, additionalProperties: false },
         options: { namespace: "istaroc", codemode: true },
         execute: async () => {
-          const findings = [...scanLiteralSecrets(liveRaw, configLabel), ...checkGitignore(gitignoreRaw, `${configLabel}/.gitignore`)]
+          const findings = [...scanLiteralSecrets(liveRaw, configLabel), ...checkGitignore(gitignoreRaw, gitignorePath || ".gitignore")]
           return text(findings.map((f) => `[${f.severity.toUpperCase()}] ${f.location} — ${f.message}`).join("\n"))
         },
       })

@@ -29,6 +29,11 @@ export function gb(bytes: number): number {
   return Math.round((bytes / 1024 ** 3) * 10) / 10
 }
 
+/** Whole hours from an uptime in seconds (`os.uptime()` reports seconds). */
+export function uptimeHours(seconds: number): number {
+  return Math.round(seconds / 3600)
+}
+
 export function systemSnapshot(directory?: string): SystemSnapshot {
   let cpu = "unknown"
   try {
@@ -84,7 +89,7 @@ export function systemSnapshot(directory?: string): SystemSnapshot {
     })(),
     shell: process.env.SHELL ?? process.env.ComSpec ?? "unknown",
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    uptimeHours: Math.round(os.uptime() / 360),
+    uptimeHours: uptimeHours(os.uptime()),
     disks,
     git,
   }
