@@ -7,8 +7,8 @@ State verified on 2026-11-30; hub curated count re-verified 2026-12-18 against `
 | Root | Count | Role |
 |---|---:|---|
 | `S:\Proyectos\Istar AI Utils\Skills` | 39 | Curated top-level entries, loaded through `"skills": ["./Skills"]` when the active working directory is the repository root; also registered as an explicit source in the global OpenCode config (`~/.config/opencode/opencode.json`, 2026-12-18), so the set is available from any working directory and its IDs override same-ID global skills |
-| `C:\Users\Isra\.config\opencode\skills` | 48 | Installed global skills |
-| `C:\Users\Isra\.agents\skills` | 49 | Installed agent skills (Anthropic, Strix, office, research) |
+| `C:\Users\Isra\.config\opencode\skills` | 37 | Installed global skills (11 same-ID copies archived 2026-12-18 to `_archive-skills-20261218/` because the hub set now takes precedence) |
+| `C:\Users\Isra\.agents\skills` | n/a | Listed by earlier inventories (49) but not present on this machine as of 2026-12-18 (`Test-Path` false) |
 | `S:\Proyectos\Istar AI Utils\Archive\IstarFormat-Skills-frozen-2026` | 20 | Frozen distribution with its own `Test-RepoDocs.ps1` check; not part of the curated set (moved 2026-12-09) |
 
 OpenCode lists permitted skills with descriptions unless autoinvocation is disabled. Only the Markdown body is loaded on demand. Discovery stops inside a directory containing `SKILL.md`, so nested reference `SKILL.md` files are not separate skills. Other global IDs remain discoverable; this project does not replace or disable them.
