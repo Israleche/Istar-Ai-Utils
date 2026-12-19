@@ -5,12 +5,15 @@ import os
 
 import pytest
 
-from istar_control import bridge
+from istar_surf import bridge
 
 
 @pytest.fixture(autouse=True)
 def isolated_status(tmp_path, monkeypatch):
-    monkeypatch.setenv("ISTAR_CONTROL_STATUS_PATH", str(tmp_path / "status.json"))
+    monkeypatch.setenv("ISTAR_SURF_STATUS_PATH", str(tmp_path / "status.json"))
+    monkeypatch.delenv("ISTAR_CONTROL_STATUS_PATH", raising=False)
+    # The legacy default path also derives from XDG_DATA_HOME; keep it in tmp.
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     yield
 
 
@@ -18,6 +21,7 @@ def test_publish_and_read_round_trip():
     published = bridge.publish(
         action="click", state="active", hwnd=4242, title="Istar SM63 (DEBUG)"
     )
+    assert published["server"] == "IstarSurf"
     assert published["action"] == "click"
     assert published["state"] == "active"
     assert published["hwnd"] == 4242
@@ -29,6 +33,7 @@ def test_publish_and_read_round_trip():
 
 def test_read_status_is_idle_without_file():
     status = bridge.read_status()
+    assert status["server"] == "IstarSurf"
     assert status["state"] == "idle"
     assert status["action"] is None
 
@@ -58,7 +63,7 @@ def test_read_status_sanitizes_controls_bidi_and_caps_on_read():
     bridge.status_path().write_text(
         json.dumps(
             {
-                "server": "Istar-Control\x1b[31m",
+                "server": "IstarSurf\x1b[31m",
                 "state": "active",
                 "action": "click",
                 "operation": "press",
@@ -110,6 +115,31 @@ def test_clear_removes_the_file():
 
 
 def test_default_path_follows_xdg_data_home(monkeypatch, tmp_path):
+    monkeypatch.delenv("ISTAR_SURF_STATUS_PATH", raising=False)
     monkeypatch.delenv("ISTAR_CONTROL_STATUS_PATH", raising=False)
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
-    assert bridge.status_path() == tmp_path / "opencode" / "istar-control" / "status.json"
+    assert bridge.status_path() == tmp_path / "opencode" / "istar-surf" / "status.json"
+
+
+def test_legacy_status_env_is_a_fallback(monkeypatch, tmp_path):
+    monkeypatch.delenv("ISTAR_SURF_STATUS_PATH", raising=False)
+    monkeypatch.setenv("ISTAR_CONTROL_STATUS_PATH", str(tmp_path / "old.json"))
+    assert bridge.status_path() == tmp_path / "old.json"
+
+
+def test_new_status_env_wins_over_legacy(monkeypatch, tmp_path):
+    monkeypatch.setenv("ISTAR_SURF_STATUS_PATH", str(tmp_path / "new.json"))
+    monkeypatch.setenv("ISTAR_CONTROL_STATUS_PATH", str(tmp_path / "old.json"))
+    assert bridge.status_path() == tmp_path / "new.json"
+
+
+def test_reads_and_clears_legacy_status_file(monkeypatch, tmp_path):
+    monkeypatch.delenv("ISTAR_SURF_STATUS_PATH", raising=False)
+    monkeypatch.delenv("ISTAR_CONTROL_STATUS_PATH", raising=False)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    legacy = tmp_path / "opencode" / "istar-control" / "status.json"
+    legacy.parent.mkdir(parents=True)
+    legacy.write_text(json.dumps({"state": "completed"}), encoding="utf-8")
+    assert bridge.read_status()["state"] == "completed"
+    bridge.clear()
+    assert not legacy.exists()

@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from istar_control import uia
+from istar_surf import uia
 
 
 class Node:

@@ -1,7 +1,7 @@
 import { Rpc } from "@opencode/plugin/rpc"
 
 /**
- * Read-only view of the local Istar-Control activity status.
+ * Read-only view of the local IstarSurf activity status.
  *
  * The contract deliberately exposes no method that injects input, approves an
  * action or grants authority. It is an observer, not a control surface.
@@ -55,8 +55,8 @@ const updatedEvent = {
   additionalProperties: false,
 } as const
 
-export const IstarControl = Rpc.define({
-  id: "istar-control",
+export const IstarSurf = Rpc.define({
+  id: "istar-surf",
   methods: {
     status: {
       input: statusInput,

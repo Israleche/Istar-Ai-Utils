@@ -38,7 +38,7 @@ def capture_window(hwnd: int, *, timeout: float = 5.0) -> bytes:
         raise WgcError("Windows Graphics Capture requires Windows")
     try:
         result = subprocess.run(
-            [sys.executable, "-m", "istar_control.wgc", str(hwnd)],
+            [sys.executable, "-m", "istar_surf.wgc", str(hwnd)],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,

@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { closeSync, fstatSync, openSync, readFileSync } from "node:fs"
 
 /**
- * Local activity status published by the Istar-Control MCP server.
+ * Local activity status published by the IstarSurf MCP server.
  *
  * The file is a status hint, not an authorization channel: any local process
  * can write it. It never carries typed text, screenshots or credentials.
@@ -53,12 +53,17 @@ function cleanText(value: unknown, limit: number): string | null {
   return cleaned || null
 }
 
+const STATUS_ENV = "ISTAR_SURF_STATUS_PATH"
+const LEGACY_STATUS_ENV = "ISTAR_CONTROL_STATUS_PATH"
+const STATUS_DIR = "istar-surf"
+
 export function statusPath(): string {
-  const override = process.env.ISTAR_CONTROL_STATUS_PATH
+  // The current override wins; the pre-rename name stays honoured as a fallback.
+  const override = process.env[STATUS_ENV] || process.env[LEGACY_STATUS_ENV]
   if (override) return override
   const base = process.env.XDG_DATA_HOME
   const root = base ? base : join(homedir(), ".local", "share")
-  return join(root, "opencode", "istar-control", "status.json")
+  return join(root, "opencode", STATUS_DIR, "status.json")
 }
 
 function idleStatus(): ControlStatus {
@@ -136,7 +141,7 @@ export function readStatus(now: number = Date.now() / 1000): ControlStatus {
  * Narrow an untrusted value (an RPC result decoded from JSON Schema, which
  * types as `unknown`) to a ControlStatus without trusting a cast.
  */
-export function isControlStatus(value: unknown): value is ControlStatus {
+export function isSurfStatus(value: unknown): value is ControlStatus {
   if (typeof value !== "object" || value === null) return false
   const data = value as Record<string, unknown>
   return (

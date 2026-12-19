@@ -12,16 +12,16 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from PIL import Image as PILImage
 
-from istar_control import guard as guard_module
-from istar_control import server
+from istar_surf import guard as guard_module
+from istar_surf import server
 
 _ORIGINAL_WINDOW_IDENTITY = guard_module.Guard._window_identity
 
 
 class StdioTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        os.environ["ISTAR_CONTROL_AUTO_APPROVE"] = "1"
-        os.environ["ISTAR_CONTROL_DATA_DIR"] = tempfile.mkdtemp(prefix="istar-control-test-")
+        os.environ["ISTAR_SURF_AUTO_APPROVE"] = "1"
+        os.environ["ISTAR_SURF_DATA_DIR"] = tempfile.mkdtemp(prefix="istar-surf-test-")
         # Each test gets its own event loop; an asyncio.Lock binds to the
         # first loop that uses it, so reset the module lock per test.
         server.desktop_lock = asyncio.Lock()
@@ -32,8 +32,8 @@ class StdioTests(unittest.IsolatedAsyncioTestCase):
 
     def tearDown(self):
         guard_module.Guard._window_identity = _ORIGINAL_WINDOW_IDENTITY
-        os.environ.pop("ISTAR_CONTROL_AUTO_APPROVE", None)
-        os.environ.pop("ISTAR_CONTROL_DATA_DIR", None)
+        os.environ.pop("ISTAR_SURF_AUTO_APPROVE", None)
+        os.environ.pop("ISTAR_SURF_DATA_DIR", None)
         guard_module.reset_guard()
 
     async def test_desktop_worker_does_not_block_loop_or_unlock_on_cancel(self):
@@ -87,11 +87,11 @@ class StdioTests(unittest.IsolatedAsyncioTestCase):
         script = """
 import os
 import tempfile
-os.environ["ISTAR_CONTROL_AUTO_APPROVE"] = "1"
-os.environ["ISTAR_CONTROL_DATA_DIR"] = tempfile.mkdtemp(prefix="istar-control-child-")
+os.environ["ISTAR_SURF_AUTO_APPROVE"] = "1"
+os.environ["ISTAR_SURF_DATA_DIR"] = tempfile.mkdtemp(prefix="istar-surf-child-")
 from PIL import Image
-from istar_control import server
-from istar_control import guard as guard_module
+from istar_surf import server
+from istar_surf import guard as guard_module
 guard_module.Guard._window_identity = staticmethod(lambda hwnd: (4242, "Test Window", "test.exe"))
 class Desktop:
     def __init__(self, is_active=None):
@@ -113,8 +113,8 @@ server.main()
             command=sys.executable,
             args=["-c", script],
             env={
-                "ISTAR_CONTROL_AUTO_APPROVE": "1",
-                "ISTAR_CONTROL_DATA_DIR": tempfile.mkdtemp(prefix="istar-control-child-"),
+                "ISTAR_SURF_AUTO_APPROVE": "1",
+                "ISTAR_SURF_DATA_DIR": tempfile.mkdtemp(prefix="istar-surf-child-"),
             },
         )
         async with stdio_client(params) as (reader, writer):
@@ -136,13 +136,13 @@ server.main()
                 )
 
     async def test_initialize_list_and_call_errors(self):
-        params = StdioServerParameters(command=sys.executable, args=["-m", "istar_control.server"])
+        params = StdioServerParameters(command=sys.executable, args=["-m", "istar_surf.server"])
         async with stdio_client(params) as (reader, writer):
             async with ClientSession(reader, writer) as session:
                 initialized = await session.initialize()
-                self.assertEqual(initialized.serverInfo.name, "Istar-Control")
+                self.assertEqual(initialized.serverInfo.name, "IstarSurf")
                 self.assertIn("physical global", initialized.instructions)
-                resource = await session.read_resource("istar-control://guide")
+                resource = await session.read_resource("istar-surf://guide")
                 self.assertIn("focus", resource.contents[0].text.lower())
                 prompts = await session.list_prompts()
                 self.assertIn("computer_use_workflow", {p.name for p in prompts.prompts})
@@ -248,7 +248,7 @@ server.main()
         self.assertIn("grants", tools["control_status"].outputSchema["properties"])
 
     async def test_control_request_forwards_timeout_and_sanitizes_title(self):
-        os.environ.pop("ISTAR_CONTROL_AUTO_APPROVE", None)
+        os.environ.pop("ISTAR_SURF_AUTO_APPROVE", None)
         guard_module.reset_guard()
         seen = {}
 
@@ -292,7 +292,7 @@ server.main()
         self.assertEqual(status["grants"][0]["title"], "evil[31m title")
 
     async def test_list_windows_sanitizes_titles(self):
-        from istar_control.desktop import Window
+        from istar_surf.desktop import Window
 
         desktop = MagicMock()
         desktop.list_windows.return_value = [Window(1, "a\x1b b\u202e")]

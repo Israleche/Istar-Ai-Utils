@@ -1,10 +1,10 @@
-# Istar-Control
+# IstarSurf
 
-Local stdio MCP server for explicitly targeted Windows desktop input and window capture, an ephemeral Playwright browser, and local media inspection.
+Local stdio MCP server for explicitly targeted Windows desktop input and window capture, an ephemeral Playwright browser, and local media inspection. The MCP server id is `istar-surf` and the Python package is `istar_surf`.
 
 ## Install
 
-Prerequisites: Windows, Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/). From `S:\Proyectos\Istar AI Utils\MCPs\Istar-Control` in PowerShell:
+Prerequisites: Windows, Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/). From `S:\Proyectos\Istar AI Utils\MCPs\Istar-Surf` in PowerShell:
 
 ```powershell
 uv sync --extra test --extra wgc
@@ -15,13 +15,13 @@ uv run playwright install chromium
 
 ## OpenCode configuration
 
-The project root is `S:\Proyectos\Istar AI Utils`. Its `opencode.json` registers `istar-control` under the OpenCode V2 `mcp.servers` configuration, using the Python313 `uv.exe` executable (`uv run` resolves this project's virtual environment) and `MCPs/Istar-Control` as its absolute working directory. The paths are absolute and must be changed if the project moves. This is project configuration, not a global installation. OpenCode discovers it when working in the project scope; verify the connection in your OpenCode session. See [V2 MCP configuration](https://opencode.ai/v2/docs/mcp-servers/) and [V1 migration](https://opencode.ai/v2/docs/migrate-v1).
+The project root is `S:\Proyectos\Istar AI Utils`. Its `opencode.json` registers `istar-surf` under the OpenCode V2 `mcp.servers` configuration, using the Python313 `uv.exe` executable (`uv run` resolves this project's virtual environment) and `MCPs/Istar-Surf` as its absolute working directory. The paths are absolute and must be changed if the project moves. This is project configuration, not a global installation. OpenCode discovers it when working in the project scope; verify the connection in your OpenCode session. See [V2 MCP configuration](https://opencode.ai/v2/docs/mcp-servers/) and [V1 migration](https://opencode.ai/v2/docs/migrate-v1).
 
 The MCP server is not an OpenCode Desktop GUI plugin. The separate [GUI plugin API](https://opencode.ai/v2/docs/build/plugins/gui) is experimental. The project ships an optional companion plugin at `Plugins/istar-control-panel` that publishes the server's activity status to OpenCode; it is an observer only. Desktop input attempts display a best-effort, non-activating indicator with an action and HWND. It can be obscured and is not an authorization control; `COMPLETED` means the call ended, not that the application responded.
 
 ## Activity status and the OpenCode companion
 
-Every desktop or browser action publishes a small status file: `ISTAR_CONTROL_STATUS_PATH` when set, else `$XDG_DATA_HOME/opencode/istar-control/status.json`, else `~/.local/share/opencode/istar-control/status.json`. It contains only the action, state, target handle, window title, process id and timestamp. Typed text, screenshots and credentials are never written to it, and the allowed operation names are fixed.
+Every desktop or browser action publishes a small status file: `ISTAR_SURF_STATUS_PATH` when set, else `$XDG_DATA_HOME/opencode/istar-surf/status.json`, else `~/.local/share/opencode/istar-surf/status.json`. It contains only the server name (`IstarSurf`), the action, state, target handle, window title, process id and timestamp. Typed text, screenshots and credentials are never written to it, and the allowed operation names are fixed. The former `ISTAR_CONTROL_STATUS_PATH` variable and `opencode/istar-control/status.json` file are still honoured as fallbacks, so an existing status is not lost after the rename.
 
 The companion plugin reads that file and exposes it read-only over plugin RPC as `istar-control.status`. It cannot inject input, approve an action or stop the server. The RPC is registered per location, so an HTTP caller must pass the location:
 
@@ -65,15 +65,15 @@ These are MCP tool names, not shell commands. The client supplies arguments usin
 | `uia_invoke`, `uia_set_value`, `uia_toggle` | Window-scoped UI Automation actions on exactly one matching non-password control; value support is write-only.
 | `media_compare_frames`, `media_audio_profile` | Coarse frame-difference signal and descriptive 8 kHz PCM stats for local media. |
 
-The server also exposes the resource `istar-control://guide` and the prompt `computer_use_workflow`.
+The server also exposes the resource `istar-surf://guide` and the prompt `computer_use_workflow`.
 
 ## Usage and safety
 
 Every desktop action requires an active **grant** for the target window. Consent is a local Windows dialog raised by `control_request`; only an explicit Yes creates a short-lived grant (default 5 minutes, scope: that HWND + the process it had at grant time, with `focus`, `capture`, `input` capabilities). `control_request` accepts an optional `timeout_seconds`: when it elapses the request is denied (the dialog may stay on screen and its later answer is ignored). `control_status` lists active grants, the stop flag and the budget used. `control_stop` revokes every grant and blocks all desktop actions; `control_resume` clears the stop flag but does not restore old grants.
 
-Grants expire on TTL, on process change, on window invalidation and on an explicit stop; the session budget (default 300 actions) and per-minute budget (default 60) also apply. Audit events are written to `$ISTAR_CONTROL_DATA_DIR/audit.jsonl` (default `%LOCALAPPDATA%\opencode\istar-control\audit.jsonl`) with rotation; typed text, screenshots and credentials are never audited. Set `ISTAR_CONTROL_DATA_DIR` to relocate it.
+Grants expire on TTL, on process change, on window invalidation and on an explicit stop; the session budget (default 300 actions) and per-minute budget (default 60) also apply. Audit events are written to `$ISTAR_SURF_DATA_DIR/audit.jsonl` (default `%LOCALAPPDATA%\opencode\istar-surf\audit.jsonl`) with rotation; typed text, screenshots and credentials are never audited. Set `ISTAR_SURF_DATA_DIR` to relocate it; the former `ISTAR_CONTROL_DATA_DIR` still works as a fallback.
 
-Automation and tests may set `ISTAR_CONTROL_AUTO_APPROVE=1` to skip the dialog entirely; the stop flag, budgets and audit still apply and the bypass applies to first use of a window. Use it only on machines you control.
+Automation and tests may set `ISTAR_SURF_AUTO_APPROVE=1` (legacy `ISTAR_CONTROL_AUTO_APPROVE`) to skip the dialog entirely; the stop flag, budgets and audit still apply and the bypass applies to first use of a window. Use it only on machines you control.
 
 1. Ask the assistant to list windows, then identify the intended `hwnd` from the result.
 2. Call `control_request` for that handle; a local dialog shows the window title, executable and requested capabilities. Denial, timeout or error is treated as denied.
@@ -91,7 +91,7 @@ Game input and screenshots are real-time, subject to latency, focus changes, ren
 
 ## Architecture
 
-`istar_control.server` exposes FastMCP tools over stdio, plus `istar-control://guide` and the `computer_use_workflow` prompt. Desktop operations run in worker threads behind a lock; `desktop.py` uses Win32 `SendInput` and Pillow screen capture. Every desktop/capture action passes through `guard.py` (consent, TTL, process-identity checks, session/minute budgets, emergency stop and JSONL audit). `wgc.py` uses an optional exact-HWND capture worker with a deadline. Browser operations share a lock and an owned Playwright Chromium session, which is closed on server shutdown. `media.py` invokes ffprobe/ffmpeg with a timeout and bounded output, and exposes coarse `compare_frames` and `audio_profile` helpers in addition to metadata probes. `bridge.py` publishes the local activity status. `uia.py` performs window-scoped, foreground-checked UI Automation with hard wall-clock timeouts; password controls are omitted and their descendants are never enumerated. `uia_set_value` is write-only and never reads or logs values. OCR and existing-profile browser access are not implemented.
+`istar_surf.server` exposes FastMCP tools over stdio, plus `istar-surf://guide` and the `computer_use_workflow` prompt. Desktop operations run in worker threads behind a lock; `desktop.py` uses Win32 `SendInput` and Pillow screen capture. Every desktop/capture action passes through `guard.py` (consent, TTL, process-identity checks, session/minute budgets, emergency stop and JSONL audit). `wgc.py` uses an optional exact-HWND capture worker with a deadline. Browser operations share a lock and an owned Playwright Chromium session, which is closed on server shutdown. `media.py` invokes ffprobe/ffmpeg with a timeout and bounded output, and exposes coarse `compare_frames` and `audio_profile` helpers in addition to metadata probes. `bridge.py` publishes the local activity status. `uia.py` performs window-scoped, foreground-checked UI Automation with hard wall-clock timeouts; password controls are omitted and their descendants are never enumerated. `uia_set_value` is write-only and never reads or logs values. OCR and existing-profile browser access are not implemented.
 
 ### Godot fixture harness
 
@@ -99,10 +99,10 @@ Game input and screenshots are real-time, subject to latency, focus changes, ren
 
 ## Tests
 
-After installation, from `S:\Proyectos\Istar AI Utils\MCPs\Istar-Control`:
+After installation, from `S:\Proyectos\Istar AI Utils\MCPs\Istar-Surf`:
 
 ```powershell
-uv run python -m compileall -q istar_control
+uv run python -m compileall -q istar_surf
 uvx ruff check .
 uv run --extra test --extra wgc python -m pytest
 ```

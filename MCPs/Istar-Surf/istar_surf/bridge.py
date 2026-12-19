@@ -14,6 +14,9 @@ import re
 import time
 from pathlib import Path
 
+from .identity import SERVER_NAME, status_read_paths
+from .identity import status_path as _status_path
+
 
 class BridgeError(RuntimeError):
     """The status file could not be published or read."""
@@ -54,17 +57,13 @@ OPERATIONS = {
 
 def status_path() -> Path:
     """Return the status file path, honouring an explicit override."""
-    override = os.environ.get("ISTAR_CONTROL_STATUS_PATH")
-    if override:
-        return Path(override).expanduser()
-    base = os.environ.get("XDG_DATA_HOME")
-    root = Path(base).expanduser() if base else Path.home() / ".local" / "share"
-    return root / "opencode" / "istar-control" / "status.json"
+    return _status_path()
 
 
 # C0/C1 controls (including ESC) and bidirectional controls: a crafted
 # status file must not be able to steer a terminal or disguise its text.
-_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\u200e\u200f\u2028\u2029]")
+# Shared with server.py, which sanitizes window titles from other apps.
+CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\u200e\u200f\u2028\u2029]")
 # Per-field caps for text read back from the status file, coherent with what
 # publish() writes (allowlisted action/operation names stay well under 32).
 _TEXT_LIMITS = {
@@ -81,7 +80,7 @@ def _text(value: str | None, limit: int) -> str | None:
         return None
     if not isinstance(value, str):
         raise ValueError("text fields must be strings")
-    cleaned = " ".join(_CONTROL_RE.sub("", value).split())
+    cleaned = " ".join(CONTROL_RE.sub("", value).split())
     return cleaned[:limit] or None
 
 
@@ -103,7 +102,7 @@ def publish(
     if hwnd is not None and (type(hwnd) is not int or hwnd <= 0):
         raise ValueError("hwnd must be a positive integer")
     payload = {
-        "server": "Istar-Control",
+        "server": SERVER_NAME,
         "action": action,
         "state": state,
         "hwnd": hwnd,
@@ -124,13 +123,24 @@ def publish(
 
 
 def read_status() -> dict:
-    """Read the last published status, or an idle status when none exists."""
-    path = status_path()
-    try:
-        size = path.stat().st_size
-    except FileNotFoundError:
+    """Read the last published status, or an idle status when none exists.
+
+    The current path wins; the legacy status file is still read when the
+    current one does not exist, so an upgrade loses no status.
+    """
+    path = None
+    for candidate in status_read_paths():
+        try:
+            size = candidate.stat().st_size
+        except FileNotFoundError:
+            continue
+        except OSError as error:
+            raise BridgeError("Unable to read the control status") from error
+        path = candidate
+        break
+    if path is None:
         return {
-            "server": "Istar-Control",
+            "server": SERVER_NAME,
             "state": "idle",
             "action": None,
             "hwnd": None,
@@ -139,8 +149,6 @@ def read_status() -> dict:
             "updated_at": None,
             "pid": None,
         }
-    except OSError as error:
-        raise BridgeError("Unable to read the control status") from error
     if size > MAX_STATUS_BYTES:
         raise BridgeError("Control status file is unexpectedly large")
     try:
@@ -163,8 +171,9 @@ def read_status() -> dict:
 
 
 def clear() -> None:
-    """Remove the status file if it exists; failures are not fatal."""
-    try:
-        status_path().unlink(missing_ok=True)
-    except OSError:
-        pass
+    """Remove every status file (current and legacy); failures are not fatal."""
+    for path in status_read_paths():
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass

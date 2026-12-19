@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from istar_control.media import (
+from istar_surf.media import (
     MediaProbeError,
     audio_profile,
     audio_statistics,
@@ -54,7 +54,7 @@ class MediaTests(unittest.TestCase):
         }
         process = self.process(json.dumps(data).encode())
         with patch(
-            "istar_control.media.subprocess.Popen", return_value=process
+            "istar_surf.media.subprocess.Popen", return_value=process
         ) as popen:
             result = probe_media(self.path)
         args, kwargs = popen.call_args
@@ -78,7 +78,7 @@ class MediaTests(unittest.TestCase):
         ):
             with (
                 self.subTest(path=path),
-                patch("istar_control.media.subprocess.Popen") as popen,
+                patch("istar_surf.media.subprocess.Popen") as popen,
             ):
                 with self.assertRaises(MediaProbeError) as error:
                     probe_media(path)
@@ -94,7 +94,7 @@ class MediaTests(unittest.TestCase):
             with (
                 self.subTest(code=code, length=len(output)),
                 patch(
-                    "istar_control.media.subprocess.Popen",
+                    "istar_surf.media.subprocess.Popen",
                     return_value=self.process(output, code),
                 ),
             ):
@@ -105,7 +105,7 @@ class MediaTests(unittest.TestCase):
     def test_timeout_kills_process(self):
         process = self.process(b"")
         process.wait.side_effect = [subprocess.TimeoutExpired("secret", 1), 0]
-        with patch("istar_control.media.subprocess.Popen", return_value=process):
+        with patch("istar_surf.media.subprocess.Popen", return_value=process):
             with self.assertRaisesRegex(MediaProbeError, "timed out"):
                 probe_media(self.path, timeout=1)
         process.kill.assert_called_once()
@@ -120,7 +120,7 @@ class MediaTests(unittest.TestCase):
         ):
             with (
                 self.subTest(call=call),
-                patch("istar_control.media.subprocess.Popen") as popen,
+                patch("istar_surf.media.subprocess.Popen") as popen,
             ):
                 with self.assertRaises(MediaProbeError):
                     call()
@@ -132,7 +132,7 @@ class MediaTests(unittest.TestCase):
             (b"x" * (5 * 1024 * 1024 + 1), 0),
         ):
             with patch(
-                "istar_control.media.subprocess.Popen",
+                "istar_surf.media.subprocess.Popen",
                 return_value=self.process(output, code),
             ) as popen:
                 with self.assertRaises(MediaProbeError) as error:
@@ -148,7 +148,7 @@ class MediaTests(unittest.TestCase):
     def test_decode_timeout_kills_process(self):
         process = self.process(b"")
         process.wait.side_effect = [subprocess.TimeoutExpired("secret", 1), 0]
-        with patch("istar_control.media.subprocess.Popen", return_value=process):
+        with patch("istar_surf.media.subprocess.Popen", return_value=process):
             with self.assertRaisesRegex(MediaProbeError, "timed out"):
                 extract_frame(self.path, timeout=1)
         process.kill.assert_called_once()

@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+captures/
+# Local scratch diagnostics, kept out of the tree (formerly ignored at the old path).
+tests/_*.py

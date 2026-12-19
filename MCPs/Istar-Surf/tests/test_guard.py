@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from istar_control import guard
+from istar_surf import guard
 
 
 @pytest.fixture(autouse=True)
 def isolated_data(tmp_path, monkeypatch):
-    monkeypatch.setenv("ISTAR_CONTROL_DATA_DIR", str(tmp_path))
-    monkeypatch.delenv("ISTAR_CONTROL_AUTO_APPROVE", raising=False)
+    monkeypatch.setenv("ISTAR_SURF_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("ISTAR_SURF_AUTO_APPROVE", raising=False)
     yield
 
 
@@ -280,7 +280,7 @@ def test_audit_records_without_typed_text(monkeypatch):
     g = auto_guard()
     g.request(123, ["input"], ttl_seconds=60)
     g.audit("action", 123, "completed", method="dialog")
-    path = Path(os.environ["ISTAR_CONTROL_DATA_DIR"]) / "audit.jsonl"
+    path = Path(os.environ["ISTAR_SURF_DATA_DIR"]) / "audit.jsonl"
     lines = path.read_text(encoding="utf-8").strip().splitlines()
     assert any(json.loads(line)["state"] == "granted" for line in lines)
     assert any(json.loads(line)["state"] == "completed" for line in lines)
@@ -290,7 +290,7 @@ def test_audit_records_without_typed_text(monkeypatch):
 def test_audit_rotates(monkeypatch):
     fake_window(monkeypatch)
     g = auto_guard()
-    path = Path(os.environ["ISTAR_CONTROL_DATA_DIR"]) / "audit.jsonl"
+    path = Path(os.environ["ISTAR_SURF_DATA_DIR"]) / "audit.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("x" * (guard.AUDIT_ROTATE_BYTES), encoding="utf-8")
     g.audit("action", 1, "completed")
@@ -355,7 +355,7 @@ def test_snapshot_reports_state(monkeypatch):
 def test_audit_concurrent_calls_keep_lines_intact(monkeypatch):
     fake_window(monkeypatch)
     g = auto_guard()
-    path = Path(os.environ["ISTAR_CONTROL_DATA_DIR"]) / "audit.jsonl"
+    path = Path(os.environ["ISTAR_SURF_DATA_DIR"]) / "audit.jsonl"
     n_threads, per_thread = 8, 25
     barrier = threading.Barrier(n_threads)
     failures = []
@@ -399,5 +399,14 @@ def test_audit_oserror_is_counted_and_not_raised(monkeypatch):
     assert record["state"] == "completed"
     g.audit("action", 123, "completed")
     assert g.snapshot()["audit_errors"] == 2
-    path = Path(os.environ["ISTAR_CONTROL_DATA_DIR"]) / "audit.jsonl"
+    path = Path(os.environ["ISTAR_SURF_DATA_DIR"]) / "audit.jsonl"
     assert not path.exists()
+
+
+def test_legacy_data_dir_and_auto_approve_are_fallbacks(monkeypatch, tmp_path):
+    monkeypatch.delenv("ISTAR_SURF_DATA_DIR", raising=False)
+    monkeypatch.delenv("ISTAR_SURF_AUTO_APPROVE", raising=False)
+    monkeypatch.setenv("ISTAR_CONTROL_DATA_DIR", str(tmp_path / "legacy"))
+    monkeypatch.setenv("ISTAR_CONTROL_AUTO_APPROVE", "1")
+    assert guard.audit_path() == tmp_path / "legacy" / "audit.jsonl"
+    assert guard.Guard().snapshot()["auto_approve"] is True

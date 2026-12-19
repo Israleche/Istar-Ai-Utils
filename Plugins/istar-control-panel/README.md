@@ -7,9 +7,10 @@ It shows what the MCP server is currently controlling. It does **not** inject in
 ## How it works
 
 1. The MCP server writes a small status file after each desktop or browser action:
-   `ISTAR_CONTROL_STATUS_PATH` when set, else `$XDG_DATA_HOME/opencode/istar-control/status.json`,
-   else `~/.local/share/opencode/istar-control/status.json`.
-2. This plugin's server part reads that file and exposes it as the plugin RPC `istar-control.status`.
+   `ISTAR_SURF_STATUS_PATH` when set (the pre-rename `ISTAR_CONTROL_STATUS_PATH` is still honoured),
+   else `$XDG_DATA_HOME/opencode/istar-surf/status.json`,
+   else `~/.local/share/opencode/istar-surf/status.json`.
+2. This plugin's server part reads that file and exposes it as the plugin RPC `istar-surf.status`.
 3. The TUI part renders the status in the footer and in a session panel.
 
 The status file contains the action, state, target handle, window title, process id and timestamp. It never contains typed text, screenshots or credentials. It is a local hint, not an authorization channel: any local process can write it, and stale entries are shown as idle.
@@ -45,7 +46,7 @@ Look for an entry with `id: "opencode-istar-control-panel"` and `features: { "se
 ### Exercise a status read directly
 
 ```powershell
-opencode api post "/api/rpc/istar-control/status?location[directory]=S:/Proyectos/Istar-Ai-Utils" --data '{"input":{}}'
+opencode api post "/api/rpc/istar-surf/status?location[directory]=S:/Proyectos/Istar-Ai-Utils" --data '{"input":{}}'
 ```
 
 Returns the published status file (e.g. `state: idle | completed` with `age_seconds` and `stale` flags). Typed text, screenshots and credentials are never in the file.
@@ -55,7 +56,7 @@ Returns the published status file (e.g. `state: idle | completed` with `age_seco
 The RPC is registered per location, so HTTP callers must pass the location:
 
 ```powershell
-opencode api post '/api/rpc/istar-control/status?location[directory]=S:\Proyectos\Istar-Ai-Utils' --data '{"input":{}}'
+opencode api post '/api/rpc/istar-surf/status?location[directory]=S:\Proyectos\Istar-Ai-Utils' --data '{"input":{}}'
 ```
 
 ## Develop

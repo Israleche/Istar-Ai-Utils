@@ -6,7 +6,7 @@ import types
 import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from istar_control.browser import BrowserError, BrowserSession, _http_url
+from istar_surf.browser import BrowserError, BrowserSession, _http_url
 
 
 class BrowserTests(unittest.IsolatedAsyncioTestCase):

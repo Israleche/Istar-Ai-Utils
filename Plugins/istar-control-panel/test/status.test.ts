@@ -4,9 +4,10 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 
-import { describe, isControlStatus, readStatus, statusPath } from "../src/status.ts"
+import { describe, isSurfStatus, readStatus, statusPath } from "../src/status.ts"
 
-const STATUS_ENV = "ISTAR_CONTROL_STATUS_PATH"
+const STATUS_ENV = "ISTAR_SURF_STATUS_PATH"
+const LEGACY_STATUS_ENV = "ISTAR_CONTROL_STATUS_PATH"
 const XDG_ENV = "XDG_DATA_HOME"
 
 /** Set an env var for one test and restore whatever was there before. */
@@ -21,7 +22,7 @@ function withEnv(name: string, value: string | undefined): () => void {
 }
 
 function withStatusFile(contents: string | null): () => void {
-  const directory = mkdtempSync(join(tmpdir(), "istar-control-status-"))
+  const directory = mkdtempSync(join(tmpdir(), "istar-surf-status-"))
   const path = join(directory, "status.json")
   const restoreEnv = withEnv(STATUS_ENV, path)
   if (contents !== null) writeFileSync(path, contents, "utf8")
@@ -204,17 +205,17 @@ test("crafted status text is sanitized and capped on read", () => {
   }
 })
 
-test("isControlStatus accepts a real status and rejects malformed values", () => {
+test("isSurfStatus accepts a real status and rejects malformed values", () => {
   const restore = withStatusFile(JSON.stringify({ state: "active", updated_at: 1 }))
   try {
-    assert.equal(isControlStatus(readStatus(1_000_000)), true)
+    assert.equal(isSurfStatus(readStatus(1_000_000)), true)
   } finally {
     restore()
   }
-  assert.equal(isControlStatus(null), false)
-  assert.equal(isControlStatus({}), false)
-  assert.equal(isControlStatus({ ...readStatus(), state: "hacked" }), false)
-  assert.equal(isControlStatus({ ...readStatus(), stale: "yes" }), false)
+  assert.equal(isSurfStatus(null), false)
+  assert.equal(isSurfStatus({}), false)
+  assert.equal(isSurfStatus({ ...readStatus(), state: "hacked" }), false)
+  assert.equal(isSurfStatus({ ...readStatus(), stale: "yes" }), false)
 })
 
 test("status path honours the environment override", () => {
@@ -228,14 +229,38 @@ test("status path honours the environment override", () => {
 
 test("status path falls back to XDG_DATA_HOME", () => {
   const restoreOverride = withEnv(STATUS_ENV, undefined)
-  const restoreXdg = withEnv(XDG_ENV, join(tmpdir(), "istar-control-xdg"))
+  const restoreLegacy = withEnv(LEGACY_STATUS_ENV, undefined)
+  const restoreXdg = withEnv(XDG_ENV, join(tmpdir(), "istar-surf-xdg"))
   try {
     assert.equal(
       statusPath(),
-      join(tmpdir(), "istar-control-xdg", "opencode", "istar-control", "status.json"),
+      join(tmpdir(), "istar-surf-xdg", "opencode", "istar-surf", "status.json"),
     )
   } finally {
     restoreXdg()
+    restoreLegacy()
     restoreOverride()
+  }
+})
+
+test("status path still honours the legacy ISTAR_CONTROL_STATUS_PATH", () => {
+  const restoreCurrent = withEnv(STATUS_ENV, undefined)
+  const restoreLegacy = withEnv(LEGACY_STATUS_ENV, join(tmpdir(), "legacy-status.json"))
+  try {
+    assert.equal(statusPath(), join(tmpdir(), "legacy-status.json"))
+  } finally {
+    restoreLegacy()
+    restoreCurrent()
+  }
+})
+
+test("status path prefers ISTAR_SURF_STATUS_PATH over the legacy name", () => {
+  const restoreCurrent = withEnv(STATUS_ENV, join(tmpdir(), "current-status.json"))
+  const restoreLegacy = withEnv(LEGACY_STATUS_ENV, join(tmpdir(), "legacy-status.json"))
+  try {
+    assert.equal(statusPath(), join(tmpdir(), "current-status.json"))
+  } finally {
+    restoreLegacy()
+    restoreCurrent()
   }
 })

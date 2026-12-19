@@ -3,7 +3,6 @@
 import asyncio
 import io
 import logging
-import re
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal, TypedDict
 
@@ -11,10 +10,11 @@ from mcp.server.fastmcp import FastMCP, Image
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from .bridge import BridgeError, publish, read_status
+from .bridge import CONTROL_RE, BridgeError, publish, read_status
 from .browser import BrowserSession
 from .desktop import Desktop, DesktopError
 from .guard import GuardError, get_guard
+from .identity import SERVER_NAME
 from .indicator import show_indicator
 from .media import (
     audio_profile,
@@ -92,17 +92,16 @@ _BROWSER_INPUT = ToolAnnotations(
     readOnlyHint=False, destructiveHint=True, idempotentHint=False, openWorldHint=True
 )
 
-# C0/C1 controls (including ESC) and bidirectional controls: titles come from
-# other applications and must not be able to steer a terminal or disguise text
-# in the model context. This mirrors the status-file sanitization in bridge.
-_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\u200e\u200f\u2028\u2029]")
-
 
 def _safe_text(value: str | None, limit: int = 200) -> str | None:
-    """Collapse and bound externally supplied text; None-safe and non-fatal."""
+    """Collapse and bound externally supplied text; None-safe and non-fatal.
+
+    Titles come from other applications, so they share the status-file
+    sanitization (C0/C1 and bidirectional controls) from bridge.
+    """
     if value is None:
         return None
-    cleaned = " ".join(_CONTROL_RE.sub("", str(value)).split())
+    cleaned = " ".join(CONTROL_RE.sub("", str(value)).split())
     return cleaned[:limit] or None
 
 
@@ -146,7 +145,7 @@ async def lifespan(_server):
 
 
 server = FastMCP(
-    "Istar-Control",
+    SERVER_NAME,
     instructions=(
         "Desktop input is physical global Windows input. Focus can change between "
         "checks and injection, so another application may receive it. UIPI and "
@@ -238,7 +237,7 @@ async def control_revoke(hwnd: Hwnd | None = None) -> dict:
 async def control_stop() -> str:
     """Emergency stop: revoke every grant and block all desktop actions."""
     await asyncio.to_thread(get_guard().stop)
-    return "Istar-Control is stopped; all grants were revoked."
+    return f"{SERVER_NAME} is stopped; all grants were revoked."
 
 
 def _uia_target(hwnd: int) -> WindowTarget:
@@ -266,7 +265,7 @@ def _uia_selector(automation_id: str | None, control_type: int | None) -> Select
 async def control_resume() -> str:
     """Clear the emergency stop; existing grants remain revoked and must be re-requested."""
     await asyncio.to_thread(get_guard().resume)
-    return "Istar-Control is ready for new control requests."
+    return f"{SERVER_NAME} is ready for new control requests."
 
 
 @server.tool(annotations=_READ_ONLY)
@@ -286,7 +285,7 @@ async def control_status() -> ControlStatus:
         {**grant, "title": _safe_text(grant.get("title")) or ""} for grant in snapshot["grants"]
     ]
     return {
-        "server": "Istar-Control",
+        "server": SERVER_NAME,
         "activity": activity,
         "stopped": snapshot["stopped"],
         "grants": grants,
@@ -300,7 +299,7 @@ async def control_status() -> ControlStatus:
     }
 
 
-@server.resource("istar-control://guide")
+@server.resource("istar-surf://guide")
 def usage_guide() -> str:
     """Usage and security guidance for computer-use clients."""
     return (

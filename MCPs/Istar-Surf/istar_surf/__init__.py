@@ -1,0 +1,1 @@
+"""IstarSurf local automation server."""

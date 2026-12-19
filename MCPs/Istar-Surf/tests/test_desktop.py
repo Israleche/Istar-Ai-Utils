@@ -2,7 +2,7 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from istar_control.desktop import _INPUT, Desktop, DesktopError
+from istar_surf.desktop import _INPUT, Desktop, DesktopError
 
 
 class DesktopTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class DesktopTests(unittest.TestCase):
         self.d._send = lambda event: self.events.append(event)
 
     def test_arrow_scan_code_and_release(self):
-        with patch("istar_control.desktop.time.sleep"):
+        with patch("istar_surf.desktop.time.sleep"):
             self.d.press_key(123, "left")
         self.u.MapVirtualKeyW.assert_called_once_with(0x25, 0)
         self.assertEqual(
@@ -47,7 +47,7 @@ class DesktopTests(unittest.TestCase):
 
     def test_combo_reverse_release_and_extended_key(self):
         self.u.MapVirtualKeyW.side_effect = [0x1D, 0x4B]
-        with patch("istar_control.desktop.time.sleep"):
+        with patch("istar_surf.desktop.time.sleep"):
             self.d.press_keys(123, ["CTRL", "LEFT"], 0.1)
         self.assertEqual(
             [(e.ki.wScan, e.ki.dwFlags) for e in self.events],
@@ -83,7 +83,7 @@ class DesktopTests(unittest.TestCase):
     def test_combo_focus_loss_releases_pressed_keys(self):
         self.u.GetForegroundWindow.side_effect = [123, 123, 123, 999]
         self.u.MapVirtualKeyW.side_effect = [0x1D, 0x1E]
-        with patch("istar_control.desktop.time.sleep"):
+        with patch("istar_surf.desktop.time.sleep"):
             with self.assertRaises(DesktopError):
                 self.d.press_keys(123, ["CTRL", "A"], 1)
         self.assertEqual(
@@ -106,14 +106,14 @@ class DesktopTests(unittest.TestCase):
         self.assertFalse(self.events)
 
     def test_release_on_interruption(self):
-        with patch("istar_control.desktop.time.sleep", side_effect=KeyboardInterrupt):
+        with patch("istar_surf.desktop.time.sleep", side_effect=KeyboardInterrupt):
             with self.assertRaises(KeyboardInterrupt):
                 self.d.press_key(123, "A")
         self.assertEqual([e.ki.dwFlags for e in self.events], [8, 10])
 
     def test_release_when_focus_changes_during_hold(self):
         self.u.GetForegroundWindow.side_effect = [123, 123, 999]
-        with patch("istar_control.desktop.time.sleep"):
+        with patch("istar_surf.desktop.time.sleep"):
             with self.assertRaises(DesktopError):
                 self.d.press_key(123, "A", 1)
         self.assertEqual([e.ki.dwFlags for e in self.events], [8, 10])
@@ -172,7 +172,7 @@ class DesktopTests(unittest.TestCase):
         active = threading.Event()
         active.set()
         self.d._is_active = lambda hwnd: active.is_set()
-        with patch("istar_control.desktop.time.sleep", side_effect=lambda _s: active.clear()):
+        with patch("istar_surf.desktop.time.sleep", side_effect=lambda _s: active.clear()):
             with self.assertRaisesRegex(DesktopError, "stopped or grant revoked"):
                 self.d.press_key(123, "A", 1)
         self.assertEqual([e.ki.dwFlags for e in self.events], [8, 10])
@@ -220,7 +220,7 @@ class DesktopTests(unittest.TestCase):
             return count
 
         self.u.SendInput.side_effect = send_batch
-        with patch("istar_control.desktop.time.sleep"):
+        with patch("istar_surf.desktop.time.sleep"):
             self.d.click(123, 10, 20)
         self.assertEqual(batches, [[0xC001, 2]])
         self.assertEqual([e.mi.dwFlags for e in self.events], [4])
@@ -228,7 +228,7 @@ class DesktopTests(unittest.TestCase):
     def test_click_release_failure_is_raised(self):
         self.mouse_target()
         self.d._send = Mock(side_effect=DesktopError("release failed"))
-        with patch("istar_control.desktop.time.sleep"):
+        with patch("istar_surf.desktop.time.sleep"):
             with self.assertRaisesRegex(DesktopError, "release failed"):
                 self.d.click(123, 10, 20)
         self.assertEqual(self.d._send.call_args.args[0].mi.dwFlags, 4)
@@ -236,7 +236,7 @@ class DesktopTests(unittest.TestCase):
     def test_click_release_failure_preserves_hold_error(self):
         self.mouse_target()
         self.d._send = Mock(side_effect=DesktopError("release failed"))
-        with patch("istar_control.desktop.time.sleep", side_effect=RuntimeError("hold failed")):
+        with patch("istar_surf.desktop.time.sleep", side_effect=RuntimeError("hold failed")):
             with self.assertRaisesRegex(RuntimeError, "hold failed") as caught:
                 self.d.click(123, 10, 20)
         self.assertIn("release failed", caught.exception.__notes__[0])
@@ -260,7 +260,7 @@ class DesktopTests(unittest.TestCase):
             return count
 
         self.u.SendInput.side_effect = send_batch
-        with patch("istar_control.desktop.time.sleep", side_effect=RuntimeError("interrupt")):
+        with patch("istar_surf.desktop.time.sleep", side_effect=RuntimeError("interrupt")):
             with self.assertRaises(RuntimeError):
                 self.d.click(123, 10, 20)
         self.assertEqual(batches, [[(3605, 4171, 0xC001), (0, 0, 2)]])

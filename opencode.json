@@ -16,10 +16,10 @@
   ],
   "mcp": {
     "servers": {
-      "istar-control": {
+      "istar-surf": {
         "type": "local",
-        "command": ["C:\\Users\\Isra\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\uv.exe", "run", "-m", "istar_control.server"],
-        "cwd": "S:/Proyectos/Istar AI Utils/MCPs/Istar-Control",
+        "command": ["C:\\Users\\Isra\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\uv.exe", "run", "-m", "istar_surf.server"],
+        "cwd": "S:/Proyectos/Istar AI Utils/MCPs/Istar-Surf",
         "codemode": true
       }
     }

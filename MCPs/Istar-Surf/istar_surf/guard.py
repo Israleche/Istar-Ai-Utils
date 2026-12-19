@@ -10,8 +10,9 @@ Risks that cannot be removed from this process are documented, not hidden:
 * A local process may fake a user click, so a menu can never prove who
   clicked it. Grants are scoped to a window and a short lifetime, but the
   dialog is not a cryptographic approval.
-* ``ISTAR_CONTROL_AUTO_APPROVE=1`` bypasses the human check entirely. It
-  exists for automated tests and unattended development machines only.
+* ``ISTAR_SURF_AUTO_APPROVE=1`` (the legacy variable name is still accepted)
+  bypasses the human check entirely. It exists for automated tests and
+  unattended development machines only.
 """
 
 from __future__ import annotations
@@ -19,13 +20,14 @@ from __future__ import annotations
 import ctypes
 import json
 import math
-import os
 import sys
 import threading
 import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from .identity import SERVER_NAME, auto_approve, data_dir
 
 
 class GuardError(RuntimeError):
@@ -42,24 +44,8 @@ AUDIT_FIELD_LIMIT = 256
 CAPABILITIES = {"focus", "capture", "input"}
 
 
-def _data_dir() -> Path:
-    override = os.environ.get("ISTAR_CONTROL_DATA_DIR")
-    if override:
-        return Path(override)
-    local = os.environ.get("LOCALAPPDATA")
-    if local:
-        return Path(local) / "opencode" / "istar-control"
-    base = os.environ.get("XDG_DATA_HOME")
-    root = Path(base) if base else Path.home() / ".local" / "share"
-    return root / "opencode" / "istar-control"
-
-
-def status_path() -> Path:
-    return _data_dir() / "status.json"
-
-
 def audit_path() -> Path:
-    return _data_dir() / "audit.jsonl"
+    return data_dir() / "audit.jsonl"
 
 
 @dataclass
@@ -107,7 +93,7 @@ class Guard:
         self._audit_errors = 0
         self._stopped = False
         self._session_id = uuid.uuid4().hex[:16]
-        self._auto_approve = os.environ.get("ISTAR_CONTROL_AUTO_APPROVE") == "1"
+        self._auto_approve = auto_approve()
 
     # ------------------------------------------------------------------ grants
 
@@ -292,7 +278,7 @@ class Guard:
             result = user32.MessageBoxW(
                 None,
                 message,
-                "Istar-Control - approve control of this window?",
+                f"{SERVER_NAME} - approve control of this window?",
                 4 | 32 | 0x40000 | 0x10000,  # YESNO | ICONQUESTION | TOPMOST | SETFOREGROUND
             )
             return result == 6  # IDYES
@@ -318,7 +304,7 @@ class Guard:
         hwnd = self._valid_hwnd(hwnd)
         with self._lock:
             if self._stopped:
-                raise GuardError("Istar-Control is stopped; call control_resume to continue")
+                raise GuardError(f"{SERVER_NAME} is stopped; call control_resume to continue")
             self._enforce_budget()
             grant = self._grants.get(hwnd)
             if grant is None:

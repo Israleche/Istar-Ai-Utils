@@ -1,5 +1,5 @@
 import { Plugin } from "@opencode/plugin"
-import { IstarControl } from "./rpc.js"
+import { IstarSurf } from "./rpc.js"
 import { readStatus, type ControlStatus } from "./status.js"
 
 const POLL_INTERVAL_MS = 2000
@@ -12,7 +12,7 @@ function signature(status: ControlStatus): string {
 /**
  * Server part of the Istar-Control companion surfaces.
  *
- * It reads the local status file published by the Istar-Control MCP server and
+ * It reads the local status file published by the IstarSurf MCP server and
  * exposes it read-only over plugin RPC. It opens no network port, injects no
  * input and cannot grant or revoke authority: the MCP server remains the only
  * place where actions are performed.
@@ -22,7 +22,7 @@ export default Plugin.define({
   async setup(ctx) {
     let previous = signature(readStatus())
 
-    const registration = await ctx.rpc.register(IstarControl, {
+    const registration = await ctx.rpc.register(IstarSurf, {
       status: async () => readStatus(),
     })
 

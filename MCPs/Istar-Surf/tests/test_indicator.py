@@ -2,7 +2,7 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-from istar_control.indicator import (
+from istar_surf.indicator import (
     _EX_STYLE,
     _SW_SHOWNOACTIVATE,
     Indicator,
@@ -19,7 +19,7 @@ class IndicatorTests(unittest.TestCase):
         self.u.PeekMessageW.return_value = 0
         self.u.DestroyWindow.return_value = 1
         self.u.SetWindowTextW.return_value = 1
-        self.api = patch("istar_control.indicator._api", return_value=self.u)
+        self.api = patch("istar_surf.indicator._api", return_value=self.u)
         self.api.start()
         self.addCleanup(self.api.stop)
 
@@ -46,7 +46,7 @@ class IndicatorTests(unittest.TestCase):
         self.u.CreateWindowExW.assert_not_called()
 
     def test_api_failure_is_reported(self):
-        with patch("istar_control.indicator._api", side_effect=OSError("failure")):
+        with patch("istar_surf.indicator._api", side_effect=OSError("failure")):
             with self.assertRaises(IndicatorError):
                 Indicator()
 

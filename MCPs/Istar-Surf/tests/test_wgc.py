@@ -6,7 +6,7 @@ import types
 import pytest
 from PIL import Image
 
-from istar_control import wgc
+from istar_surf import wgc
 
 
 class Buffer:

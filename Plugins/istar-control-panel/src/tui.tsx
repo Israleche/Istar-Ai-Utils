@@ -1,13 +1,13 @@
 import { Plugin } from "@opencode/plugin/tui"
 import { Show, createSignal } from "solid-js"
-import { IstarControl } from "./rpc.js"
-import { describe, isControlStatus, readStatus, type ControlStatus } from "./status.js"
+import { IstarSurf } from "./rpc.js"
+import { describe, isSurfStatus, readStatus, type ControlStatus } from "./status.js"
 
 const PANEL_NAME = "istar-control.activity"
 const REFRESH_INTERVAL_MS = 2000
 
 /**
- * Terminal surfaces for the local Istar-Control MCP server.
+ * Terminal surfaces for the local IstarSurf MCP server.
  *
  * The panel reports what the MCP server is controlling. It is an observer:
  * it does not approve actions, does not inject input and cannot stop the MCP
@@ -26,8 +26,8 @@ export default Plugin.define({
       refreshing = true
       try {
         setStatus(readStatus())
-        const result = await context.client.rpc(IstarControl).status({})
-        if (isControlStatus(result)) setStatus(result)
+        const result = await context.client.rpc(IstarSurf).status({})
+        if (isSurfStatus(result)) setStatus(result)
       } catch {
         // The RPC is an optional refinement; the local file remains valid.
       } finally {
@@ -36,7 +36,7 @@ export default Plugin.define({
     }
 
     const timer = setInterval(() => void refresh(), REFRESH_INTERVAL_MS)
-    const unsubscribe = context.client.rpc(IstarControl).events.on("updated", () => void refresh())
+    const unsubscribe = context.client.rpc(IstarSurf).events.on("updated", () => void refresh())
 
     context.keymap.layer(() => ({
       mode: "global",
